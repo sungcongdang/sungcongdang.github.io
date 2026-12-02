@@ -72,7 +72,8 @@
   }
 
   function setCachedRaw(key, val) {
-    const num = Math.max(0, Number(val) || 0);
+    const prev = (memCache[key] && typeof memCache[key].v === 'number') ? memCache[key].v : 0;
+    const num = Math.max(prev, Number(val) || 0);
     memCache[key] = { v: num, t: Date.now() };
     saveCache();
     return num;
@@ -172,6 +173,7 @@
 
   function enqueue(action, key, priority, tag, keepalive) {
     if (action === 'get') {
+      if (inflight.has('hit::' + key)) return inflight.get('hit::' + key);
       const fresh = getCachedRaw(key, false);
       if (fresh !== null) return Promise.resolve(fresh);
     }
