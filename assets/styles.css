@@ -649,6 +649,12 @@ button, input, select, textarea {
   border: 1px solid #f7b2c8;
 }
 
+.badge-views {
+  background: var(--teal-bg);
+  color: var(--teal);
+  border: 1px solid rgba(58, 124, 165, 0.28);
+}
+
 .story-title {
   margin: 0;
   font-family: var(--font-display);
@@ -1029,6 +1035,10 @@ button, input, select, textarea {
 }
 
 .ch-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   padding: 7px 10px;
   border-radius: 11px;
   border: 1px solid var(--border-soft);
@@ -1036,11 +1046,47 @@ button, input, select, textarea {
   font-size: 0.8rem;
   font-weight: 700;
   text-align: left;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.ch-pill-label {
+  min-width: 0;
+  flex: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  cursor: pointer;
-  transition: all 0.13s ease;
+}
+
+.ch-pill-views {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  border: 1px solid var(--border-soft);
+}
+
+.ch-pill.active .ch-pill-views {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.ch-meta-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--teal-bg);
+  color: var(--teal);
+  border: 1px solid rgba(58, 124, 165, 0.26);
+  font-size: 0.78rem;
+  font-weight: 800;
 }
 
 .ch-pill:hover { border-color: var(--rose); color: var(--rose); }

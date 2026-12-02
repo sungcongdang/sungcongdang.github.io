@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/styles.css?v=2">
 </head>
 <body>
   <div class="wrap">
@@ -23,6 +23,7 @@
         <span class="stat-chip">📚 <strong id="stat-total">27</strong> bộ truyện</span>
         <span class="stat-chip">⚡ <strong id="stat-local">6</strong> bộ đọc ngay</span>
         <span class="stat-chip">📖 <strong id="stat-chapters">222</strong> chương sẵn sàng</span>
+        <span class="stat-chip">👁️ <strong id="stat-views">...</strong> lượt xem</span>
         <span class="stat-chip">✨ <strong>0</strong> quảng cáo</span>
       </div>
     </header>
@@ -63,6 +64,7 @@
         </div>
         <select id="sort-select" class="sort-select" aria-label="Sắp xếp truyện">
           <option value="default">Ưu tiên đọc ngay</option>
+          <option value="views">🔥 Xem nhiều nhất</option>
           <option value="chapters">Nhiều chương nhất</option>
           <option value="az">Tên truyện A → Z</option>
         </select>
@@ -106,6 +108,7 @@
     </footer>
   </div>
 
+  <script src="assets/views.js?v=2"></script>
   <script src="data/catalog.js"></script>
   <script>
     (function () {
@@ -159,6 +162,56 @@
         document.getElementById('stat-local').textContent = catalog.readableStories || stories.filter(s => s.hasLocal).length;
         document.getElementById('stat-chapters').textContent = catalog.totalChapters || 0;
 
+        if (window.SCDViews) {
+          const cachedSite = SCDViews.getCachedSite();
+          if (cachedSite !== null) {
+            document.getElementById('stat-views').textContent = SCDViews.format(cachedSite);
+          }
+          SCDViews.touchSite().then(v => {
+            document.getElementById('stat-views').textContent = SCDViews.format(v);
+          });
+        }
+
+        let cardObserver = null;
+        function updateStoryViewNodes(slug, val) {
+          const txt = '👁️ ' + (window.SCDViews ? SCDViews.format(val) : val) + ' lượt xem';
+          document.querySelectorAll('[data-story-views]').forEach(el => {
+            if (el.getAttribute('data-story-views') === slug) {
+              el.textContent = txt;
+            }
+          });
+        }
+
+        function observeStoryCards(storiesToLoad) {
+          if (!window.SCDViews) return;
+          if (cardObserver) cardObserver.disconnect();
+          SCDViews.cancelTag('index-bg');
+
+          const seen = new Set();
+          if ('IntersectionObserver' in window) {
+            cardObserver = new IntersectionObserver((entries) => {
+              entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const slug = entry.target.getAttribute('data-story-views');
+                cardObserver.unobserve(entry.target);
+                if (!slug || seen.has(slug)) return;
+                seen.add(slug);
+                SCDViews.fetchStoryViews(slug, 'normal', 'index-vis').then(v => updateStoryViewNodes(slug, v));
+              });
+            }, { rootMargin: '220px 0px' });
+
+            document.querySelectorAll('[data-story-views]').forEach(el => cardObserver.observe(el));
+          }
+
+          // Gently prefetch remaining stories in background
+          setTimeout(() => {
+            (storiesToLoad || []).forEach(st => {
+              if (seen.has(st.slug)) return;
+              SCDViews.fetchStoryViews(st.slug, 'normal', 'index-bg').then(v => updateStoryViewNodes(st.slug, v));
+            });
+          }, 900);
+        }
+
         // Apply URL hash tag filter if coming from read.html (e.g., index.html#tag=Trùng%20tộc)
         if (location.hash && location.hash.startsWith('#tag=')) {
           state.tag = decodeURIComponent(location.hash.slice(5));
@@ -186,6 +239,12 @@
         document.getElementById('sort-select').addEventListener('change', function () {
           state.sort = this.value;
           renderList(stories);
+          if (state.sort === 'views' && window.SCDViews) {
+            Promise.all(stories.map(s => SCDViews.fetchStoryViews(s.slug, 'normal', 'sort-views')))
+              .then(() => {
+                if (state.sort === 'views') renderList(stories);
+              });
+          }
         });
 
         document.getElementById('status-tabs').addEventListener('click', function (e) {
@@ -303,7 +362,14 @@
             return true;
           });
 
-          if (state.sort === 'chapters') {
+          if (state.sort === 'views') {
+            filtered.sort((a, b) => {
+              const va = window.SCDViews ? (SCDViews.getCachedStory(a.slug) || 0) : 0;
+              const vb = window.SCDViews ? (SCDViews.getCachedStory(b.slug) || 0) : 0;
+              if (vb !== va) return vb - va;
+              return (b.chapterCount || 0) - (a.chapterCount || 0);
+            });
+          } else if (state.sort === 'chapters') {
             filtered.sort((a, b) => (b.chapterCount || 0) - (a.chapterCount || 0));
           } else if (state.sort === 'az') {
             filtered.sort((a, b) => a.title.localeCompare(b.title, 'vi'));
@@ -356,6 +422,8 @@
             const lockBadge = s.lockedCount > 0
               ? `<span class="badge badge-wp">🔒 Có pass (${s.lockedCount} ch.)</span>`
               : '';
+            const cachedStoryViews = window.SCDViews ? SCDViews.getCachedStory(s.slug) : null;
+            const viewsBadge = `<span class="badge badge-views" data-story-views="${esc(s.slug)}" title="Tổng lượt xem các chương">👁️ ${cachedStoryViews !== null ? SCDViews.format(cachedStoryViews) : '...'} lượt xem</span>`;
 
             const tagsHtml = (s.tags || []).map(t =>
               `<button type="button" class="mini-tag" data-click-tag="${esc(t)}">#${esc(t)}</button>`
@@ -369,28 +437,39 @@
               ? (h && h.chapter ? `📖 Đọc tiếp (Chương ${h.chapter}) →` : '📖 Đọc truyện ngay →')
               : '📚 Đọc tại WordPress ↗';
 
+            const extAttr = s.hasLocal ? '' : ` data-ext-slug="${esc(s.slug)}"`;
+
             const secondaryBtn = s.hasLocal && s.wpUrl
               ? `<a class="btn-wp-secondary" href="${esc(s.wpUrl)}" target="_blank" rel="noopener">💬 WordPress ↗</a>`
               : '';
 
             return `
               <article class="story-card">
-                <a class="cover-link" href="${readHref}"${readTarget}>${coverInner}</a>
+                <a class="cover-link" href="${readHref}"${readTarget}${extAttr}>${coverInner}</a>
                 <div class="story-body">
-                  <div class="badge-row">${sourceBadge}${statusBadge}${origBadge}${lenBadge}${lockBadge}</div>
-                  <h3 class="story-title"><a href="${readHref}"${readTarget}>${esc(s.title)}</a></h3>
+                  <div class="badge-row">${sourceBadge}${viewsBadge}${statusBadge}${origBadge}${lenBadge}${lockBadge}</div>
+                  <h3 class="story-title"><a href="${readHref}"${readTarget}${extAttr}>${esc(s.title)}</a></h3>
                   <div class="story-author">Tác giả: ${esc(s.author)}</div>
                   <div class="story-tags">${tagsHtml}</div>
                   <div class="story-note">${esc(s.synopsis)}</div>
                   ${warnHtml}
                   <div class="story-actions">
-                    <a class="btn-read" href="${readHref}"${readTarget}>${primaryBtnLabel}</a>
+                    <a class="btn-read" href="${readHref}"${readTarget}${extAttr}>${primaryBtnLabel}</a>
                     ${secondaryBtn}
                   </div>
                 </div>
               </article>
             `;
           }).join('');
+
+          container.querySelectorAll('[data-ext-slug]').forEach(link => {
+            link.addEventListener('click', () => {
+              const slug = link.getAttribute('data-ext-slug');
+              if (slug && window.SCDViews) SCDViews.recordExternalStoryClick(slug);
+            });
+          });
+
+          observeStoryCards(filtered);
 
           container.querySelectorAll('[data-click-tag]').forEach(btn => {
             btn.addEventListener('click', () => {
