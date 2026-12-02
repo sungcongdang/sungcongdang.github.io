@@ -1,0 +1,234 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model – Công Khống Đảng – Sủng Công Đảng (sungcongdang.github.io)
+// ===============================================================
+//
+// Owner Identity:
+//   - Verified Google account: anhnv.131013@gmail.com (email_verified == true)
+//   - Readers browse, react, like, and comment without signing in (zero PII stored).
+//
+// Collection: /comments/{commentId}
+// Document ID: Auto-generated Firestore ID
+// Fields (all required, strict schema — no extraneous fields allowed):
+//   - storySlug:    string    (required, 1..80 chars, ^[a-z0-9-]+$, immutable on non-owner update) - story identifier
+//   - chapterId:    int       (required, 0..2000, immutable on non-owner update) - chapter number (0 = story-level)
+//   - chapterTitle: string    (required, 0..160 chars) - display title of the chapter
+//   - parentId:     string    (required, 0..64 chars) - parent comment ID for replies, or '' for top-level
+//   - authorName:   string    (required, 1..40 chars) - reader nickname or owner display name
+//   - avatar:       string    (required, 1..16 chars) - emoji avatar
+//   - content:      string    (required, 1..1500 chars) - comment text body
+//   - isOwner:      bool      (required, true allowed ONLY when isOwner() is true) - verified blog owner badge
+//   - likes:        int       (required, == 0 on create, >= 0, atomic +1 on public like update) - like counter
+//   - createdAt:    timestamp (required, == request.time on create, immutable on update) - server creation timestamp
+//
+// Collection: /reactions/{targetKey}
+// Document ID: <storySlug>__<chapterId> (3..96 chars, ^[a-z0-9-]+__[0-9]+$)
+// Fields (subset of ['heart', 'flutter', 'fire', 'cry', 'laugh'] — no extraneous fields allowed):
+//   - heart:   int (optional, >= 1, == 1 on create, atomic +1 per update) - ❤️ Thả tim
+//   - flutter: int (optional, >= 1, == 1 on create, atomic +1 per update) - 🥰 Quắn quéo
+//   - fire:    int (optional, >= 1, == 1 on create, atomic +1 per update) - 🔥 Cháy quá
+//   - cry:     int (optional, >= 1, == 1 on create, atomic +1 per update) - 😭 Khóc lụt
+//   - laugh:   int (optional, >= 1, == 1 on create, atomic +1 per update) - 😂 Cười xỉu
+//
+// Note on Anonymous Counters:
+//   - Because readers interact without authentication, per-UID vote tracking documents are
+//     intentionally omitted; rules enforce strict single-field +1 atomic increments per write.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated with Firebase Auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the requester is the verified blog owner (anhnv.131013@gmail.com)
+    function isOwner() {
+      return isAuthenticated() &&
+             'email' in request.auth.token &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email == 'anhnv.131013@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    // Validate required fields exist on incoming document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate document contains ONLY the allowed fields (no schema pollution)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate string type and character length bounds
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string &&
+             data[field].size() >= minLen &&
+             data[field].size() <= maxLen;
+    }
+
+    // ===============================================================
+    // Domain Validators: /comments/{commentId}
+    // ===============================================================
+
+    function CommentAllowedFields() {
+      return [
+        'storySlug',
+        'chapterId',
+        'chapterTitle',
+        'parentId',
+        'authorName',
+        'avatar',
+        'content',
+        'isOwner',
+        'likes',
+        'createdAt'
+      ];
+    }
+
+    // Core schema validator invoked on BOTH create and update
+    function isValidComment(data) {
+      let allowed = CommentAllowedFields();
+      return hasRequiredFields(allowed) &&
+             hasOnlyAllowedFields(allowed) &&
+             validStringLength(data, 'storySlug', 1, 80) &&
+             data.storySlug.matches('^[a-z0-9-]+$') &&
+             data.chapterId is int &&
+             data.chapterId >= 0 &&
+             data.chapterId <= 2000 &&
+             validStringLength(data, 'chapterTitle', 0, 160) &&
+             validStringLength(data, 'parentId', 0, 64) &&
+             validStringLength(data, 'authorName', 1, 40) &&
+             validStringLength(data, 'avatar', 1, 16) &&
+             validStringLength(data, 'content', 1, 1500) &&
+             data.isOwner is bool &&
+             data.likes is int &&
+             data.likes >= 0 &&
+             data.likes <= 1000000000 &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidCommentCreate() {
+      let data = request.resource.data;
+      return isValidComment(data) &&
+             (data.isOwner == false || isOwner()) &&
+             data.likes == 0 &&
+             data.createdAt == request.time;
+    }
+
+    function isValidPublicCommentLike() {
+      return isValidComment(request.resource.data) &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) &&
+             resource.data.likes is int &&
+             request.resource.data.likes == resource.data.likes + 1;
+    }
+
+    function isValidOwnerCommentUpdate() {
+      return isOwner() &&
+             isValidComment(request.resource.data) &&
+             request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    // ===============================================================
+    // Domain Validators: /reactions/{targetKey}
+    // ===============================================================
+
+    function ReactionAllowedFields() {
+      return ['heart', 'flutter', 'fire', 'cry', 'laugh'];
+    }
+
+    function isValidReactionTargetKey(targetKey) {
+      return targetKey is string &&
+             targetKey.size() >= 3 &&
+             targetKey.size() <= 96 &&
+             targetKey.matches('^[a-z0-9-]+__[0-9]+$');
+    }
+
+    function isValidReactionField(data, key) {
+      return !(key in data) ||
+             (data[key] is int && data[key] >= 1 && data[key] <= 1000000000);
+    }
+
+    // Core schema validator invoked on BOTH create and update
+    function isValidReactionDoc(data) {
+      let allowed = ReactionAllowedFields();
+      return data.keys().size() >= 1 &&
+             data.keys().size() <= 5 &&
+             data.keys().hasOnly(allowed) &&
+             isValidReactionField(data, 'heart') &&
+             isValidReactionField(data, 'flutter') &&
+             isValidReactionField(data, 'fire') &&
+             isValidReactionField(data, 'cry') &&
+             isValidReactionField(data, 'laugh');
+    }
+
+    function isInitialReactionValue(data, key) {
+      return !(key in data) || (data[key] is int && data[key] == 1);
+    }
+
+    function isValidReactionCreate(targetKey) {
+      let data = request.resource.data;
+      return isValidReactionTargetKey(targetKey) &&
+             isValidReactionDoc(data) &&
+             data.keys().size() == 1 &&
+             isInitialReactionValue(data, 'heart') &&
+             isInitialReactionValue(data, 'flutter') &&
+             isInitialReactionValue(data, 'fire') &&
+             isInitialReactionValue(data, 'cry') &&
+             isInitialReactionValue(data, 'laugh');
+    }
+
+    function isSingleReactionIncrement(changedKeys, key) {
+      return changedKeys.hasOnly([key]) &&
+             (key in request.resource.data) &&
+             request.resource.data[key] is int &&
+             (!(key in resource.data) || resource.data[key] is int) &&
+             request.resource.data[key] == resource.data.get(key, 0) + 1;
+    }
+
+    function isValidReactionUpdate(targetKey) {
+      let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
+      return isValidReactionTargetKey(targetKey) &&
+             isValidReactionDoc(request.resource.data) &&
+             changedKeys.size() == 1 &&
+             (
+               isSingleReactionIncrement(changedKeys, 'heart') ||
+               isSingleReactionIncrement(changedKeys, 'flutter') ||
+               isSingleReactionIncrement(changedKeys, 'fire') ||
+               isSingleReactionIncrement(changedKeys, 'cry') ||
+               isSingleReactionIncrement(changedKeys, 'laugh')
+             );
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if isValidCommentCreate();
+      allow update: if isValidOwnerCommentUpdate() || isValidPublicCommentLike();
+      allow delete: if isOwner();
+    }
+
+    match /reactions/{targetKey} {
+      allow read: if true;
+      allow create: if isValidReactionCreate(targetKey);
+      allow update: if isValidReactionUpdate(targetKey);
+      allow delete: if isOwner();
+    }
+
+    // Default deny for all other collections and paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
