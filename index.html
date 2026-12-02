@@ -23,7 +23,7 @@
         <span class="stat-chip">📚 <strong id="stat-total">27</strong> bộ truyện</span>
         <span class="stat-chip">⚡ <strong id="stat-local">6</strong> bộ đọc ngay</span>
         <span class="stat-chip">📖 <strong id="stat-chapters">222</strong> chương sẵn sàng</span>
-        <span class="stat-chip">👁️ <strong id="stat-views">...</strong> lượt xem</span>
+        <span class="stat-chip" id="stat-views-chip" style="cursor:pointer;" title="Bấm để làm mới số lượt xem trực tiếp">👁️ <strong id="stat-views">...</strong> lượt xem</span>
         <span class="stat-chip">✨ <strong>0</strong> quảng cáo</span>
       </div>
     </header>
@@ -108,7 +108,7 @@
     </footer>
   </div>
 
-  <script src="assets/views.js?v=3"></script>
+  <script src="assets/views.js?v=4"></script>
   <script src="data/catalog.js"></script>
   <script>
     (function () {
@@ -169,6 +169,14 @@
           }
           SCDViews.touchSite().then(v => {
             document.getElementById('stat-views').textContent = SCDViews.format(v);
+          });
+          document.getElementById('stat-views-chip').addEventListener('click', () => {
+            document.getElementById('stat-views').textContent = '...';
+            SCDViews.clearCache();
+            SCDViews.fetchSiteViews(true).then(v => {
+              document.getElementById('stat-views').textContent = SCDViews.format(v);
+            });
+            renderList(stories);
           });
         }
 

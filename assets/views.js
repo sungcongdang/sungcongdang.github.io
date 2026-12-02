@@ -9,7 +9,7 @@
   const NAMESPACE = 'sungcongdang-github-io';
   const CACHE_KEY = 'scd_views_cache_v1';
   const SESSION_KEY = 'scd_views_session_v1';
-  const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+  const CACHE_TTL_MS = 60 * 1000; // 1 minute cache (hits update real-time 0s)
 
   // Rate limit on Abacus is 30 req / 10s per IP.
   // Keep sliding window strictly <= 22 req / 10s so 429 never triggers.
@@ -233,8 +233,14 @@
       return hitOncePerSession(SITE_KEY, false);
     },
 
-    fetchSiteViews: function () {
+    fetchSiteViews: function (force) {
+      if (force) delete memCache[SITE_KEY];
       return enqueue('get', SITE_KEY, 'high', 'site', false);
+    },
+
+    clearCache: function () {
+      memCache = {};
+      saveCache();
     },
 
     fetchStoryViews: function (slug, priority, tag) {
