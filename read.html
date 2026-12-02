@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đọc Truyện · Công Khống Đảng – Sủng Công Đảng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Comfortaa:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="theme-cream">
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
+
+  <div class="wrap-reader">
+    <!-- Sticky Top Mini Bar -->
+    <header class="reader-topbar">
+      <a class="topbar-back" href="index.html">← Thư viện</a>
+      <div class="topbar-title" id="topbar-title">Đang tải truyện...</div>
+      <div class="topbar-tools">
+        <button type="button" class="icon-pill" id="btn-jump-toc" title="Mở mục lục">📑 Mục lục</button>
+        <button type="button" class="icon-pill" id="btn-top-aa" title="Chỉnh cỡ chữ & màu nền">Aa</button>
+      </div>
+    </header>
+
+    <main class="reader-shell" id="reader-shell">
+      <!-- Story Header -->
+      <section class="story-header-grid" id="story-header"></section>
+
+      <!-- Reader Settings Toolbar -->
+      <section class="reader-toolbar" aria-label="Cài đặt đọc truyện">
+        <div class="tool-group">
+          <span>Cỡ chữ:</span>
+          <button type="button" class="size-btn" data-size-delta="-1" title="Giảm cỡ chữ">A-</button>
+          <span class="size-val" id="size-val">19px</span>
+          <button type="button" class="size-btn" data-size-delta="1" title="Tăng cỡ chữ">A+</button>
+        </div>
+
+        <div class="tool-group">
+          <span>Font:</span>
+          <select class="tool-select" id="font-select" aria-label="Chọn phông chữ">
+            <option value="'Nunito', sans-serif">Nunito (Êm dịu)</option>
+            <option value="'Merriweather', serif">Merriweather (Truyện giấy)</option>
+            <option value="'Be Vietnam Pro', sans-serif">Be Vietnam Pro (Sắc nét)</option>
+            <option value="'Lora', serif">Lora (Cổ điển)</option>
+          </select>
+        </div>
+
+        <div class="tool-group">
+          <span>Giãn dòng:</span>
+          <select class="tool-select" id="lh-select" aria-label="Chọn giãn dòng">
+            <option value="1.6">Gọn (1.6)</option>
+            <option value="1.8" selected>Chuẩn (1.8)</option>
+            <option value="2.0">Thoáng (2.0)</option>
+          </select>
+        </div>
+
+        <div class="tool-group">
+          <span>Nền:</span>
+          <button type="button" class="swatch swatch-cream" data-theme="theme-cream" title="Vàng kem dịu mắt"></button>
+          <button type="button" class="swatch swatch-pastel" data-theme="theme-pastel" title="Hồng phấn Sủng Công Đảng"></button>
+          <button type="button" class="swatch swatch-white" data-theme="theme-white" title="Trắng tinh"></button>
+          <button type="button" class="swatch swatch-dark" data-theme="theme-dark" title="Ban đêm (Dark Mode)"></button>
+        </div>
+      </section>
+
+      <!-- Smart Grouped Table of Contents -->
+      <section class="toc-panel" id="toc-section">
+        <div class="toc-header">
+          <h3 class="toc-title" id="toc-heading">📑 Mục lục chia chương</h3>
+          <input type="text" class="toc-search" id="toc-search" placeholder="Tìm nhanh số / tên chương..." autocomplete="off">
+        </div>
+        <div class="toc-groups" id="toc-groups"></div>
+        <div class="toc-grid" id="toc-grid"></div>
+      </section>
+
+      <!-- Top Chapter Navigation -->
+      <div id="chapter-top"></div>
+      <nav class="chapter-nav-bar" aria-label="Điều hướng chương trên">
+        <button type="button" class="nav-ch-btn" id="btn-prev-top">◄ Chương trước</button>
+        <select class="chapter-jump" id="chapter-jump" aria-label="Chọn nhanh chương"></select>
+        <button type="button" class="nav-ch-btn" id="btn-next-top">Chương sau ►</button>
+      </nav>
+
+      <!-- Chapter Heading & Content -->
+      <article id="chapter-article">
+        <header class="chapter-head">
+          <h2 id="chapter-title">Đang tải chương...</h2>
+          <div class="chapter-meta" id="chapter-meta"></div>
+        </header>
+        <div class="chapter-content" id="chapter-content"></div>
+        <div class="chapter-end-mark" id="chapter-end-mark">✦ Hết chương ✦</div>
+      </article>
+
+      <!-- Bottom Chapter Navigation -->
+      <nav class="chapter-nav-bar" aria-label="Điều hướng chương dưới">
+        <button type="button" class="nav-ch-btn" id="btn-prev-bot">◄ Chương trước</button>
+        <button type="button" class="nav-ch-btn secondary" id="btn-up-toc">📑 Lên mục lục</button>
+        <button type="button" class="nav-ch-btn" id="btn-next-bot">Chương sau ►</button>
+      </nav>
+
+      <!-- WordPress Discussion Bridge -->
+      <section class="wp-bridge" id="wp-bridge">
+        <p>💬 Đọc xong chương này muốn bình luận, thả tim hay tám chuyện cùng nhà edit?</p>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+          <a class="btn-read" id="wp-comment-link" href="https://rockefeller1310.wordpress.com/" target="_blank" rel="noopener">💬 Bình luận tại WordPress ↗</a>
+          <a class="btn-wp-secondary" href="https://www.youtube.com/@SungCongAudio" target="_blank" rel="noopener">🎧 Sủng Công Audio ↗</a>
+          <a class="btn-wp-secondary" href="https://www.facebook.com/C%C3%B4ng-Kh%E1%BB%91ng-%C4%90%E1%BA%A3ng-S%E1%BB%A7ng-C%C3%B4ng-%C4%90%E1%BA%A3ng-411596689207359/" target="_blank" rel="noopener">💙 Fanpage Facebook ↗</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div><strong>Công Khống Đảng – Sủng Công Đảng</strong> · Phím tắt chuyển chương: <strong>←</strong> / <strong>→</strong></div>
+      <div style="margin-top:6px;"><a href="index.html" style="text-decoration:underline;">← Quay về Thư viện đầy đủ</a></div>
+    </footer>
+  </div>
+
+  <!-- Floating Quick Actions -->
+  <div class="quick-popover" id="quick-popover" aria-label="Chỉnh nhanh giao diện đọc">
+    <div class="pop-row">
+      <span>Cỡ chữ</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="size-btn" data-size-delta="-1">A-</button>
+        <span class="size-val" id="pop-size-val">19px</span>
+        <button type="button" class="size-btn" data-size-delta="1">A+</button>
+      </div>
+    </div>
+    <div class="pop-row">
+      <span>Phông chữ</span>
+      <select class="tool-select" id="pop-font-select">
+        <option value="'Nunito', sans-serif">Nunito</option>
+        <option value="'Merriweather', serif">Merriweather</option>
+        <option value="'Be Vietnam Pro', sans-serif">Be Vietnam Pro</option>
+        <option value="'Lora', serif">Lora</option>
+      </select>
+    </div>
+    <div class="pop-row">
+      <span>Giãn dòng</span>
+      <select class="tool-select" id="pop-lh-select">
+        <option value="1.6">1.6</option>
+        <option value="1.8">1.8</option>
+        <option value="2.0">2.0</option>
+      </select>
+    </div>
+    <div class="pop-row">
+      <span>Màu nền</span>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="swatch swatch-cream" data-theme="theme-cream" title="Vàng kem"></button>
+        <button type="button" class="swatch swatch-pastel" data-theme="theme-pastel" title="Hồng phấn"></button>
+        <button type="button" class="swatch swatch-white" data-theme="theme-white" title="Trắng tinh"></button>
+        <button type="button" class="swatch swatch-dark" data-theme="theme-dark" title="Ban đêm"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="fab-stack">
+    <button type="button" class="fab-btn alt" id="fab-aa" title="Cài đặt đọc nhanh">Aa</button>
+    <button type="button" class="fab-btn" id="fab-top" title="Lên đầu trang">▲</button>
+  </div>
+
+  <script>
+    (function () {
+      const PREF_KEY = 'scd_reader_prefs';
+      const HIST_KEY = 'scd_reading_history';
+      const VISIT_KEY = 'scd_visited_chapters';
+      const UNLOCK_KEY = 'scd_unlocked_passes';
+      const GROUP_SIZE = 25;
+
+      const LEN_LABELS = {
+        'doan-van': 'Đoản văn',
+        'trung-thien': 'Trung thiên',
+        'truong-thien': 'Trường thiên'
+      };
+
+      const defaultPrefs = {
+        size: 19,
+        font: "'Nunito', sans-serif",
+        lh: '1.8',
+        theme: 'theme-cream'
+      };
+
+      let prefs = Object.assign({}, defaultPrefs);
+      try {
+        Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}'));
+      } catch (e) {}
+
+      let storyData = null;
+      let currentIndex = 0; // 0-based
+      let activeGroup = 0;  // -1 means All
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function stripVN(str) {
+        return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+      }
+
+      function applyPrefs() {
+        prefs.size = Math.max(14, Math.min(28, Number(prefs.size) || 19));
+        document.documentElement.style.setProperty('--reader-size', prefs.size + 'px');
+        document.documentElement.style.setProperty('--reader-font', prefs.font);
+        document.documentElement.style.setProperty('--reader-lh', prefs.lh);
+        document.body.className = prefs.theme || 'theme-cream';
+
+        document.getElementById('size-val').textContent = prefs.size + 'px';
+        document.getElementById('pop-size-val').textContent = prefs.size + 'px';
+        document.getElementById('font-select').value = prefs.font;
+        document.getElementById('pop-font-select').value = prefs.font;
+        document.getElementById('lh-select').value = String(prefs.lh);
+        document.getElementById('pop-lh-select').value = String(prefs.lh);
+
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === prefs.theme);
+        });
+
+        try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+      }
+
+      function parseRoute() {
+        let slug = '';
+        let ch = 0;
+        if (location.hash && location.hash.length > 1) {
+          const parts = location.hash.slice(1).split('/');
+          slug = decodeURIComponent(parts[0] || '');
+          if (parts[1]) ch = parseInt(parts[1], 10) || 0;
+        }
+        if (!slug) {
+          const params = new URLSearchParams(location.search);
+          slug = params.get('story') || '';
+          ch = parseInt(params.get('ch') || '0', 10) || 0;
+        }
+        return { slug, ch };
+      }
+
+      function getVisited(slug) {
+        try {
+          const all = JSON.parse(localStorage.getItem(VISIT_KEY) || '{}');
+          return new Set(all[slug] || []);
+        } catch (e) { return new Set(); }
+      }
+
+      function markVisited(slug, chNum) {
+        try {
+          const all = JSON.parse(localStorage.getItem(VISIT_KEY) || '{}');
+          const arr = Array.isArray(all[slug]) ? all[slug] : [];
+          if (!arr.includes(chNum)) arr.push(chNum);
+          all[slug] = arr;
+          localStorage.setItem(VISIT_KEY, JSON.stringify(all));
+        } catch (e) {}
+      }
+
+      function saveHistory(slug, chNum, chTitle) {
+        try {
+          const all = JSON.parse(localStorage.getItem(HIST_KEY) || '{}');
+          all[slug] = { chapter: chNum, chapterTitle: chTitle, ts: Date.now() };
+          localStorage.setItem(HIST_KEY, JSON.stringify(all));
+        } catch (e) {}
+      }
+
+      function loadHistoryFor(slug) {
+        try {
+          const all = JSON.parse(localStorage.getItem(HIST_KEY) || '{}');
+          return all[slug] || null;
+        } catch (e) { return null; }
+      }
+
+      function xorDecode(b64, key, salt) {
+        try {
+          if (b64.startsWith('v2:')) {
+            const raw = atob(b64.slice(3));
+            const out = new Uint8Array(raw.length);
+            // FNV-1a 32-bit hash of key + salt -> xorshift32 keystream
+            const seedStr = key + '::' + (salt || '');
+            const seedBytes = new TextEncoder().encode(seedStr);
+            let h1 = 0x811c9dc5;
+            let h2 = 0x9e3779b9;
+            for (let i = 0; i < seedBytes.length; i++) {
+              h1 ^= seedBytes[i];
+              h1 = Math.imul(h1, 0x01000193) >>> 0;
+              h2 ^= seedBytes[i];
+              h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+            }
+            let x = (h1 ^ (h2 >>> 1)) >>> 0;
+            if (x === 0) x = 0x6d2b79f5;
+            for (let i = 0; i < raw.length; i++) {
+              x ^= (x << 13) >>> 0;
+              x ^= (x >>> 17) >>> 0;
+              x ^= (x << 5) >>> 0;
+              out[i] = raw.charCodeAt(i) ^ (x & 0xff);
+            }
+            const txt = new TextDecoder().decode(out);
+            if (!txt.startsWith('SCD_OK::')) return null;
+            return txt.slice(8);
+          }
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          const keyBytes = new TextEncoder().encode(key);
+          for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i) ^ keyBytes[i % keyBytes.length];
+          }
+          const txt = new TextDecoder().decode(bytes);
+          if (!txt.startsWith('SCD_OK::')) return null;
+          return txt.slice(8);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function getSavedPasses() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(UNLOCK_KEY) || '{}');
+          const arr = Array.isArray(raw._pool) ? raw._pool.slice() : [];
+          Object.keys(raw).forEach(k => {
+            if (k !== '_pool' && typeof raw[k] === 'string' && !arr.includes(raw[k])) arr.push(raw[k]);
+          });
+          return arr;
+        } catch (e) { return []; }
+      }
+
+      function rememberPass(pass) {
+        try {
+          const raw = JSON.parse(localStorage.getItem(UNLOCK_KEY) || '{}');
+          const arr = Array.isArray(raw._pool) ? raw._pool : [];
+          if (!arr.includes(pass)) arr.unshift(pass);
+          raw._pool = arr.slice(0, 10);
+          if (storyData && storyData.slug) raw[storyData.slug] = pass;
+          localStorage.setItem(UNLOCK_KEY, JSON.stringify(raw));
+        } catch (e) {}
+      }
+
+      function tryUnlockChapter(ch) {
+        if (!ch || !ch.cipher) return null;
+        const salt = (storyData ? storyData.slug : '') + '::' + ch.id;
+        for (const p of getSavedPasses()) {
+          const dec = xorDecode(ch.cipher, p, salt);
+          if (dec !== null) return dec;
+        }
+        return null;
+      }
+
+      function loadStoryScript(slug) {
+        return new Promise((resolve, reject) => {
+          if (window.SCD_STORIES && window.SCD_STORIES[slug]) {
+            resolve(window.SCD_STORIES[slug]);
+            return;
+          }
+          const s = document.createElement('script');
+          s.src = `data/stories/${encodeURIComponent(slug)}.js`;
+          s.onload = () => {
+            if (window.SCD_STORIES && window.SCD_STORIES[slug]) {
+              resolve(window.SCD_STORIES[slug]);
+            } else {
+              reject(new Error('Story payload missing'));
+            }
+          };
+          s.onerror = () => {
+            fetch(`data/stories/${encodeURIComponent(slug)}.json`)
+              .then(r => { if (!r.ok) throw new Error('404'); return r.json(); })
+              .then(resolve)
+              .catch(reject);
+          };
+          document.body.appendChild(s);
+        });
+      }
+
+      function renderStoryHeader(story) {
+        const header = document.getElementById('story-header');
+        const coverHtml = story.cover
+          ? `<img src="${esc(story.cover)}" alt="${esc(story.title)}">`
+          : `<div class="cover-placeholder"><div class="ph-brand">Sủng Công Đảng</div><div class="ph-title">${esc(story.title)}</div></div>`;
+
+        const statusBadge = story.status === 'hoan-thanh'
+          ? '<span class="badge badge-done">✅ Hoàn thành</span>'
+          : '<span class="badge badge-ongoing">✍️ Đang tiến hành</span>';
+        const lenBadge = `<span class="badge badge-len">${esc(LEN_LABELS[story.length] || '')}</span>`;
+        const chBadge = `<span class="badge badge-local">📖 ${story.chapters.length} chương</span>`;
+        const tagsHtml = (story.tags || []).map(t =>
+          `<a class="mini-tag" href="index.html#tag=${encodeURIComponent(t)}">#${esc(t)}</a>`
+        ).join('');
+        const warnHtml = story.warning
+          ? `<div class="story-warning" style="margin-top:8px;">⚠️ ${esc(story.warning)}</div>`
+          : '';
+
+        const hist = loadHistoryFor(story.slug);
+        const startLabel = hist && hist.chapter > 1
+          ? `📖 Đọc tiếp (Chương ${hist.chapter})`
+          : '📖 Đọc từ Chương 1';
+
+        header.innerHTML = `
+          <div class="reader-cover">${coverHtml}</div>
+          <div class="story-body">
+            <div class="badge-row">${chBadge}${statusBadge}${lenBadge}</div>
+            <h1 class="reader-h1">${esc(story.title)}</h1>
+            <div class="story-author">Tác giả: ${esc(story.author)} · Edit: Nguyễn Anh</div>
+            <div class="story-tags">${tagsHtml}</div>
+            <div class="story-note">${esc(story.synopsis)}</div>
+            ${warnHtml}
+            <div class="story-actions" style="margin-top:6px;">
+              <button type="button" class="btn-read" id="btn-start-read">${startLabel}</button>
+              <a class="btn-wp-secondary" href="${esc(story.wpUrl || 'https://rockefeller1310.wordpress.com/')}" target="_blank" rel="noopener">💬 Mục lục WordPress ↗</a>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btn-start-read').addEventListener('click', () => {
+          document.getElementById('chapter-top').scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+
+      function renderTocGroups(story) {
+        const total = story.chapters.length;
+        const groupsEl = document.getElementById('toc-groups');
+        document.getElementById('toc-heading').textContent = `📑 Mục lục chia chương (${total} chương)`;
+
+        if (total <= GROUP_SIZE) {
+          groupsEl.style.display = 'none';
+          activeGroup = -1;
+          return;
+        }
+        groupsEl.style.display = 'flex';
+        const numGroups = Math.ceil(total / GROUP_SIZE);
+        let html = '';
+        for (let g = 0; g < numGroups; g++) {
+          const from = g * GROUP_SIZE + 1;
+          const to = Math.min(total, (g + 1) * GROUP_SIZE);
+          html += `<button type="button" class="toc-group-btn ${activeGroup === g ? 'active' : ''}" data-group="${g}">Ch. ${from}–${to}</button>`;
+        }
+        html += `<button type="button" class="toc-group-btn ${activeGroup === -1 ? 'active' : ''}" data-group="-1">Hiện tất cả</button>`;
+        groupsEl.innerHTML = html;
+
+        groupsEl.querySelectorAll('[data-group]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeGroup = parseInt(btn.dataset.group, 10);
+            renderTocGroups(story);
+            renderTocGrid(story);
+          });
+        });
+      }
+
+      function renderTocGrid(story) {
+        const grid = document.getElementById('toc-grid');
+        const query = stripVN(document.getElementById('toc-search').value.trim());
+        const visited = getVisited(story.slug);
+
+        let list = story.chapters.map((ch, idx) => ({ ch, idx }));
+        if (query) {
+          list = list.filter(({ ch, idx }) =>
+            stripVN(ch.title).includes(query) || String(idx + 1).includes(query)
+          );
+        } else if (activeGroup >= 0 && story.chapters.length > GROUP_SIZE) {
+          const start = activeGroup * GROUP_SIZE;
+          list = list.slice(start, start + GROUP_SIZE);
+        }
+
+        if (list.length === 0) {
+          grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:12px;font-size:0.85rem;">Không tìm thấy chương khớp từ khóa.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map(({ ch, idx }) => {
+          const isCur = idx === currentIndex;
+          const isVis = visited.has(idx + 1);
+          const lockIcon = ch.locked ? (tryUnlockChapter(ch) !== null ? '🔓 ' : '🔒 ') : '';
+          const checkIcon = (!isCur && isVis) ? '✓ ' : '';
+          return `<button type="button" class="ch-pill ${isCur ? 'active' : ''} ${isVis ? 'visited' : ''}" data-idx="${idx}" title="${esc(ch.title)}">${lockIcon}${checkIcon}${esc(ch.title)}</button>`;
+        }).join('');
+
+        grid.querySelectorAll('[data-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openChapter(parseInt(btn.dataset.idx, 10), true);
+          });
+        });
+      }
+
+      function renderJumpSelect(story) {
+        const sel = document.getElementById('chapter-jump');
+        sel.innerHTML = story.chapters.map((ch, idx) =>
+          `<option value="${idx}">${ch.locked ? '🔒 ' : ''}${esc(ch.title)} (${idx + 1}/${story.chapters.length})</option>`
+        ).join('');
+        sel.value = String(currentIndex);
+      }
+
+      function openChapter(idx, shouldScroll) {
+        if (!storyData || !storyData.chapters.length) return;
+        const total = storyData.chapters.length;
+        idx = Math.max(0, Math.min(total - 1, idx));
+        currentIndex = idx;
+
+        const ch = storyData.chapters[idx];
+        const chNum = idx + 1;
+
+        // Sync group tab if chapter is outside current group
+        if (total > GROUP_SIZE && activeGroup >= 0) {
+          const neededGroup = Math.floor(idx / GROUP_SIZE);
+          if (neededGroup !== activeGroup) {
+            activeGroup = neededGroup;
+            renderTocGroups(storyData);
+          }
+        }
+
+        // Update title & topbar
+        document.title = `${ch.title} · ${storyData.title} | Sủng Công Đảng`;
+        document.getElementById('topbar-title').textContent = `${storyData.title} · ${ch.title}`;
+        document.getElementById('chapter-title').textContent = ch.title;
+
+        // Update nav buttons & dropdown
+        document.getElementById('chapter-jump').value = String(idx);
+        ['btn-prev-top', 'btn-prev-bot'].forEach(id => { document.getElementById(id).disabled = (idx === 0); });
+        ['btn-next-top', 'btn-next-bot'].forEach(id => { document.getElementById(id).disabled = (idx >= total - 1); });
+
+        // Update WordPress comment bridge link
+        const wpLink = document.getElementById('wp-comment-link');
+        wpLink.href = ch.wpUrl || storyData.wpUrl || 'https://rockefeller1310.wordpress.com/';
+        wpLink.textContent = ch.wpUrl
+          ? `💬 Bình luận ${ch.title} tại WordPress ↗`
+          : '💬 Bình luận & giao lưu tại WordPress ↗';
+
+        // Render body or lock card
+        const contentEl = document.getElementById('chapter-content');
+        const metaEl = document.getElementById('chapter-meta');
+        const endMark = document.getElementById('chapter-end-mark');
+
+        const hasParas = Array.isArray(ch.paragraphs) && ch.paragraphs.length > 0;
+
+        if (ch.locked && ch.cipher) {
+          renderClientLock(ch, contentEl, metaEl, endMark);
+        } else if (ch.locked && !hasParas) {
+          metaEl.textContent = `Chương ${chNum} / ${total} · Có mật khẩu`;
+          endMark.style.display = 'none';
+          const targetWp = ch.wpUrl || storyData.wpUrl || 'https://rockefeller1310.wordpress.com/';
+          contentEl.innerHTML = `
+            <div class="lock-card">
+              <div style="font-size:2rem;margin-bottom:6px;">🔒</div>
+              <h3>Chương này đang được khóa mật khẩu</h3>
+              <p style="margin:6px 0 14px;color:var(--text-muted);font-size:0.92rem;text-indent:0;">
+                Chương <strong>${esc(ch.title)}</strong> hiện đang cài đặt pass trên WordPress chính của nhà Công Khống Đảng – Sủng Công Đảng.
+              </p>
+              <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+                <a class="btn-read" href="${esc(targetWp)}" target="_blank" rel="noopener">🔓 Mở khóa đọc tại WordPress ↗</a>
+                <a class="btn-wp-secondary" href="https://rockefeller1310.wordpress.com/password/" target="_blank" rel="noopener">🔑 Xem gợi ý Pass ↗</a>
+              </div>
+            </div>
+          `;
+        } else {
+          const paras = ch.paragraphs || [];
+          const wordCount = paras.join(' ').trim().split(/\s+/).filter(Boolean).length;
+          const mins = Math.max(1, Math.round(wordCount / 220));
+          metaEl.textContent = `Chương ${chNum} / ${total} · Khoảng ${wordCount.toLocaleString('vi-VN')} chữ (~${mins} phút đọc)`;
+          endMark.style.display = 'block';
+          endMark.textContent = (idx === total - 1)
+            ? '✦ Hết chương hiện có · Cảm ơn bạn đã ủng hộ Công Khống Đảng – Sủng Công Đảng ✦'
+            : `✦ Hết ${ch.title} ✦`;
+
+          contentEl.innerHTML = paras.map(p => {
+            const trimmed = String(p).trim();
+            const noIndent = /^([“"'\-–—•*✦❖]|Lời tác giả|Tác giả có lời|Editor|Chú thích)/i.test(trimmed);
+            return `<p class="${noIndent ? 'no-indent' : ''}">${esc(trimmed)}</p>`;
+          }).join('');
+        }
+
+        // Save history & URL hash
+        markVisited(storyData.slug, chNum);
+        saveHistory(storyData.slug, chNum, ch.title);
+        renderTocGrid(storyData);
+
+        const newHash = `#${encodeURIComponent(storyData.slug)}/${chNum}`;
+        if (location.hash !== newHash) {
+          try { history.replaceState(null, '', newHash); } catch (e) { location.hash = newHash; }
+        }
+
+        if (shouldScroll) {
+          document.getElementById('chapter-top').scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+
+      function renderClientLock(ch, contentEl, metaEl, endMark) {
+        const salt = (storyData ? storyData.slug : '') + '::' + ch.id;
+        const autoDec = tryUnlockChapter(ch);
+        if (autoDec !== null) {
+          const paras = autoDec.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+          const wordCount = paras.join(' ').trim().split(/\s+/).filter(Boolean).length;
+          const mins = Math.max(1, Math.round(wordCount / 220));
+          const chNum = currentIndex + 1;
+          const total = storyData.chapters.length;
+          metaEl.textContent = `🔓 Chương ${chNum} / ${total} · Khoảng ${wordCount.toLocaleString('vi-VN')} chữ (~${mins} phút đọc)`;
+          endMark.style.display = 'block';
+          endMark.textContent = (currentIndex === total - 1)
+            ? '✦ Hết chương hiện có · Cảm ơn bạn đã ủng hộ Công Khống Đảng – Sủng Công Đảng ✦'
+            : `✦ Hết ${ch.title} ✦`;
+          contentEl.innerHTML = paras.map(p => {
+            const noIndent = /^([“"'\-–—•*✦❖]|Lời tác giả|Tác giả có lời|Editor|Chú thích)/i.test(p);
+            return `<p class="${noIndent ? 'no-indent' : ''}">${esc(p)}</p>`;
+          }).join('');
+          return;
+        }
+        metaEl.textContent = '🔒 Chương khóa mật khẩu';
+        endMark.style.display = 'none';
+        contentEl.innerHTML = `
+          <div class="lock-card">
+            <div style="font-size:2rem;margin-bottom:6px;">🔒</div>
+            <h3>Nhập mật khẩu để đọc ${esc(ch.title)}</h3>
+            <p style="margin:6px 0;color:var(--text-muted);font-size:0.88rem;text-indent:0;">
+              ${esc(ch.hint || 'Chương này giữ nguyên khóa mật khẩu như trên WordPress chính. Bạn chỉ cần nhập đúng 1 lần là hệ thống tự nhớ mở khóa các chương dùng chung pass nhé!')}
+            </p>
+            <form class="pass-form" id="unlock-form">
+              <input type="text" class="pass-input" id="pass-input" placeholder="Nhập mật khẩu (viết liền, không dấu)..." autocomplete="off">
+              <button type="submit" class="btn-read">🔓 Mở khóa</button>
+            </form>
+            <div id="pass-err" style="color:var(--rose);font-size:0.84rem;font-weight:700;margin-top:8px;"></div>
+            <div style="margin-top:12px;">
+              <a class="btn-wp-secondary" href="https://rockefeller1310.wordpress.com/password/" target="_blank" rel="noopener">🔑 Xem gợi ý Pass tại WordPress ↗</a>
+            </div>
+          </div>
+        `;
+        document.getElementById('unlock-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const val = document.getElementById('pass-input').value.trim();
+          const decoded = xorDecode(ch.cipher, val, salt);
+          if (decoded !== null) {
+            rememberPass(val);
+            renderTocGrid(storyData);
+            renderClientLock(ch, contentEl, metaEl, endMark);
+          } else {
+            document.getElementById('pass-err').textContent = 'Mật khẩu chưa đúng rồi, bạn kiểm tra lại tại trang PASSWORD trên WordPress nhé!';
+          }
+        });
+      }
+
+      // Bind Preferences Controls
+      applyPrefs();
+      document.querySelectorAll('[data-size-delta]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          prefs.size = Number(prefs.size) + parseInt(btn.dataset.sizeDelta, 10);
+          applyPrefs();
+        });
+      });
+      ['font-select', 'pop-font-select'].forEach(id => {
+        document.getElementById(id).addEventListener('change', function () {
+          prefs.font = this.value;
+          applyPrefs();
+        });
+      });
+      ['lh-select', 'pop-lh-select'].forEach(id => {
+        document.getElementById(id).addEventListener('change', function () {
+          prefs.lh = this.value;
+          applyPrefs();
+        });
+      });
+      document.querySelectorAll('[data-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          prefs.theme = btn.dataset.theme;
+          applyPrefs();
+        });
+      });
+
+      // Popover & Scroll controls
+      const popover = document.getElementById('quick-popover');
+      function togglePopover() { popover.classList.toggle('open'); }
+      document.getElementById('fab-aa').addEventListener('click', togglePopover);
+      document.getElementById('btn-top-aa').addEventListener('click', togglePopover);
+      document.addEventListener('click', (e) => {
+        if (popover.classList.contains('open') && !e.target.closest('#quick-popover,#fab-aa,#btn-top-aa')) {
+          popover.classList.remove('open');
+        }
+      });
+
+      document.getElementById('fab-top').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      document.getElementById('btn-jump-toc').addEventListener('click', () => document.getElementById('toc-section').scrollIntoView({ behavior: 'smooth' }));
+      document.getElementById('btn-up-toc').addEventListener('click', () => document.getElementById('toc-section').scrollIntoView({ behavior: 'smooth' }));
+
+      // Chapter nav controls
+      ['btn-prev-top', 'btn-prev-bot'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => openChapter(currentIndex - 1, true));
+      });
+      ['btn-next-top', 'btn-next-bot'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => openChapter(currentIndex + 1, true));
+      });
+      document.getElementById('chapter-jump').addEventListener('change', function () {
+        openChapter(parseInt(this.value, 10), true);
+      });
+      document.getElementById('toc-search').addEventListener('input', () => {
+        if (storyData) renderTocGrid(storyData);
+      });
+
+      // Keyboard Left/Right shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (!storyData) return;
+        const tag = (e.target && e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'ArrowLeft' && currentIndex > 0) openChapter(currentIndex - 1, true);
+        if (e.key === 'ArrowRight' && currentIndex < storyData.chapters.length - 1) openChapter(currentIndex + 1, true);
+      });
+
+      // Scroll progress bar
+      window.addEventListener('scroll', () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        document.getElementById('progress-fill').style.width = pct.toFixed(1) + '%';
+      }, { passive: true });
+
+      // Load story on startup
+      const route = parseRoute();
+      if (!route.slug) {
+        document.getElementById('reader-shell').innerHTML = `
+          <div class="empty-state">
+            <h2>Chưa chọn bộ truyện nào</h2>
+            <p>Hãy quay lại trang Thư viện để chọn truyện bạn muốn đọc nhé!</p>
+            <a class="btn-read" href="index.html">← Về Thư viện đọc truyện</a>
+          </div>
+        `;
+      } else {
+        loadStoryScript(route.slug)
+          .then(story => {
+            storyData = story;
+            const hist = loadHistoryFor(story.slug);
+            const startCh = route.ch > 0 ? route.ch : (hist && hist.chapter ? hist.chapter : 1);
+            currentIndex = Math.max(0, Math.min(story.chapters.length - 1, startCh - 1));
+            activeGroup = story.chapters.length > GROUP_SIZE ? Math.floor(currentIndex / GROUP_SIZE) : -1;
+            renderStoryHeader(story);
+            renderTocGroups(story);
+            renderJumpSelect(story);
+            openChapter(currentIndex, false);
+          })
+          .catch(() => {
+            document.getElementById('reader-shell').innerHTML = `
+              <div class="empty-state">
+                <div style="font-size:2rem;margin-bottom:8px;">🌸</div>
+                <h2>Bộ truyện này chưa có bản đọc nhanh tại Thư viện</h2>
+                <p>Chị có thể bỏ file <code>.txt</code> hoặc <code>.docx</code> vào thư mục <code>nguon_truyen/</code> rồi chạy <code>CAP_NHAT_WEB.bat</code>, hoặc đọc bản đầy đủ trên WordPress chính.</p>
+                <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
+                  <a class="btn-read" href="index.html">← Về Thư viện</a>
+                  <a class="btn-wp-secondary" href="https://rockefeller1310.wordpress.com/" target="_blank" rel="noopener">🏠 Sang WordPress chính ↗</a>
+                </div>
+              </div>
+            `;
+          });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Công Cụ Tạo &amp; Chia Chương Truyện · Sủng Công Đảng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero-card">
+      <div class="hero-badge">✨ Dành riêng cho chủ nhà Nguyễn Anh ✨</div>
+      <h1 class="hero-title">Tạo &amp; Chia Chương Truyện</h1>
+      <p class="hero-sub">
+        Dán toàn bộ văn bản truyện vào đây (hoặc thả file <code>.txt</code> / <code>.docx</code> vào thư mục <code>nguon_truyen/</code> rồi nhấp đúp <strong>CAP_NHAT_WEB.bat</strong>) — công cụ sẽ tự động tách chương sạch sẽ, hỗ trợ khóa Pass từng chương!
+      </p>
+      <div class="action-pills" style="margin-bottom:0;margin-top:14px;">
+        <a class="pill-btn" href="index.html">← Về Thư viện</a>
+      </div>
+    </header>
+
+    <section class="creator-card">
+      <h2 style="margin:0 0 14px;font-family:var(--font-display);font-size:1.1rem;color:var(--rose);">1. Thông tin bộ truyện</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="f-title">Tên truyện *</label>
+          <input id="f-title" type="text" placeholder="VD: Ánh Sáng Từ Tàn Tro">
+        </div>
+        <div class="field">
+          <label for="f-author">Tác giả *</label>
+          <input id="f-author" type="text" placeholder="VD: Lý Truyện Ngôn">
+        </div>
+        <div class="field">
+          <label for="f-slug">Đường dẫn gọn (slug — tự sinh)</label>
+          <input id="f-slug" type="text" placeholder="anh-sang-tu-tan-tro">
+        </div>
+        <div class="field">
+          <label for="f-status">Tình trạng</label>
+          <select id="f-status">
+            <option value="hoan-thanh">Hoàn thành</option>
+            <option value="dang-tien-hanh">Đang tiến hành</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-length">Độ dài</label>
+          <select id="f-length">
+            <option value="doan-van">Đoản văn</option>
+            <option value="trung-thien" selected>Trung thiên</option>
+            <option value="truong-thien">Trường thiên</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-wp">Link WordPress (nếu có)</label>
+          <input id="f-wp" type="url" placeholder="https://rockefeller1310.wordpress.com/...">
+        </div>
+        <div class="field full">
+          <label for="f-tags">Thể loại / Tag (cách nhau bằng dấu phẩy)</label>
+          <input id="f-tags" type="text" value="Chủ công, Hiện đại, Thụ sủng công, 1x1, HE">
+        </div>
+        <div class="field full">
+          <label for="f-synopsis">Văn án ngắn</label>
+          <textarea id="f-synopsis" style="min-height:90px;" placeholder="Dán tóm tắt văn án truyện..."></textarea>
+        </div>
+        <div class="field">
+          <label for="f-pass">Mật khẩu khóa chương (tùy chọn)</label>
+          <input id="f-pass" type="text" placeholder="Để trống nếu không khóa pass">
+        </div>
+        <div class="field">
+          <label for="f-lock-range">Các số chương muốn khóa Pass (vd: 18, 25-27)</label>
+          <input id="f-lock-range" type="text" placeholder="Để trống = mở tất cả">
+        </div>
+      </div>
+    </section>
+
+    <section class="creator-card">
+      <h2 style="margin:0 0 10px;font-family:var(--font-display);font-size:1.1rem;color:var(--rose);">2. Dán nội dung truyện (Tự động chia chương)</h2>
+      <p style="margin:0 0 12px;font-size:0.86rem;color:var(--text-muted);">
+        Đặt mỗi tiêu đề chương trên một dòng riêng dạng <strong>Chương 1</strong>, <strong>Chương 2: Tên chương</strong>, <strong>Phiên ngoại 1</strong>... Công cụ tự nhận biết thông minh và không tách nhầm tên nhân vật.
+      </p>
+      <div class="field full">
+        <textarea id="f-raw" placeholder="Chương 1&#10;Nội dung đoạn 1...&#10;&#10;Chương 2&#10;Nội dung đoạn 1..."></textarea>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+        <button type="button" class="btn-read" id="btn-split">✂️ Tách chương &amp; Xem trước</button>
+        <button type="button" class="btn-wp-secondary" id="btn-download-txt">💾 Tải file .txt (thả vào nguon_truyen/)</button>
+        <button type="button" class="btn-wp-secondary" id="btn-download-js" disabled>📦 Tải file truyện .js (cho GitHub)</button>
+      </div>
+    </section>
+
+    <section class="creator-card" id="preview-box" style="display:none;">
+      <h2 style="margin:0 0 10px;font-family:var(--font-display);font-size:1.08rem;color:var(--rose);" id="preview-heading">Kết quả chia chương</h2>
+      <div class="toc-grid" id="preview-grid" style="margin-bottom:14px;"></div>
+      <div class="field full">
+        <label for="f-meta-out">Đoạn khai báo thêm vào <code>data/stories_meta.json</code> (nếu là truyện mới chưa có trên kệ):</label>
+        <textarea id="f-meta-out" style="min-height:140px;font-family:monospace;font-size:0.82rem;" readonly></textarea>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const CH_REGEX = /^(?:Chương|CHƯƠNG)\s+\d+(?:\s*[:.\-–—].*)?$|^(?:Phiên\s*ngoại|PHIÊN\s*NGOẠI|Ngoại\s*truyện|NGOẠI\s*TRUYỆN|Mở\s*đầu|Lời\s*mở\s*đầu|Vĩ\s*thanh|VĨ\s*THANH)(?:\s+\d+)?(?:\s*[:.\-–—].*)?$/;
+      let builtStory = null;
+
+      function toSlug(str) {
+        return (str || '')
+          .toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+      }
+
+      function xorEncode(plainText, key) {
+        const data = new TextEncoder().encode('SCD_OK::' + plainText);
+        const keyBytes = new TextEncoder().encode(key);
+        let bin = '';
+        for (let i = 0; i < data.length; i++) {
+          bin += String.fromCharCode(data[i] ^ keyBytes[i % keyBytes.length]);
+        }
+        return btoa(bin);
+      }
+
+      function parseLockSet(str) {
+        const set = new Set();
+        (str || '').split(',').forEach(part => {
+          const p = part.trim();
+          if (!p) return;
+          if (p.includes('-')) {
+            const [a, b] = p.split('-').map(n => parseInt(n.trim(), 10));
+            if (a && b && b >= a) { for (let i = a; i <= b; i++) set.add(i); }
+          } else {
+            const n = parseInt(p, 10);
+            if (n) set.add(n);
+          }
+        });
+        return set;
+      }
+
+      document.getElementById('f-title').addEventListener('input', function () {
+        document.getElementById('f-slug').value = toSlug(this.value);
+      });
+
+      document.getElementById('btn-split').addEventListener('click', () => {
+        const title = document.getElementById('f-title').value.trim();
+        const author = document.getElementById('f-author').value.trim() || 'Đang cập nhật';
+        const slug = document.getElementById('f-slug').value.trim() || toSlug(title) || 'truyen-moi';
+        const raw = document.getElementById('f-raw').value;
+        if (!title || !raw.trim()) {
+          alert('Chị nhập Tên truyện và dán nội dung truyện trước nhé!');
+          return;
+        }
+
+        const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const chapters = [];
+        let curTitle = null;
+        let curParas = [];
+
+        lines.forEach(line => {
+          if (line.length < 110 && CH_REGEX.test(line)) {
+            if (curTitle) chapters.push({ title: curTitle, paragraphs: curParas });
+            curTitle = line;
+            curParas = [];
+          } else {
+            if (!curTitle) curTitle = 'Chương 1';
+            curParas.push(line);
+          }
+        });
+        if (curTitle) chapters.push({ title: curTitle, paragraphs: curParas });
+
+        const pass = document.getElementById('f-pass').value.trim();
+        const lockSet = parseLockSet(document.getElementById('f-lock-range').value);
+
+        const formattedChapters = chapters.map((ch, i) => {
+          const num = i + 1;
+          const isLocked = Boolean(pass && lockSet.has(num));
+          if (isLocked) {
+            return {
+              id: num,
+              title: ch.title,
+              paragraphs: [],
+              wpUrl: '',
+              locked: true,
+              cipher: xorEncode(ch.paragraphs.join('\n'), pass)
+            };
+          }
+          return {
+            id: num,
+            title: ch.title,
+            paragraphs: ch.paragraphs,
+            wpUrl: '',
+            locked: false
+          };
+        });
+
+        const tags = document.getElementById('f-tags').value.split(',').map(s => s.trim()).filter(Boolean);
+        builtStory = {
+          slug,
+          title,
+          author,
+          status: document.getElementById('f-status').value,
+          length: document.getElementById('f-length').value,
+          isOriginal: false,
+          tags,
+          warning: '',
+          cover: `assets/covers/${slug}.jpg`,
+          synopsis: document.getElementById('f-synopsis').value.trim() || 'Truyện thuộc Thư viện Công Khống Đảng – Sủng Công Đảng.',
+          wpUrl: document.getElementById('f-wp').value.trim() || 'https://rockefeller1310.wordpress.com/',
+          updatedAt: new Date().toISOString().slice(0, 10),
+          chapters: formattedChapters
+        };
+
+        document.getElementById('preview-box').style.display = 'block';
+        document.getElementById('preview-heading').textContent = `✅ Đã tách thành công ${formattedChapters.length} chương`;
+        document.getElementById('preview-grid').innerHTML = formattedChapters.map(c =>
+          `<div class="ch-pill">${c.locked ? '🔒 ' : ''}${c.title} (${c.locked ? 'Đã mã hóa' : c.paragraphs.length + ' đoạn'})</div>`
+        ).join('');
+
+        const metaObj = {
+          slug, title, author,
+          status: builtStory.status,
+          length: builtStory.length,
+          isOriginal: false,
+          tags,
+          cover: builtStory.cover,
+          synopsis: builtStory.synopsis,
+          wpUrl: builtStory.wpUrl,
+          sourceType: 'txt',
+          sourcePath: `nguon_truyen\\${slug}.txt`
+        };
+        document.getElementById('f-meta-out').value = JSON.stringify(metaObj, null, 2);
+        document.getElementById('btn-download-js').disabled = false;
+      });
+
+      function triggerDownload(filename, content) {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      document.getElementById('btn-download-txt').addEventListener('click', () => {
+        const slug = document.getElementById('f-slug').value.trim() || 'truyen-moi';
+        const raw = document.getElementById('f-raw').value.trim();
+        if (!raw) { alert('Chị dán nội dung truyện trước nhé!'); return; }
+        triggerDownload(`${slug}.txt`, raw);
+      });
+
+      document.getElementById('btn-download-js').addEventListener('click', () => {
+        if (!builtStory) return;
+        const safeJson = JSON.stringify(builtStory).replace(/<\/script/gi, '<\\/script');
+        const js = `window.SCD_STORIES=window.SCD_STORIES||{};window.SCD_STORIES[${JSON.stringify(builtStory.slug)}]=${safeJson};\n`;
+        triggerDownload(`${builtStory.slug}.js`, js);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thư Viện Đọc Truyện · Công Khống Đảng – Sủng Công Đảng</title>
+  <meta name="description" content="Thư viện đọc truyện đam mỹ Chủ Công – Thụ Sủng Công – Công Khống không quảng cáo của nhà Công Khống Đảng – Sủng Công Đảng (Nguyễn Anh).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <!-- Hero Stationery Card -->
+    <header class="hero-card">
+      <div class="hero-badge">✦ Công Khống Đảng ♥ Sủng Công Đảng ✦</div>
+      <h1 class="hero-title">Thư Viện Đọc Truyện</h1>
+      <p class="hero-sub">
+        Kho truyện đam mỹ <strong>Chủ Công · Thụ Sủng Công · Công Khống</strong> của nhà <strong>Nguyễn Anh</strong> — đọc mượt chia chương, có Dark Mode, đổi font và <strong>không quảng cáo</strong>.
+      </p>
+      <div class="hero-stats" id="hero-stats">
+        <span class="stat-chip">📚 <strong id="stat-total">27</strong> bộ truyện</span>
+        <span class="stat-chip">⚡ <strong id="stat-local">6</strong> bộ đọc ngay</span>
+        <span class="stat-chip">📖 <strong id="stat-chapters">222</strong> chương sẵn sàng</span>
+        <span class="stat-chip">✨ <strong>0</strong> quảng cáo</span>
+      </div>
+    </header>
+
+    <!-- Action Pills -->
+    <nav class="action-pills" aria-label="Liên kết chính">
+      <a class="pill-btn" href="https://rockefeller1310.wordpress.com/" target="_blank" rel="noopener">🏠 WordPress Chính</a>
+      <a class="pill-btn lav" href="https://www.youtube.com/@SungCongAudio" target="_blank" rel="noopener">🎧 Sủng Công Audio</a>
+      <a class="pill-btn" href="https://www.facebook.com/C%C3%B4ng-Kh%E1%BB%91ng-%C4%90%E1%BA%A3ng-S%E1%BB%A7ng-C%C3%B4ng-%C4%90%E1%BA%A3ng-411596689207359/" target="_blank" rel="noopener">💙 Fanpage Facebook</a>
+      <a class="pill-btn lav" href="https://rockefeller1310.wordpress.com/password/" target="_blank" rel="noopener">🔑 Gợi ý Pass</a>
+      <a class="pill-btn" href="tao-truyen.html">✨ Tạo / Thêm truyện</a>
+    </nav>
+
+    <div class="divider-double"></div>
+
+    <!-- Continue Reading (Auto-populated from localStorage) -->
+    <section class="continue-box" id="continue-section" style="display:none;">
+      <div class="continue-head">
+        <h2>🔖 Tiếp tục đọc dở</h2>
+        <button type="button" class="tag-chip reset" id="btn-clear-history">Xóa lịch sử</button>
+      </div>
+      <div class="continue-list" id="continue-list"></div>
+    </section>
+
+    <!-- Search & Smart Filter Panel -->
+    <section class="filter-panel" aria-label="Tìm kiếm và lọc truyện">
+      <div class="search-row">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Tìm tên truyện, tác giả hoặc thể loại (gõ không dấu cũng ra)..."
+            autocomplete="off"
+          >
+          <button type="button" id="search-clear" class="search-clear" title="Xóa từ khóa">×</button>
+        </div>
+        <select id="sort-select" class="sort-select" aria-label="Sắp xếp truyện">
+          <option value="default">Ưu tiên đọc ngay</option>
+          <option value="chapters">Nhiều chương nhất</option>
+          <option value="az">Tên truyện A → Z</option>
+        </select>
+      </div>
+
+      <div class="tabs-row" id="status-tabs">
+        <button type="button" class="filter-tab active" data-filter="all">Tất cả</button>
+        <button type="button" class="filter-tab" data-filter="local">⚡ Đọc ngay tại Thư viện</button>
+        <button type="button" class="filter-tab" data-filter="hoan-thanh">✅ Hoàn thành</button>
+        <button type="button" class="filter-tab" data-filter="dang-tien-hanh">✍️ Đang tiến hành</button>
+        <button type="button" class="filter-tab" data-filter="original">🌸 Sáng tác</button>
+      </div>
+
+      <div class="subfilter-row" id="length-row">
+        <span class="subfilter-label">Độ dài:</span>
+        <button type="button" class="tag-chip active" data-len="all">Tất cả</button>
+        <button type="button" class="tag-chip" data-len="doan-van">Đoản văn</button>
+        <button type="button" class="tag-chip" data-len="trung-thien">Trung thiên</button>
+        <button type="button" class="tag-chip" data-len="truong-thien">Trường thiên</button>
+      </div>
+
+      <div class="subfilter-row" id="tag-row" style="margin-top:8px;">
+        <span class="subfilter-label">Lọc gu:</span>
+      </div>
+    </section>
+
+    <div class="results-bar">
+      <span id="results-count">Đang tải thư viện...</span>
+      <span id="active-filter-hint"></span>
+    </div>
+
+    <!-- Story Cards -->
+    <main class="story-list" id="story-list"></main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div><strong>Công Khống Đảng – Sủng Công Đảng</strong> · Chủ nhà &amp; Editor: <strong>Nguyễn Anh</strong></div>
+      <div style="margin-top:6px;">
+        Kênh chính thức song hành cùng <a href="https://rockefeller1310.wordpress.com/" target="_blank" rel="noopener" style="text-decoration:underline;">WordPress chính</a> · <a href="https://www.youtube.com/@SungCongAudio" target="_blank" rel="noopener" style="text-decoration:underline;">YouTube Sủng Công Audio</a> · <a href="https://www.facebook.com/C%C3%B4ng-Kh%E1%BB%91ng-%C4%90%E1%BA%A3ng-S%E1%BB%A7ng-C%C3%B4ng-%C4%90%E1%BA%A3ng-411596689207359/" target="_blank" rel="noopener" style="text-decoration:underline;">Fanpage Facebook</a>.
+      </div>
+    </footer>
+  </div>
+
+  <script src="data/catalog.js"></script>
+  <script>
+    (function () {
+      const POPULAR_TAGS = [
+        'Thụ sủng công', 'Hiện đại', 'Trùng tộc', 'Vườn trường', 'ABO',
+        'Xuyên thư', 'Xuyên nhanh', 'Cường cường', 'Mỹ công', 'Đoàn sủng',
+        'Ngọt sủng', 'H văn', 'NP', 'NTR', 'Kinh dị', 'Tra công', '1x1', 'HE'
+      ];
+
+      const LEN_LABELS = {
+        'doan-van': 'Đoản văn',
+        'trung-thien': 'Trung thiên',
+        'truong-thien': 'Trường thiên'
+      };
+
+      const state = {
+        query: '',
+        status: 'all',
+        length: 'all',
+        tag: '',
+        sort: 'default'
+      };
+
+      function stripVN(str) {
+        return (str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd');
+      }
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function loadHistory() {
+        try {
+          return JSON.parse(localStorage.getItem('scd_reading_history') || '{}');
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function init(catalog) {
+        const stories = catalog.stories || [];
+        document.getElementById('stat-total').textContent = catalog.totalStories || stories.length;
+        document.getElementById('stat-local').textContent = catalog.readableStories || stories.filter(s => s.hasLocal).length;
+        document.getElementById('stat-chapters').textContent = catalog.totalChapters || 0;
+
+        // Apply URL hash tag filter if coming from read.html (e.g., index.html#tag=Trùng%20tộc)
+        if (location.hash && location.hash.startsWith('#tag=')) {
+          state.tag = decodeURIComponent(location.hash.slice(5));
+        }
+
+        renderTagChips();
+        renderContinueReading(stories);
+        renderList(stories);
+
+        // Bind events
+        const searchInput = document.getElementById('search-input');
+        const searchClear = document.getElementById('search-clear');
+        searchInput.addEventListener('input', function () {
+          state.query = this.value.trim();
+          searchClear.classList.toggle('visible', state.query.length > 0);
+          renderList(stories);
+        });
+        searchClear.addEventListener('click', function () {
+          searchInput.value = '';
+          state.query = '';
+          searchClear.classList.remove('visible');
+          renderList(stories);
+        });
+
+        document.getElementById('sort-select').addEventListener('change', function () {
+          state.sort = this.value;
+          renderList(stories);
+        });
+
+        document.getElementById('status-tabs').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-filter]');
+          if (!btn) return;
+          state.status = btn.dataset.filter;
+          this.querySelectorAll('.filter-tab').forEach(b => b.classList.toggle('active', b === btn));
+          renderList(stories);
+        });
+
+        document.getElementById('length-row').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-len]');
+          if (!btn) return;
+          state.length = btn.dataset.len;
+          this.querySelectorAll('.tag-chip').forEach(b => b.classList.toggle('active', b === btn));
+          renderList(stories);
+        });
+
+        document.getElementById('btn-clear-history').addEventListener('click', function () {
+          localStorage.removeItem('scd_reading_history');
+          renderContinueReading(stories);
+          renderList(stories);
+        });
+
+        function renderTagChips() {
+          const row = document.getElementById('tag-row');
+          row.innerHTML = '<span class="subfilter-label">Lọc gu:</span>';
+          POPULAR_TAGS.forEach(tag => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tag-chip' + (state.tag === tag ? ' active' : '');
+            btn.textContent = tag;
+            btn.addEventListener('click', () => {
+              state.tag = (state.tag === tag) ? '' : tag;
+              renderTagChips();
+              renderList(stories);
+            });
+            row.appendChild(btn);
+          });
+          if (state.tag || state.query || state.status !== 'all' || state.length !== 'all') {
+            const reset = document.createElement('button');
+            reset.type = 'button';
+            reset.className = 'tag-chip reset';
+            reset.textContent = '✕ Xóa bộ lọc';
+            reset.addEventListener('click', () => {
+              state.query = '';
+              state.status = 'all';
+              state.length = 'all';
+              state.tag = '';
+              searchInput.value = '';
+              searchClear.classList.remove('visible');
+              document.querySelectorAll('#status-tabs .filter-tab').forEach((b, i) => b.classList.toggle('active', i === 0));
+              document.querySelectorAll('#length-row .tag-chip').forEach((b, i) => b.classList.toggle('active', i === 0));
+              renderTagChips();
+              renderList(stories);
+            });
+            row.appendChild(reset);
+          }
+        }
+
+        function renderContinueReading(allStories) {
+          const hist = loadHistory();
+          const section = document.getElementById('continue-section');
+          const list = document.getElementById('continue-list');
+          const items = Object.keys(hist)
+            .map(slug => {
+              const s = allStories.find(x => x.slug === slug && x.hasLocal);
+              return s ? { story: s, h: hist[slug] } : null;
+            })
+            .filter(Boolean)
+            .sort((a, b) => (b.h.ts || 0) - (a.h.ts || 0))
+            .slice(0, 3);
+
+          if (items.length === 0) {
+            section.style.display = 'none';
+            return;
+          }
+          section.style.display = 'block';
+          list.innerHTML = items.map(({ story, h }) => {
+            const chNum = h.chapter || 1;
+            const imgHtml = story.cover
+              ? `<img src="${esc(story.cover)}" alt="${esc(story.title)}">`
+              : `<div style="width:46px;height:46px;border-radius:10px;background:#ffe9f1;display:flex;align-items:center;justify-content:center;font-weight:800;color:#d95884;">📖</div>`;
+            return `
+              <a class="continue-item" href="read.html#${esc(story.slug)}/${chNum}">
+                ${imgHtml}
+                <div class="continue-info">
+                  <div class="continue-title">${esc(story.title)}</div>
+                  <div class="continue-meta">Đọc tiếp: ${esc(h.chapterTitle || ('Chương ' + chNum))} →</div>
+                </div>
+              </a>
+            `;
+          }).join('');
+        }
+
+        function renderList(allStories) {
+          const hist = loadHistory();
+          const qNorm = stripVN(state.query);
+          const tagNorm = stripVN(state.tag);
+
+          let filtered = allStories.filter(s => {
+            if (state.status === 'local' && !s.hasLocal) return false;
+            if (state.status === 'hoan-thanh' && s.status !== 'hoan-thanh') return false;
+            if (state.status === 'dang-tien-hanh' && s.status !== 'dang-tien-hanh') return false;
+            if (state.status === 'original' && !s.isOriginal) return false;
+            if (state.length !== 'all' && s.length !== state.length) return false;
+            if (tagNorm) {
+              const hasTag = (s.tags || []).some(t => stripVN(t) === tagNorm || stripVN(t).includes(tagNorm));
+              if (!hasTag) return false;
+            }
+            if (qNorm) {
+              const hay = stripVN([s.title, s.author, (s.tags || []).join(' '), s.synopsis].join(' '));
+              if (!hay.includes(qNorm)) return false;
+            }
+            return true;
+          });
+
+          if (state.sort === 'chapters') {
+            filtered.sort((a, b) => (b.chapterCount || 0) - (a.chapterCount || 0));
+          } else if (state.sort === 'az') {
+            filtered.sort((a, b) => a.title.localeCompare(b.title, 'vi'));
+          } else {
+            // Default: readable local stories first, keeping curated order
+            filtered.sort((a, b) => (b.hasLocal ? 1 : 0) - (a.hasLocal ? 1 : 0));
+          }
+
+          document.getElementById('results-count').textContent =
+            `Đang hiển thị ${filtered.length} / ${allStories.length} bộ truyện`;
+          document.getElementById('active-filter-hint').textContent =
+            state.tag ? `Đang lọc gu: #${state.tag}` : '';
+
+          const container = document.getElementById('story-list');
+          if (filtered.length === 0) {
+            container.innerHTML = `
+              <div class="empty-state">
+                <div style="font-size:1.8rem;margin-bottom:8px;">🌸</div>
+                <strong>Không tìm thấy bộ truyện nào khớp bộ lọc hiện tại.</strong>
+                <div style="margin-top:6px;font-size:0.86rem;">Chị thử xóa từ khóa hoặc đổi thẻ lọc gu nhé!</div>
+              </div>
+            `;
+            return;
+          }
+
+          container.innerHTML = filtered.map(s => {
+            const h = hist[s.slug];
+            const readHref = s.hasLocal
+              ? `read.html#${esc(s.slug)}/${h && h.chapter ? h.chapter : 1}`
+              : esc(s.wpUrl);
+            const readTarget = s.hasLocal ? '' : ' target="_blank" rel="noopener"';
+
+            const coverInner = s.cover
+              ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy">`
+              : `<div class="cover-placeholder"><div class="ph-brand">Sủng Công Đảng</div><div class="ph-title">${esc(s.title)}</div></div>`;
+
+            const statusBadge = s.status === 'hoan-thanh'
+              ? '<span class="badge badge-done">✅ Hoàn thành</span>'
+              : '<span class="badge badge-ongoing">✍️ Đang tiến hành</span>';
+
+            const sourceBadge = s.hasLocal
+              ? `<span class="badge badge-local">⚡ Đọc ngay · ${s.chapterCount} chương</span>`
+              : '<span class="badge badge-wp">🌐 WordPress chính</span>';
+
+            const origBadge = s.isOriginal
+              ? '<span class="badge badge-orig">🌸 Sáng tác</span>'
+              : '';
+
+            const lenBadge = `<span class="badge badge-len">${esc(LEN_LABELS[s.length] || '')}</span>`;
+            const lockBadge = s.lockedCount > 0
+              ? `<span class="badge badge-wp">🔒 Có pass (${s.lockedCount} ch.)</span>`
+              : '';
+
+            const tagsHtml = (s.tags || []).map(t =>
+              `<button type="button" class="mini-tag" data-click-tag="${esc(t)}">#${esc(t)}</button>`
+            ).join('');
+
+            const warnHtml = s.warning
+              ? `<div class="story-warning">⚠️ ${esc(s.warning)}</div>`
+              : '';
+
+            const primaryBtnLabel = s.hasLocal
+              ? (h && h.chapter ? `📖 Đọc tiếp (Chương ${h.chapter}) →` : '📖 Đọc truyện ngay →')
+              : '📚 Đọc tại WordPress ↗';
+
+            const secondaryBtn = s.hasLocal && s.wpUrl
+              ? `<a class="btn-wp-secondary" href="${esc(s.wpUrl)}" target="_blank" rel="noopener">💬 WordPress ↗</a>`
+              : '';
+
+            return `
+              <article class="story-card">
+                <a class="cover-link" href="${readHref}"${readTarget}>${coverInner}</a>
+                <div class="story-body">
+                  <div class="badge-row">${sourceBadge}${statusBadge}${origBadge}${lenBadge}${lockBadge}</div>
+                  <h3 class="story-title"><a href="${readHref}"${readTarget}>${esc(s.title)}</a></h3>
+                  <div class="story-author">Tác giả: ${esc(s.author)}</div>
+                  <div class="story-tags">${tagsHtml}</div>
+                  <div class="story-note">${esc(s.synopsis)}</div>
+                  ${warnHtml}
+                  <div class="story-actions">
+                    <a class="btn-read" href="${readHref}"${readTarget}>${primaryBtnLabel}</a>
+                    ${secondaryBtn}
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
+
+          container.querySelectorAll('[data-click-tag]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.tag = btn.dataset.clickTag;
+              renderTagChips();
+              renderList(allStories);
+              window.scrollTo({ top: 240, behavior: 'smooth' });
+            });
+          });
+        }
+      }
+
+      if (window.SCD_CATALOG) {
+        init(window.SCD_CATALOG);
+      } else {
+        fetch('data/catalog.json')
+          .then(r => r.json())
+          .then(init)
+          .catch(() => {
+            document.getElementById('story-list').innerHTML =
+              '<div class="empty-state">Chưa tìm thấy dữ liệu thư viện. Hãy nhấp đúp <strong>CAP_NHAT_WEB.bat</strong> để khởi tạo!</div>';
+          });
+      }
+    })();
+  </script>
+</body>
+</html>
