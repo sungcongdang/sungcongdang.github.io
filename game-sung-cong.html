@@ -258,7 +258,7 @@
       <div class="hero-badge">✦ Vũ Trụ Sủng Công Đảng · Phiên Bản Đầy Đủ ✦</div>
       <h1 class="hero-title" style="font-size:1.56rem;">🎮 Nhập Vai Sủng Công · Tra Công Phũ Thụ</h1>
       <p class="hero-sub">
-        Kéo lướt chọn nhanh <strong>12 bộ truyện kinh điển</strong> của nhà Nguyễn Anh hoặc tự phối <strong>10 bối cảnh × 10 gu Công × 10 gu Thụ/Nữ chính</strong> — từ ngọt sủng tận trời đến tra công phũ thụ cực đoan!
+        Kéo lướt chọn nhanh <strong>trọn bộ 26 truyện Trung – Trường thiên</strong> của nhà Nguyễn Anh hoặc tự phối <strong>10 bối cảnh × 10 gu Công × 10 gu Thụ/Nữ chính</strong> — 8 chương tương tác cực cuốn!
       </p>
     </header>
 
@@ -272,8 +272,8 @@
       <div class="collection-bar" id="collection-bar"></div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-        <span style="font-weight:800;font-size:0.9rem;color:#6b2e47;">⚡ Kéo lướt chọn nhanh 12 kịch bản truyện nhà Nguyễn Anh:</span>
-        <span style="font-size:0.78rem;color:#9b6a7e;">← Vuốt ngang để xem thêm →</span>
+        <span style="font-weight:800;font-size:0.9rem;color:#6b2e47;">⚡ Kéo lướt chọn nhanh 26 truyện Trung – Trường thiên nhà Nguyễn Anh:</span>
+        <span style="font-size:0.78rem;color:#9b6a7e;">← Vuốt ngang để xem đủ 26 bộ →</span>
       </div>
       <div class="preset-slider" id="preset-slider"></div>
 
@@ -395,16 +395,30 @@
       const PRESETS = [
         { key: 'lua-long', icon: '🎬', title: 'Lửa lòng thiêu đốt', sub: 'Giới giải trí · Nhược công × Ảnh đế si tình', genre: 'dam-my', world: 'giai-tri', cong: 'Liên Đồng', thu: 'Bùi Vân Khởi', congType: 'minh-tinh', thuType: 'mu-quang', call: 'anh' },
         { key: 'can-ba', icon: '🖤', title: 'Ca tụng kẻ cặn bã', sub: 'Hiện đại · Tra công phóng túng × Thụ quỳ gối', genre: 'dam-my', world: 'hien-dai', cong: 'Đàm Tại Thanh', thu: 'Cố Yến', congType: 'tra-cong', thuType: 'mu-quang', call: 'thieu-gia' },
-        { key: 'nuoi-toi', icon: '💸', title: 'Ai sẽ là người tiếp theo nuôi tôi?', sub: 'Phế vật tra công × Thụ mù quáng cung phụng', genre: 'dam-my', world: 'hien-dai', cong: 'Lâm Dữ', thu: 'Thẩm Trạch', congType: 'phe-vat', thuType: 'kim-chu', call: 'bao-boi' },
-        { key: 'ngua-ngay', icon: '🔥', title: 'Ngứa ngáy', sub: 'Tu la tràng · Giảng viên công × Cường thụ', genre: 'dam-my', world: 'tu-la', cong: 'Lâm Xước', thu: 'Chiêu Dịch', congType: 'nhuoc-cong', thuType: 'chiem-huu', call: 'anh' },
-        { key: 'kim-chu', icon: '💎', title: 'Kim chủ hơi có chút bệnh', sub: 'Vườn trường · Sinh viên công × Kim chủ cố chấp', genre: 'dam-my', world: 'vuon-truong', cong: 'Trần Kiều', thu: 'Lục Cảnh', congType: 'my-cong', thuType: 'kim-chu', call: 'anh' },
-        { key: 'sac-dep', icon: '🥀', title: 'Sắc đẹp vĩnh cửu', sub: 'Kinh dị Gothic · Tra công ám ảnh cực đoan', genre: 'dam-my', world: 'kinh-di', cong: 'Tô Mộ', thu: 'Thẩm Du', congType: 'tra-cong', thuType: 'chiem-huu', call: 'thieu-gia' },
-        { key: 'omega', icon: '🌹', title: 'Kết hôn chớp nhoáng cùng Omega', sub: 'ABO · Họa sĩ Alpha × Tổng tài Omega', genre: 'dam-my', world: 'abo', cong: 'Tô Thanh Thế', thu: 'Lục Huyền', congType: 'my-cong', thuType: 'omega-giau', call: 'chong' },
-        { key: '25-tinh-yeu', icon: '🧋', title: '25 câu chuyện tình yêu', sub: 'Vườn trường · Mỹ công × Trung khuyển hộ thê', genre: 'dam-my', world: 'vuon-truong', cong: 'Ninh Thúy', thu: 'Khương Tân Châu', congType: 'my-cong', thuType: 'trung-khuyen', call: 'ca-ca' },
-        { key: 'trung-toc', icon: '🦋', title: 'Trùng tộc chi thoát khỏi đoàn sủng', sub: 'Tinh tế · Hùng tử × Thượng tướng', genre: 'dam-my', world: 'trung-toc', cong: 'Diệp Lăng', thu: 'Lục Minh', congType: 'doan-sung', thuType: 'ma-ton', call: 'dien-ha' },
-        { key: 'long-ngao-thien', icon: '⚔️', title: 'Cha ruột của Long Ngạo Thiên', sub: 'Xuyên thư tu tiên · Cường công điềm tĩnh', genre: 'dam-my', world: 'tu-tien', cong: 'Bùi Tố', thu: 'Tạ Vân', congType: 'cuong-cong', thuType: 'ma-ton', call: 'dien-ha' },
+        { key: 'ma-nu', icon: '🔮', title: 'Ma nữ theo đuổi tôi năm ngàn năm', sub: 'Hiện đại tu tiên BG · Ma nữ si tình ngàn năm', genre: 'ngon-tinh', world: 'tu-tien', cong: 'Cao Hình', thu: 'Bạch Ảnh', congType: 'my-cong', thuType: 'ma-nu', call: 'anh' },
         { key: 'cuop-re', icon: '🏮', title: 'Cướp rể [Ngôn tình sủng nam]', sub: 'Cổ đại BG · Công tử thanh nhã × Nữ cường', genre: 'ngon-tinh', world: 'co-dai', cong: 'Phù Diệp', thu: 'Phó Uyển Diễm', congType: 'quy-cong-tu', thuType: 'nu-cuong', call: 'chong' },
-        { key: 'ma-nu', icon: '🔮', title: 'Ma nữ theo đuổi tôi năm ngàn năm', sub: 'Hiện đại tu tiên BG · Ma nữ si tình ngàn năm', genre: 'ngon-tinh', world: 'tu-tien', cong: 'Cao Hình', thu: 'Bạch Ảnh', congType: 'my-cong', thuType: 'ma-nu', call: 'anh' }
+        { key: 'hong-lang', icon: '🍵', title: 'Hồng Lăng xào Bạch Trà [BG]', sub: 'Hiện đại BG · Gương vỡ lại lành, nữ truy nam', genre: 'ngon-tinh', world: 'hien-dai', cong: 'Lương Bạch', thu: 'Mạnh Phi', congType: 'ngao-kieu', thuType: 'nu-cuong', call: 'anh' },
+        { key: 'long-ngao-thien', icon: '⚔️', title: 'Cha ruột của Long Ngạo Thiên', sub: 'Xuyên thư tu tiên · Cường công điềm tĩnh', genre: 'dam-my', world: 'tu-tien', cong: 'Bùi Tố', thu: 'Tạ Vân', congType: 'cuong-cong', thuType: 'ma-ton', call: 'dien-ha' },
+        { key: '25-tinh-yeu', icon: '🧋', title: '25 câu chuyện tình yêu', sub: 'Vườn trường · Mỹ công × Trung khuyển hộ thê', genre: 'dam-my', world: 'vuon-truong', cong: 'Ninh Thúy', thu: 'Khương Tân Châu', congType: 'my-cong', thuType: 'trung-khuyen', call: 'ca-ca' },
+        { key: 'omega', icon: '🌹', title: 'Kết hôn chớp nhoáng cùng Omega', sub: 'ABO · Họa sĩ Alpha × Tổng tài Omega', genre: 'dam-my', world: 'abo', cong: 'Tô Thanh Thế', thu: 'Lục Huyền', congType: 'my-cong', thuType: 'omega-giau', call: 'chong' },
+        { key: 'ngua-ngay', icon: '🔥', title: 'Ngứa ngáy', sub: 'Tu la tràng · Giảng viên công × Cường thụ', genre: 'dam-my', world: 'tu-la', cong: 'Lâm Xước', thu: 'Chiêu Dịch', congType: 'nhuoc-cong', thuType: 'chiem-huu', call: 'anh' },
+        { key: 'sac-dep', icon: '🥀', title: 'Sắc đẹp vĩnh cửu', sub: 'Kinh dị Gothic · Tra công ám ảnh cực đoan', genre: 'dam-my', world: 'kinh-di', cong: 'Tô Mộ', thu: 'Thẩm Du', congType: 'tra-cong', thuType: 'chiem-huu', call: 'thieu-gia' },
+        { key: 'anh-sang', icon: '✨', title: 'Ánh sáng từ tàn tro', sub: 'Hào môn · Mỹ công × Đại thiếu gia cường thụ', genre: 'dam-my', world: 'hien-dai', cong: 'Trác Dữ Thần', thu: 'Trịnh Viêm', congType: 'my-cong', thuType: 'chiem-huu', call: 'anh' },
+        { key: 'trung-toc', icon: '🦋', title: 'Trùng tộc chi thoát khỏi đoàn sủng', sub: 'Tinh tế · Hùng tử × Thượng tướng', genre: 'dam-my', world: 'trung-toc', cong: 'Diệp Lăng', thu: 'Lục Minh', congType: 'doan-sung', thuType: 'ma-ton', call: 'dien-ha' },
+        { key: 'hung-trung', icon: '👑', title: 'Hùng trùng duy nhất của Trùng tộc', sub: 'Tinh tế · Hùng trùng thuần huyết đoàn sủng', genre: 'dam-my', world: 'trung-toc', cong: 'Abel', thu: 'Thượng tướng', congType: 'doan-sung', thuType: 'tu-la-dan', call: 'dien-ha' },
+        { key: 'thanh-khiet', icon: '🌌', title: 'Thanh khiết công', sub: 'Xuyên nhanh · Giả heo ăn hổ tra công NP', genre: 'dam-my', world: 'xuyen-nhanh', cong: 'Thanh Khiết', thu: 'Dàn thụ', congType: 'tra-cong', thuType: 'tu-la-dan', call: 'thieu-gia' },
+        { key: 'san-hu', icon: '🎨', title: 'Sấn hư nhi nhập', sub: 'Giới giải trí · Họa sĩ lạnh lùng × Đại minh tinh', genre: 'dam-my', world: 'giai-tri', cong: 'Tề An Cư', thu: 'Tống Lăng Ức', congType: 'my-cong', thuType: 'trung-khuyen', call: 'anh' },
+        { key: 'ngay-giam-cam', icon: '⛓️', title: 'Ngày giam cầm', sub: 'Hệ thống NP · Nhược công × Dàn cường thụ', genre: 'dam-my', world: 'xuyen-nhanh', cong: 'Hà Thanh Lâm', thu: 'Cường thụ', congType: 'nhuoc-cong', thuType: 'tu-la-dan', call: 'anh' },
+        { key: 'lan-senh', icon: '🎋', title: 'Lan sênh', sub: 'Cổ phong · Dịu dàng sâu lắng, sủng công', genre: 'dam-my', world: 'co-dai', cong: 'Lan Sênh', thu: 'Thụ cổ phong', congType: 'quy-cong-tu', thuType: 'trung-khuyen', call: 'chong' },
+        { key: 'vuc-sau', icon: '🌑', title: 'Vực sâu', sub: 'Hiện đại tâm lý · Cứu rỗi cố chấp', genre: 'dam-my', world: 'kinh-di', cong: 'Tô Trầm', thu: 'Cố Dã', congType: 'benh-nhuoc', thuType: 'chiem-huu', call: 'anh' },
+        { key: 'giac-mong', icon: '🌙', title: 'Giấc mộng ngàn năm', sub: 'Huyền huyễn · Duyên phận ngàn năm ngọt sủng', genre: 'dam-my', world: 'tu-tien', cong: 'Mộng Quân', thu: 'Thụ si tình', congType: 'my-cong', thuType: 'ma-ton', call: 'dien-ha' },
+        { key: 'bach-diec-so', icon: '🤍', title: 'Bạch Diệc Sơ', sub: 'Hiện đại · Dịu dàng sủng công 1x1', genre: 'dam-my', world: 'hien-dai', cong: 'Bạch Diệc Sơ', thu: 'Lục Tư', congType: 'my-cong', thuType: 'trung-khuyen', call: 'anh' },
+        { key: 'du-nhu', icon: '⚡', title: 'Dữ nhữ cuồng ca', sub: 'Cường cường · Phóng khoáng nồng nhiệt', genre: 'dam-my', world: 'hien-dai', cong: 'Kỷ Tranh', thu: 'Tạ Lẫm', congType: 'cuong-cong', thuType: 'trung-khuyen', call: 'anh' },
+        { key: 'khong-gian', icon: '🔒', title: 'Không gian chi tù ái', sub: 'Tâm lý · Chấp niệm yêu thương mãnh liệt', genre: 'dam-my', world: 'kinh-di', cong: 'Lục Thanh', thu: 'Thẩm Mặc', congType: 'my-cong', thuType: 'chiem-huu', call: 'bao-boi' },
+        { key: 'toi-yeu-nguoi', icon: '💔', title: 'Tôi yêu người khi người vĩnh viễn rời xa', sub: 'Hiện đại · Ngược tâm, sủng công day dứt', genre: 'dam-my', world: 'hien-dai', cong: 'Tần Tự', thu: 'Cố Ngôn', congType: 'tra-cong', thuType: 'mu-quang', call: 'anh' },
+        { key: 'duong-tu-tu', icon: '🍵', title: 'Đường từ từ, người lâu dài', sub: 'Hiện đại · Nhẹ nhàng ấm áp 1x1', genre: 'dam-my', world: 'hien-dai', cong: 'Từ Chiêu', thu: 'Lâm Viễn', congType: 'my-cong', thuType: 'trung-khuyen', call: 'anh' },
+        { key: 'chu-nha-beo', icon: '🏠', title: 'Chủ nhà béo', sub: 'Hiện đại NP · Đời thường, dàn thụ sủng công', genre: 'dam-my', world: 'tu-la', cong: 'Chủ nhà', thu: 'Dàn thụ', congType: 'doan-sung', thuType: 'tu-la-dan', call: 'anh' },
+        { key: 'triet-hoc', icon: '🍷', title: 'Triết học ngoại tình', sub: 'Hiện đại NP/NTR · Tâm lý táo bạo 1x3', genre: 'dam-my', world: 'tu-la', cong: 'Thẩm Nghiễn', thu: 'Dàn thụ 1x3', congType: 'tra-cong', thuType: 'tu-la-dan', call: 'thieu-gia' }
       ];
 
       const WORLD_LABELS = {
@@ -585,7 +599,39 @@
           ]
         },
         {
-          narrator: 'Đêm mưa tầm tã, {CONG} bỗng thấy chán và buột miệng nói muốn đổi người khác ở bên cạnh. Cả người {THU} lập tức cứng đờ.',
+          narrator: 'Chương 4 · Tu la tràng bất ngờ: Một người theo đuổi cũ giàu có không kém tìm tới tận cửa tặng {CONG} chìa khóa siêu xe và bó hồng đỏ rực.',
+          thu: '{THU} đứng ngay phía sau, khí áp quanh người hạ xuống âm độ nhưng vẫn cố nén, đưa tay ôm nhẹ eo {CONG} tuyên bố chủ quyền: “{CAP_CALL}, em mua cả showroom xe đó cho {CALL} rồi, đừng nhận đồ của người ngoài.”',
+          choices: [
+            {
+              label: '🖤 Cười khẩy cầm lấy chìa khóa: “Ai chiều anh hơn thì anh nhận thôi, em ghen à?”',
+              reply: 'Đôi mắt {THU} đỏ hoe vì ghen nhưng vẫn lập tức quỳ xuống ôm chân {CONG}: “Em chiều {CALL} nhất! {CAP_CALL} muốn gì em cũng cho, đừng nhìn người khác...”',
+              dSung: 12, dPhu: 22, dGhen: 24, isTra: true
+            },
+            {
+              label: '😏 Đưa bó hoa cho {THU} cầm hộ: “Thế thì biểu hiện cho tốt vào, đừng để thua người ta.”',
+              reply: '{THU} lập tức ném thẳng bó hoa vào thùng rác rồi bế bổng {CONG} vào trong: “Em sẽ chứng minh cho {CALL} thấy không ai bằng em.”',
+              dSung: 16, dPhu: 10, dGhen: 16
+            }
+          ]
+        },
+        {
+          narrator: 'Chương 5 · Đêm riêng tư trên du thuyền / đỉnh núi: {THU} tự tay chuẩn bị bữa tối dưới ánh nến, nhưng món chính lại vô tình hơi nguội vì chờ {CONG} về muộn hai tiếng.',
+          thu: '{THU} vội vàng đứng dậy muốn đi nấu lại từ đầu, vẻ mặt thấp thỏm: “Em xin lỗi, để em làm đĩa mới ngay cho {CALL}!”',
+          choices: [
+            {
+              label: '🖤 Đặt đũa xuống lạnh nhạt: “Mất hết khẩu vị rồi. Đêm nay em tự ra phòng khách ngủ đi.”',
+              reply: '{THU} sững người một giây rồi cúi đầu ngoan ngoãn: “Vâng... nhưng em vẫn để đèn và nước ấm đầu giường cho {CALL}, nửa đêm khát cứ gọi em nhé.”',
+              dSung: 14, dPhu: 22, dGhen: 10, isTra: true
+            },
+            {
+              label: '🌸 Kéo {THU} ngồi xuống: “Không sao, ăn cùng anh đi. Em đứng đợi hai tiếng chắc đói lắm rồi.”',
+              reply: 'Mắt {THU} ánh lên niềm hạnh phúc khôn tả, gắp hết miếng ngon nhất vào bát {CONG}.',
+              dSung: 18, dPhu: -8, dGhen: 0
+            }
+          ]
+        },
+        {
+          narrator: 'Chương 6 · Đêm mưa tầm tã, {CONG} bỗng thấy chán và buột miệng nói muốn đổi người khác ở bên cạnh. Cả người {THU} lập tức cứng đờ.',
           thu: '{THU} quỳ thẳng xuống nền nhà lạnh buốt, ôm chặt lấy eo {CONG}, giọng run rẩy vỡ vụn: “{CAP_CALL} đừng đuổi em đi... {CALL} không yêu em cũng được, lợi dụng em cũng được, chỉ cần cho em ở bên cạnh sủng {CALL} thôi!”',
           choices: [
             {
@@ -601,7 +647,23 @@
           ]
         },
         {
-          narrator: 'Hồi kết — {THU} đặt trước mặt {CONG} toàn bộ quyền kiểm soát tập đoàn, gia sản lẫn danh tiếng cả đời, chỉ chờ một câu phán quyết cuối cùng từ anh.',
+          narrator: 'Chương 7 · Sóng gió lớn nhất: Gia tộc / công ty gây sức ép bắt {THU} phải rời xa {CONG}, nếu không sẽ cắt đứt toàn bộ quyền thừa kế và sự nghiệp.',
+          thu: '{THU} không chớp mắt lấy một cái, thẳng tay ký giấy từ bỏ tất cả rồi quay về quỳ trước mặt {CONG}: “Mất hết cũng không sao, chỉ cần {CALL} vẫn ở đây là em có cả thế giới.”',
+          choices: [
+            {
+              label: '🖤 Hơi nhướng mày: “Mất hết rồi thì lấy gì nuôi anh? Đúng là đồ ngốc.”',
+              reply: '{THU} bật cười đầy tự tin, lấy ra một tấm thẻ khác: “{CAP_CALL} yên tâm, quỹ riêng em giấu bên ngoài đủ nuôi {CALL} tiêu xài mười đời không hết!”',
+              dSung: 18, dPhu: 16, dGhen: 8, isTra: true
+            },
+            {
+              label: '💕 Kéo {THU} đứng dậy ôm chặt: “Đồ ngốc này, anh sẽ không để em chịu thiệt đâu.”',
+              reply: '{THU} vùi mặt vào hõm cổ {CONG}, giọng nghẹn ngào: “Có câu này của {CALL}, đánh đổi tất cả đều xứng đáng.”',
+              dSung: 20, dPhu: -8, dGhen: 0
+            }
+          ]
+        },
+        {
+          narrator: 'Chương 8 · Hồi kết — {THU} đặt trước mặt {CONG} toàn bộ quyền kiểm soát tập đoàn, gia sản lẫn danh tiếng cả đời, chỉ chờ một câu phán quyết cuối cùng từ anh.',
           thu: '“Tất cả những gì em có đều thuộc về {CALL}. Từ nay về sau, {CALL} muốn câu chuyện của chúng ta đi về đâu?”',
           choices: [
             {
