@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎮 Game Nhập Vai Sủng Công · Công Khống Đảng – Sủng Công Đảng</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f7b7cd">
+  <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css?v=3">
+  <style>
+    .game-card {
+      background: #fff;
+      border: 1.5px solid #f2dce5;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(217, 88, 132, 0.08);
+      margin-top: 16px;
+    }
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #5b3b49;
+      margin-bottom: 6px;
+    }
+    .field-input, .field-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #eed2de;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      background: #fffbfd;
+      color: #3a2630;
+    }
+    .meters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .meter-pill {
+      flex: 1;
+      min-width: 140px;
+      background: #fff4f8;
+      border: 1px solid #f4d3e0;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #6b3b4e;
+    }
+    .meter-bar {
+      height: 7px;
+      background: #f5dde7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding: 12px;
+      background: #fffafc;
+      border: 1px solid #f4e1ea;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      animation: fadeUp 0.25s ease;
+    }
+    .msg.narrator {
+      align-self: center;
+      max-width: 96%;
+      background: #f7f1ff;
+      color: #543e75;
+      font-style: italic;
+      text-align: center;
+      border-radius: 12px;
+    }
+    .msg.thu {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1.5px solid #f1d2df;
+      color: #3a2630;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.cong {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #f47aa5, #d95884);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-sender {
+      font-size: 0.76rem;
+      font-weight: 800;
+      opacity: 0.82;
+      margin-bottom: 3px;
+    }
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .choice-btn {
+      text-align: left;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1.5px solid #f0c9d9;
+      background: #fff;
+      color: #422532;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .choice-btn:hover {
+      background: #fff0f6;
+      border-color: #d95884;
+      transform: translateY(-1px);
+    }
+    .result-poster {
+      background: linear-gradient(145deg, #fff1f7 0%, #f4eeff 100%);
+      border: 2px dashed #e28fb0;
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      margin-top: 12px;
+    }
+    .result-badge {
+      display: inline-block;
+      background: #d95884;
+      color: #fff;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .result-title {
+      font-family: 'Comfortaa', cursive;
+      font-size: 1.35rem;
+      color: #3e2230;
+      margin: 6px 0 10px;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero-card" style="padding:22px 24px;">
+      <div class="hero-badge">✦ Góc Giải Trí · Sủng Công Đảng ✦</div>
+      <h1 class="hero-title" style="font-size:1.6rem;">🎮 Nhập Vai Tạo Truyện Sủng Công</h1>
+      <p class="hero-sub">
+        Tự thiết lập nhân vật Công – Thụ theo đúng gu của bạn, bước vào khung chat chọn nhánh tình huống và mở khóa <strong>Kết cục bí mật</strong> để khoe lên Fanpage nhé!
+      </p>
+    </header>
+
+    <nav class="action-pills" style="margin-top:14px;">
+      <a class="pill-btn" href="index.html">← Về Thư Viện Đọc Truyện</a>
+      <button type="button" class="pill-btn lav" id="btn-reset-top" style="display:none;">🔄 Chơi lại từ đầu</button>
+    </nav>
+
+    <!-- Setup Screen -->
+    <section class="game-card" id="setup-screen">
+      <h2 style="margin-top:0;font-size:1.15rem;color:#3e2230;">✨ Bước 1: Thiết lập bộ truyện của riêng bạn</h2>
+      <div class="setup-grid">
+        <div>
+          <label class="field-label" for="inp-cong">Tên nhân vật Công (Bạn nhập vai)</label>
+          <input type="text" id="inp-cong" class="field-input" maxlength="24" value="Tô Thanh" placeholder="VD: Tô Thanh, Diệp Lăng...">
+        </div>
+        <div>
+          <label class="field-label" for="inp-thu">Tên nhân vật Thụ (Người sủng bạn)</label>
+          <input type="text" id="inp-thu" class="field-input" maxlength="24" value="Lục Trầm" placeholder="VD: Lục Trầm, Bùi Vân...">
+        </div>
+        <div>
+          <label class="field-label" for="sel-world">Bối cảnh truyện</label>
+          <select id="sel-world" class="field-select">
+            <option value="hien-dai">🏙️ Hiện đại hào môn</option>
+            <option value="co-dai">🏮 Cổ đại cung đình / Tu tiên</option>
+            <option value="trung-toc">🦋 Trùng tộc tinh tế</option>
+            <option value="abo">🌹 ABO ngọt sủng</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="sel-cong-type">Thiết lập Công</label>
+          <select id="sel-cong-type" class="field-select">
+            <option value="my-cong">Mỹ công thanh lãnh, thích được chiều</option>
+            <option value="nhuoc-cong">Nhược công mềm mại, dễ mềm lòng</option>
+            <option value="tra-cong">Ngạo kiều hơi tra, thích trêu thụ</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="sel-thu-type">Thiết lập Thụ</label>
+          <select id="sel-thu-type" class="field-select">
+            <option value="trung-khuyen">Cường thụ trung khuyển, một lòng si tình</option>
+            <option value="chiem-huu">Đại lão cố chấp, ghen ngầm cực mạnh</option>
+            <option value="diu-dang">Tổng tài / Vương gia dịu dàng sủng tận trời</option>
+          </select>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:14px;">
+        <button type="button" class="btn-read" id="btn-start-game" style="font-size:1rem;padding:12px 28px;">🚀 Bắt đầu nhập vai ngay!</button>
+      </div>
+    </section>
+
+    <!-- Play Screen -->
+    <section class="game-card" id="play-screen" style="display:none;">
+      <div class="meters-row">
+        <div class="meter-pill">
+          ❤️ Độ Sủng Công: <span id="val-sung">50</span>/100
+          <div class="meter-bar"><div class="meter-fill" id="bar-sung" style="width:50%;background:#e05288;"></div></div>
+        </div>
+        <div class="meter-pill">
+          🔥 Độ Ghen / Chiếm Hữu: <span id="val-ghen">30</span>/100
+          <div class="meter-bar"><div class="meter-fill" id="bar-ghen" style="width:30%;background:#9b59b6;"></div></div>
+        </div>
+      </div>
+
+      <div class="chat-box" id="chat-box"></div>
+      <div class="choices-list" id="choices-list"></div>
+      <div id="ending-area"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const WORLD_LABELS = {
+        'hien-dai': 'Hiện đại hào môn',
+        'co-dai': 'Cổ đại / Tu tiên',
+        'trung-toc': 'Trùng tộc tinh tế',
+        'abo': 'ABO ngọt sủng'
+      };
+      const WORLD_OPENING = {
+        'hien-dai': 'Mưa đêm gõ nhẹ lên cửa kính căn penthouse tầng 38. {THU} vừa kết thúc cuộc họp tỷ đô, lập tức tự tay hâm nóng ly sữa mật ong mang tới trước mặt {CONG}.',
+        'co-dai': 'Đêm trăng sáng trên đỉnh Tiên Sơn, {THU} vừa dẹp xong loạn tặc liền rũ bỏ sát khí, quỳ một gối bên trường kỷ cẩn thận khoác áo choàng gấm lên vai {CONG}.',
+        'trung-toc': 'Trên chiến hạm chỉ huy Đế quốc, vị Thượng tướng lạnh lùng {THU} vừa bước vào phòng nghỉ của Hùng tử {CONG} đã lập tức cúi đầu, thu hết khí thế sắc bén.',
+        'abo': 'Hương tin tức tố dịu nhẹ lan tỏa trong phòng. Dù là Omega đứng đầu giới tài phiệt, {THU} vẫn ngoan ngoãn ngồi sát bên Alpha {CONG}, khẽ nắm lấy cổ tay anh.'
+      };
+
+      let cfg = {};
+      let sung = 50;
+      let ghen = 30;
+      let step = 0;
+
+      const setupEl = document.getElementById('setup-screen');
+      const playEl = document.getElementById('play-screen');
+      const chatEl = document.getElementById('chat-box');
+      const choicesEl = document.getElementById('choices-list');
+      const endingEl = document.getElementById('ending-area');
+      const resetTop = document.getElementById('btn-reset-top');
+
+      function fmt(text) {
+        return text.replace(/\{CONG\}/g, cfg.cong).replace(/\{THU\}/g, cfg.thu);
+      }
+
+      function updateMeters() {
+        sung = Math.max(0, Math.min(100, sung));
+        ghen = Math.max(0, Math.min(100, ghen));
+        document.getElementById('val-sung').textContent = sung;
+        document.getElementById('val-ghen').textContent = ghen;
+        document.getElementById('bar-sung').style.width = sung + '%';
+        document.getElementById('bar-ghen').style.width = ghen + '%';
+      }
+
+      function addMsg(type, sender, text) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + type;
+        div.innerHTML = (sender ? `<div class="msg-sender">${sender}</div>` : '') + fmt(text);
+        chatEl.appendChild(div);
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
+      const SCENES = [
+        {
+          thu: '“{CONG}, hôm nay anh có mệt không? Em đã chuẩn bị sẵn món anh thích nhất, chỉ cần anh gật đầu là em bưng vào ngay.”',
+          choices: [
+            {
+              label: '🌸 Vươn tay xoa đầu {THU}: “Em vất vả rồi, lại đây ngồi với anh một lát.”',
+              reply: '“Chỉ cần ở bên anh, em chẳng thấy mệt chút nào.” {THU} mắt sáng rỡ, ngoan ngoãn tựa đầu vào vai {CONG}.',
+              dSung: 15, dGhen: 0
+            },
+            {
+              label: '😏 Khẽ nhướng mày: “Hôm nay về muộn năm phút, phạt em đút anh ăn nhé.”',
+              reply: '“Tuân lệnh! Không chỉ đút ăn, anh muốn phạt em thế nào em cũng cam tâm tình nguyện.”',
+              dSung: 12, dGhen: 10
+            },
+            {
+              label: '❄️ Làm bộ lạnh nhạt: “Cũng bình thường, lúc nãy có người bạn cũ nhắn tin rủ anh đi dạo.”',
+              reply: 'Ánh mắt {THU} thoáng tối lại, vòng tay siết nhẹ eo {CONG}: “Bạn cũ nào cơ? Anh đi đâu em đưa anh đi, đừng đi một mình...”',
+              dSung: 5, dGhen: 25
+            }
+          ]
+        },
+        {
+          narrator: 'Ngày hôm sau, tại buổi tiệc lớn, một vị công tử hào hoa chủ động tiến tới mời rượu {CONG} và khen anh quá đỗi xuất chúng.',
+          thu: '{THU} đứng cách đó không xa, ánh mắt sắc như dao nhìn chằm chằm ly rượu kia, bước nhanh tới chắn bên cạnh {CONG}: “Anh ấy không uống rượu lạnh, để tôi uống thay.”',
+          choices: [
+            {
+              label: '💕 Kéo tay áo {THU} cười dịu dàng: “Đừng uống nhiều, anh chỉ uống nước trái cây em pha thôi.”',
+              reply: 'Toàn bộ sát khí trên người {THU} lập tức tan biến, khóe môi cong lên đắc ý trước mặt mọi người: “Em đi lấy cho anh ngay.”',
+              dSung: 18, dGhen: -5
+            },
+            {
+              label: '🔥 Cố tình cười nói thêm vài câu với vị công tử kia để xem phản ứng của {THU}.',
+              reply: '{THU} mặt không cảm xúc nhưng bàn tay dưới bàn đã siết chặt lấy tay {CONG}, thì thầm bên tai: “Về nhà rồi em sẽ đòi lại từng phút anh cười với người khác.”',
+              dSung: 6, dGhen: 28
+            },
+            {
+              label: '👑 Ngả người dựa hẳn vào {THU}: “Chuyện xã giao giao hết cho em đấy, anh buồn ngủ rồi.”',
+              reply: '“Vâng, ở đây có em lo hết. Em đưa anh về nghỉ ngay bây giờ.” {THU} lập tức bế ngang / dìu {CONG} rời tiệc trong ánh mắt ngưỡng mộ của cả khán phòng.',
+              dSung: 20, dGhen: 8
+            }
+          ]
+        },
+        {
+          narrator: 'Một kẻ ghen ghét tung tin đồn xấu nhắm vào {CONG}. Chưa tới nửa tiếng sau, toàn bộ nguồn tin đã bị {THU} thẳng tay dẹp sạch không còn một mảnh.',
+          thu: '{THU} cầm điện thoại bước vào phòng, giọng trầm thấp đầy áy náy: “Xin lỗi anh, là em sơ suất để kẻ không biết điều làm phiền tâm trạng của anh.”',
+          choices: [
+            {
+              label: '🤍 Ôm lấy {THU}: “Em làm tốt lắm rồi, có em bảo vệ anh chẳng lo gì cả.”',
+              reply: 'Tai {THU} đỏ bừng, ôm chặt lại thật cẩn thận như ôm báu vật: “Cả đời này, ai dám động tới một sợi tóc của anh, em đều không tha.”',
+              dSung: 18, dGhen: 5
+            },
+            {
+              label: '😼 Nhéo má {THU}: “Ra tay gọn gàng đấy, thưởng cho em một nụ hôn nhé?”',
+              reply: '{THU} lập tức cúi thấp người, nhắm mắt chờ đợi như chú cún lớn được thưởng kẹo: “Anh nói rồi đấy, không được nuốt lời đâu.”',
+              dSung: 15, dGhen: 12
+            },
+            {
+              label: '🧊 Thản nhiên nói: “Không sao, anh cũng đang định tự xử lý. Em không cần lo quá.”',
+              reply: '{THU} khẽ mím môi, giọng hơi tủi thân nhưng vẫn cố chấp: “Em biết anh giỏi, nhưng em chỉ muốn anh dựa vào em một chút thôi...”',
+              dSung: 8, dGhen: 18
+            }
+          ]
+        },
+        {
+          narrator: 'Đêm muộn, chỉ còn hai người dưới ánh đèn vàng ấm áp. {THU} lấy ra một chiếc hộp nhung nhỏ, ánh mắt vừa chân thành vừa căng thẳng.',
+          thu: '“{CONG}, tất cả tài sản, quyền lực và cả trái tim em đều chỉ thuộc về một mình anh. Anh có bằng lòng để em sủng anh cả đời này không?”',
+          choices: [
+            {
+              label: '💍 Đưa tay ra cho {THU} đeo nhẫn: “Từ nay về sau, em phải chiều anh nhiều hơn nữa đấy.”',
+              reply: '“Em thề! Chỉ cần là điều anh muốn, sao trên trời em cũng hái xuống cho anh!”',
+              dSung: 20, dGhen: 0
+            },
+            {
+              label: '🔥 Kéo cổ áo {THU} lại gần: “Muốn sủng anh cả đời thì phải xem biểu hiện tối nay của em thế nào đã.”',
+              reply: 'Đôi mắt {THU} bừng sáng, giọng khàn đi: “Em nhất định sẽ làm anh hài lòng trăm phần trăm...”',
+              dSung: 15, dGhen: 20
+            }
+          ]
+        }
+      ];
+
+      function renderScene() {
+        choicesEl.innerHTML = '';
+        if (step >= SCENES.length) {
+          showEnding();
+          return;
+        }
+        const sc = SCENES[step];
+        if (sc.narrator) addMsg('narrator', '', sc.narrator);
+        addMsg('thu', cfg.thu, sc.thu);
+
+        sc.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.textContent = fmt(ch.label);
+          btn.addEventListener('click', () => {
+            addMsg('cong', cfg.cong, ch.label.replace(/^[^\s]+\s/, ''));
+            sung += ch.dSung;
+            ghen += ch.dGhen;
+            updateMeters();
+            setTimeout(() => {
+              addMsg('thu', cfg.thu, ch.reply);
+              step++;
+              setTimeout(renderScene, 420);
+            }, 260);
+          });
+          choicesEl.appendChild(btn);
+        });
+      }
+
+      function showEnding() {
+        let title = '';
+        let badge = '';
+        let desc = '';
+        if (sung >= 90 && ghen < 60) {
+          badge = '👑 KẾT CỤC SSS · NGỌT SỦNG TẬN TRỜI';
+          title = `《${cfg.thu} Sủng ${cfg.cong} Lên Tận Mây Xanh》`;
+          desc = `Chúc mừng bạn mở khóa kết cục ngọt sâu răng! ${cfg.thu} coi ${cfg.cong} như báu vật duy nhất trên đời, trăm chiều bách thuận, ngày ngày phát cẩu lương khiến cả thiên hạ ghen tị.`;
+        } else if (ghen >= 65) {
+          badge = '🔥 KẾT CỤC ĐẶC BIỆT · TU LA TRÀNG CHIẾM HỮU';
+          title = `《Chỉ Được Phép Nhìn Một Mình Em》`;
+          desc = `Độ ghen của ${cfg.thu} đã chạm nóc! Dù ngoài mặt là đại lão lạnh lùng nhưng hễ thấy ai lại gần ${cfg.cong} là lập tức biến thành bình giấm lớn, vừa cố chấp vừa quỳ gối cầu sủng cực kỳ kích thích.`;
+        } else {
+          badge = '🌸 KẾT CỤC HE · MỘT ĐỜI BÌNH AN BÊN NHAU';
+          title = `《Gió Xuân Không Bằng Ánh Mắt Anh》`;
+          desc = `Một câu chuyện sủng công nhẹ nhàng, ấm áp và bền lâu. Giữa thế giới ${WORLD_LABELS[cfg.world]}, ${cfg.thu} luôn là bến đỗ dịu dàng nhất dành riêng cho ${cfg.cong}.`;
+        }
+
+        endingEl.innerHTML = `
+          <div class="result-poster">
+            <div class="result-badge">${badge}</div>
+            <div class="result-title">${title}</div>
+            <div style="font-size:0.86rem;color:#7a4e62;margin-bottom:10px;">
+              <strong>CP:</strong> ${cfg.cong} (Công) × ${cfg.thu} (Thụ) · <strong>Bối cảnh:</strong> ${WORLD_LABELS[cfg.world]}<br>
+              ❤️ Độ Sủng: <strong>${sung}/100</strong> · 🔥 Độ Ghen: <strong>${ghen}/100</strong>
+            </div>
+            <p style="font-size:0.94rem;color:#3e2230;line-height:1.65;max-width:560px;margin:0 auto 14px;">${desc}</p>
+            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn-read" id="btn-replay">🔄 Chơi lại mở kết cục khác</button>
+              <a class="btn-wp-secondary" href="index.html">📚 Quay lại đọc truyện</a>
+            </div>
+          </div>
+        `;
+        document.getElementById('btn-replay').addEventListener('click', resetGame);
+      }
+
+      function resetGame() {
+        setupEl.style.display = 'block';
+        playEl.style.display = 'none';
+        resetTop.style.display = 'none';
+        chatEl.innerHTML = '';
+        choicesEl.innerHTML = '';
+        endingEl.innerHTML = '';
+      }
+
+      resetTop.addEventListener('click', resetGame);
+
+      document.getElementById('btn-start-game').addEventListener('click', () => {
+        cfg = {
+          cong: document.getElementById('inp-cong').value.trim() || 'Tô Thanh',
+          thu: document.getElementById('inp-thu').value.trim() || 'Lục Trầm',
+          world: document.getElementById('sel-world').value,
+          congType: document.getElementById('sel-cong-type').value,
+          thuType: document.getElementById('sel-thu-type').value
+        };
+        sung = 50;
+        ghen = cfg.thuType === 'chiem-huu' ? 45 : 25;
+        step = 0;
+        updateMeters();
+
+        setupEl.style.display = 'none';
+        playEl.style.display = 'block';
+        resetTop.style.display = 'inline-flex';
+        chatEl.innerHTML = '';
+        endingEl.innerHTML = '';
+
+        addMsg('narrator', '', WORLD_OPENING[cfg.world]);
+        renderScene();
+      });
+    })();
+  </script>
+</body>
+</html>

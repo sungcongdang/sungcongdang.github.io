@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thư Viện Đọc Truyện · Công Khống Đảng – Sủng Công Đảng</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f7b7cd">
+  <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.svg">
   <meta name="description" content="Thư viện đọc truyện đam mỹ Chủ Công – Thụ Sủng Công – Công Khống không quảng cáo của nhà Công Khống Đảng – Sủng Công Đảng (Nguyễn Anh).">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,6 +38,7 @@
       <a class="pill-btn lav" href="https://www.youtube.com/@SungCongAudio" target="_blank" rel="noopener">🎧 Sủng Công Audio</a>
       <a class="pill-btn" href="https://www.facebook.com/C%C3%B4ng-Kh%E1%BB%91ng-%C4%90%E1%BA%A3ng-S%E1%BB%A7ng-C%C3%B4ng-%C4%90%E1%BA%A3ng-411596689207359/" target="_blank" rel="noopener">💙 Fanpage Facebook</a>
       <a class="pill-btn lav" href="https://rockefeller1310.wordpress.com/password/" target="_blank" rel="noopener">🔑 Gợi ý Pass</a>
+      <a class="pill-btn" href="game-sung-cong.html">🎮 Game Sủng Công</a>
       <a class="pill-btn" href="tao-truyen.html">✨ Tạo / Thêm truyện</a>
     </nav>
 
@@ -76,6 +81,7 @@
         <button type="button" class="filter-tab" data-filter="hoan-thanh">✅ Hoàn thành</button>
         <button type="button" class="filter-tab" data-filter="dang-tien-hanh">✍️ Đang tiến hành</button>
         <button type="button" class="filter-tab" data-filter="original">🌸 Sáng tác</button>
+        <button type="button" class="filter-tab" data-filter="favorites" id="tab-favorites">❤️ Tủ truyện của tôi</button>
       </div>
 
       <div class="subfilter-row" id="length-row">
@@ -154,6 +160,22 @@
         } catch (e) {
           return {};
         }
+      }
+
+      const FAV_KEY = 'scd_favorites_v1';
+      function loadFavorites() {
+        try {
+          return JSON.parse(localStorage.getItem(FAV_KEY) || '{}') || {};
+        } catch (e) {
+          return {};
+        }
+      }
+      function toggleFavorite(slug) {
+        const favs = loadFavorites();
+        if (favs[slug]) delete favs[slug];
+        else favs[slug] = Date.now();
+        try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (e) {}
+        return Boolean(favs[slug]);
       }
 
       function init(catalog) {
@@ -350,6 +372,10 @@
 
         function renderList(allStories) {
           const hist = loadHistory();
+          const favs = loadFavorites();
+          const favCount = Object.keys(favs).length;
+          const favTab = document.getElementById('tab-favorites');
+          if (favTab) favTab.textContent = favCount > 0 ? `❤️ Tủ truyện (${favCount})` : '❤️ Tủ truyện của tôi';
           const qNorm = stripVN(state.query);
           const tagNorm = stripVN(state.tag);
 
@@ -358,6 +384,7 @@
             if (state.status === 'hoan-thanh' && s.status !== 'hoan-thanh') return false;
             if (state.status === 'dang-tien-hanh' && s.status !== 'dang-tien-hanh') return false;
             if (state.status === 'original' && !s.isOriginal) return false;
+            if (state.status === 'favorites' && !favs[s.slug]) return false;
             if (state.length !== 'all' && s.length !== state.length) return false;
             if (tagNorm) {
               const hasTag = (s.tags || []).some(t => stripVN(t) === tagNorm || stripVN(t).includes(tagNorm));
@@ -463,6 +490,7 @@
                   ${warnHtml}
                   <div class="story-actions">
                     <a class="btn-read" href="${readHref}"${readTarget}${extAttr}>${primaryBtnLabel}</a>
+                    <button type="button" class="btn-wp-secondary" data-fav-slug="${esc(s.slug)}" title="Lưu vào Tủ truyện của tôi">${favs[s.slug] ? '❤️ Đã lưu' : '🤍 Lưu tủ'}</button>
                     ${secondaryBtn}
                   </div>
                 </div>
@@ -485,6 +513,13 @@
               renderTagChips();
               renderList(allStories);
               window.scrollTo({ top: 240, behavior: 'smooth' });
+            });
+          });
+
+          container.querySelectorAll('[data-fav-slug]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              toggleFavorite(btn.dataset.favSlug);
+              renderList(allStories);
             });
           });
         }

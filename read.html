@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Đọc Truyện · Công Khống Đảng – Sủng Công Đảng</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f7b7cd">
+  <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Comfortaa:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -771,12 +775,35 @@
         if (e.key === 'ArrowRight' && currentIndex < storyData.chapters.length - 1) openChapter(currentIndex + 1, true);
       });
 
-      // Scroll progress bar
+      // Scroll progress bar & remember exact scroll position per story+chapter
+      const SCROLL_POS_KEY = 'scd_scroll_pos_v1';
+      let scrollSaveTimer = null;
+      function loadScrollPos(slug, chNum) {
+        try {
+          const map = JSON.parse(localStorage.getItem(SCROLL_POS_KEY) || '{}');
+          return Number(map[`${slug}::${chNum}`]) || 0;
+        } catch (e) { return 0; }
+      }
+      function saveScrollPos(slug, chNum, y) {
+        try {
+          const map = JSON.parse(localStorage.getItem(SCROLL_POS_KEY) || '{}');
+          map[`${slug}::${chNum}`] = Math.round(y);
+          localStorage.setItem(SCROLL_POS_KEY, JSON.stringify(map));
+        } catch (e) {}
+      }
+
       window.addEventListener('scroll', () => {
         const doc = document.documentElement;
         const max = doc.scrollHeight - doc.clientHeight;
         const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
         document.getElementById('progress-fill').style.width = pct.toFixed(1) + '%';
+        if (storyData && window.scrollY > 120) {
+          clearTimeout(scrollSaveTimer);
+          const sSlug = storyData.slug;
+          const chNum = currentIndex + 1;
+          const curY = window.scrollY;
+          scrollSaveTimer = setTimeout(() => saveScrollPos(sSlug, chNum, curY), 350);
+        }
       }, { passive: true });
 
       // Sync when URL hash changes manually or via browser back/forward
@@ -814,6 +841,10 @@
             renderTocGroups(story);
             renderJumpSelect(story);
             openChapter(currentIndex, false);
+            const savedY = loadScrollPos(story.slug, currentIndex + 1);
+            if (savedY > 150) {
+              setTimeout(() => window.scrollTo({ top: savedY, behavior: 'smooth' }), 180);
+            }
           })
           .catch(() => {
             document.getElementById('reader-shell').innerHTML = `
