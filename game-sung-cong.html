@@ -313,6 +313,7 @@
           <label class="field-label" for="sel-cong-type">Thuộc tính Công / Nam chính (10 gu)</label>
           <select id="sel-cong-type" class="field-select">
             <option value="tra-cong">🖤 Tra công vô tâm, phóng túng, không yêu thụ</option>
+            <option value="tomie">🥀 Mỹ công ma mị tàn ác (kiểu Tomie), khiến nhân gian đảo điên</option>
             <option value="phe-vat">💸 Phế vật mỹ nhân công, chỉ thích được cung phụng</option>
             <option value="my-cong">❄️ Mỹ công thanh lãnh, cao cao tại thượng</option>
             <option value="nhuoc-cong">🌸 Nhược công mềm mại, khiến đối phương xót đứt ruột</option>
@@ -328,6 +329,7 @@
           <label class="field-label" for="sel-thu-type">Thuộc tính Thụ / Nữ chính (10 gu)</label>
           <select id="sel-thu-type" class="field-select">
             <option value="mu-quang">🛐 Cường thụ / Ảnh đế si tình mù quáng, càng phũ càng yêu</option>
+            <option value="tin-do">🕯️ Kẻ dị biệt khó đoán, tôn thờ công như tín ngưỡng tối cao</option>
             <option value="chiem-huu">🔥 Đại lão hắc hóa cố chấp, bình giấm cực mạnh</option>
             <option value="kim-chu">💎 Kim chủ tài phiệt tự nguyện dâng thẻ đen cầu sủng</option>
             <option value="trung-khuyen">🐕 Trung khuyển hộ thê, gọi là tới đuổi chẳng đi</option>
@@ -402,7 +404,7 @@
         { key: '25-tinh-yeu', icon: '🧋', title: '25 câu chuyện tình yêu', sub: 'Vườn trường · Mỹ công × Trung khuyển hộ thê', genre: 'dam-my', world: 'vuon-truong', cong: 'Ninh Thúy', thu: 'Khương Tân Châu', congType: 'my-cong', thuType: 'trung-khuyen', call: 'ca-ca' },
         { key: 'omega', icon: '🌹', title: 'Kết hôn chớp nhoáng cùng Omega', sub: 'ABO · Họa sĩ Alpha × Tổng tài Omega', genre: 'dam-my', world: 'abo', cong: 'Tô Thanh Thế', thu: 'Lục Huyền', congType: 'my-cong', thuType: 'omega-giau', call: 'chong' },
         { key: 'ngua-ngay', icon: '🔥', title: 'Ngứa ngáy', sub: 'Tu la tràng · Giảng viên công × Cường thụ', genre: 'dam-my', world: 'tu-la', cong: 'Lâm Xước', thu: 'Chiêu Dịch', congType: 'nhuoc-cong', thuType: 'chiem-huu', call: 'anh' },
-        { key: 'sac-dep', icon: '🥀', title: 'Sắc đẹp vĩnh cửu', sub: 'Kinh dị Gothic · Tra công ám ảnh cực đoan', genre: 'dam-my', world: 'kinh-di', cong: 'Tô Mộ', thu: 'Thẩm Du', congType: 'tra-cong', thuType: 'chiem-huu', call: 'thieu-gia' },
+        { key: 'sac-dep', icon: '🥀', title: 'Sắc đẹp vĩnh cửu', sub: 'Kinh dị Gothic · Mỹ công ma mị tàn ác × Tín đồ khó đoán', genre: 'dam-my', world: 'kinh-di', cong: 'Nghiêm Hoàng Khanh', thu: 'Nguyên Vũ Thụy', congType: 'tomie', thuType: 'tin-do', call: 'anh' },
         { key: 'anh-sang', icon: '✨', title: 'Ánh sáng từ tàn tro', sub: 'Hào môn · Mỹ công × Đại thiếu gia cường thụ', genre: 'dam-my', world: 'hien-dai', cong: 'Trác Dữ Thần', thu: 'Trịnh Viêm', congType: 'my-cong', thuType: 'chiem-huu', call: 'anh' },
         { key: 'trung-toc', icon: '🦋', title: 'Trùng tộc chi thoát khỏi đoàn sủng', sub: 'Tinh tế · Hùng tử × Thượng tướng', genre: 'dam-my', world: 'trung-toc', cong: 'Diệp Lăng', thu: 'Lục Minh', congType: 'doan-sung', thuType: 'ma-ton', call: 'dien-ha' },
         { key: 'hung-trung', icon: '👑', title: 'Hùng trùng duy nhất của Trùng tộc', sub: 'Tinh tế · Hùng trùng thuần huyết đoàn sủng', genre: 'dam-my', world: 'trung-toc', cong: 'Abel', thu: 'Thượng tướng', congType: 'doan-sung', thuType: 'tu-la-dan', call: 'dien-ha' },
@@ -443,7 +445,7 @@
         'trung-toc': 'Trên chiến hạm Đế quốc, Thượng tướng {THU} vừa bước vào phòng Hùng tử {CONG} đã lập tức cúi đầu hành lễ, đôi mắt chỉ chứa trọn bóng hình {CALL}.',
         'abo': 'Hương tin tức tố ngọt dịu lan tỏa. Dù là Omega tài phiệt đứng trên vạn người, {THU} vẫn ngoan ngoãn tựa sát vào Alpha {CONG}, ánh mắt chỉ cầu một cái liếc nhìn.',
         'xuyen-nhanh': 'Hệ thống báo vang: “Độ si mê của mục tiêu {THU} đã chạm mức 100%!” Ngay giây sau, {THU} đã chặn cửa phòng {CONG}, ánh mắt vừa bi lụy vừa nóng rực.',
-        'kinh-di': 'Ánh nến lập lòe trong tòa lâu đài cổ u tối. Giữa những bí mật rợn người, {THU} vẫn quỳ dưới chân {CONG} như kẻ tín đồ điên cuồng, chỉ tôn thờ duy nhất vẻ đẹp của {CALL}.',
+        'kinh-di': 'Ánh nến lập lòe trong không gian u tối. Nhan sắc đẹp ma mị đến nghẹt thở của {CONG} khiến bất kỳ ai nhìn thấy cũng hóa điên cuồng, nhưng giữa đám người mất trí ấy chỉ có {THU} — kẻ dị biệt khó đoán — bình thản quỳ dưới chân {CALL}, ánh mắt ngập tràn cuồng tín như đang chiêm ngưỡng vị thần duy nhất.',
         'tu-la': 'Phòng VIP chật kín ánh mắt ghen tuông của cả dàn người theo đuổi, nhưng {THU} đã nhanh chân hơn một bước, tự mình quỳ xuống cài lại khuy áo cho {CONG} trước mặt tất cả.'
       };
 
@@ -801,8 +803,8 @@
           call: document.getElementById('sel-call').value
         };
         sung = 60;
-        phu = (cfg.congType === 'tra-cong' || cfg.congType === 'phe-vat') ? 50 : 25;
-        ghen = (cfg.thuType === 'chiem-huu' || cfg.thuType === 'mu-quang' || cfg.thuType === 'tu-la-dan') ? 45 : 25;
+        phu = (cfg.congType === 'tra-cong' || cfg.congType === 'phe-vat' || cfg.congType === 'tomie') ? 55 : 25;
+        ghen = (cfg.thuType === 'chiem-huu' || cfg.thuType === 'mu-quang' || cfg.thuType === 'tu-la-dan' || cfg.thuType === 'tin-do') ? 45 : 25;
         step = 0;
         updateMeters();
 
