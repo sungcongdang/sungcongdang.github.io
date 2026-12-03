@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🎮 Game Nhập Vai Sủng Công v2 · Công Khống Đảng – Sủng Công Đảng</title>
+  <title>🎮 Game Nhập Vai Sủng Công v3 · Công Khống Đảng – Sủng Công Đảng</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#f7b7cd">
   <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
@@ -19,6 +19,28 @@
       padding: 20px;
       box-shadow: 0 8px 24px rgba(217, 88, 132, 0.08);
       margin-top: 16px;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .preset-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #ecc6d7;
+      background: #fff6fa;
+      color: #6b2e47;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .preset-btn:hover {
+      background: #ffe3ef;
+      border-color: #d95884;
     }
     .setup-grid {
       display: grid;
@@ -53,13 +75,13 @@
       border-radius: 14px;
       padding: 10px 14px;
       margin-bottom: 14px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #6b3b4e;
     }
     .col-chip {
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       background: #f3e6ec;
       color: #9e7b8a;
@@ -81,7 +103,7 @@
       border: 1px solid #f4d3e0;
       border-radius: 14px;
       padding: 8px 12px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 700;
       color: #6b3b4e;
     }
@@ -168,6 +190,14 @@
       border-color: #d95884;
       transform: translateY(-1px);
     }
+    .choice-btn.tra-choice {
+      border-color: #d6b6e6;
+      background: #fcf8ff;
+    }
+    .choice-btn.tra-choice:hover {
+      background: #f3e8ff;
+      border-color: #8e44ad;
+    }
     .result-poster {
       background: linear-gradient(145deg, #fff1f7 0%, #f4eeff 100%);
       border: 2px dashed #e28fb0;
@@ -178,7 +208,7 @@
     }
     .result-badge {
       display: inline-block;
-      background: linear-gradient(135deg, #e05288, #a84cc4);
+      background: linear-gradient(135deg, #e05288, #7b2cbf);
       color: #fff;
       padding: 5px 16px;
       border-radius: 999px;
@@ -201,22 +231,32 @@
 <body>
   <div class="wrap">
     <header class="hero-card" style="padding:22px 24px;">
-      <div class="hero-badge">✦ Góc Giải Trí · Sủng Công Đảng v2.0 ✦</div>
-      <h1 class="hero-title" style="font-size:1.58rem;">🎮 Nhập Vai Tạo Truyện Sủng Công</h1>
+      <div class="hero-badge">✦ Phiên Bản Công Khống Cực Đoan v3.0 ✦</div>
+      <h1 class="hero-title" style="font-size:1.58rem;">🎮 Nhập Vai Sủng Công · Tra Công Phũ Thụ</h1>
       <p class="hero-sub">
-        8 bối cảnh cực phẩm, 6 gu Công × 6 gu Thụ/Nữ chính, 6 màn tương tác rẽ nhánh cực ngọt & <strong>5 Kết cục bí mật</strong> để sưu tầm!
+        Lấy cảm hứng từ toàn bộ kho truyện nhà <strong>Công Khống Đảng – Sủng Công Đảng</strong>: từ Giới giải trí ảnh đế, Hào môn kim chủ đến <strong>Tra công vô tâm phũ thụ</strong> nhưng thụ vẫn mù quáng cung phụng!
       </p>
     </header>
 
     <nav class="action-pills" style="margin-top:14px;">
       <a class="pill-btn" href="index.html">← Về Thư Viện Đọc Truyện</a>
-      <button type="button" class="pill-btn lav" id="btn-reset-top" style="display:none;">🔄 Chơi lại / Đổi bối cảnh</button>
+      <button type="button" class="pill-btn lav" id="btn-reset-top" style="display:none;">🔄 Chơi lại / Đổi kịch bản</button>
     </nav>
 
     <!-- Setup Screen -->
     <section class="game-card" id="setup-screen">
       <div class="collection-bar" id="collection-bar"></div>
-      <h2 style="margin-top:0;font-size:1.12rem;color:#3e2230;">✨ Thiết lập bộ truyện Sủng Công của riêng bạn</h2>
+
+      <div style="font-weight:800;font-size:0.9rem;color:#6b2e47;">⚡ Chọn nhanh kịch bản từ truyện nhà Nguyễn Anh:</div>
+      <div class="preset-row">
+        <button type="button" class="preset-btn" data-preset="lua-long">🎬 Lửa lòng thiêu đốt (Ảnh đế si tình)</button>
+        <button type="button" class="preset-btn" data-preset="can-ba">🖤 Ca tụng kẻ cặn bã (Tra công phũ thụ)</button>
+        <button type="button" class="preset-btn" data-preset="nuoi-toi">💸 Ai sẽ là người tiếp theo nuôi tôi?</button>
+        <button type="button" class="preset-btn" data-preset="cuop-re">🏮 Cướp rể (Ngôn tình sủng nam)</button>
+        <button type="button" class="preset-btn" data-preset="trung-toc">🦋 Trùng tộc đoàn sủng</button>
+      </div>
+
+      <h2 style="margin-top:6px;font-size:1.1rem;color:#3e2230;">✨ Hoặc tự thiết lập bộ truyện của riêng bạn</h2>
       <div class="setup-grid">
         <div>
           <label class="field-label" for="sel-genre">Thể loại CP</label>
@@ -226,55 +266,54 @@
           </select>
         </div>
         <div>
-          <label class="field-label" for="sel-world">Bối cảnh truyện (8 thế giới)</label>
+          <label class="field-label" for="sel-world">Bối cảnh truyện</label>
           <select id="sel-world" class="field-select">
-            <option value="hien-dai">🏙️ Hiện đại hào môn / Kim chủ</option>
             <option value="giai-tri">🎬 Giới giải trí (Ảnh đế / Đại minh tinh)</option>
+            <option value="hien-dai">🏙️ Hiện đại hào môn / Kim chủ bao dưỡng</option>
             <option value="vuon-truong">🏫 Vườn trường thanh xuân</option>
             <option value="co-dai">🏮 Cổ đại cung đình / Vương phủ</option>
             <option value="tu-tien">⚔️ Tu tiên / Ma tôn cố chấp</option>
             <option value="trung-toc">🦋 Trùng tộc tinh tế (Hùng tử × Thượng tướng)</option>
             <option value="abo">🌹 ABO ngọt sủng (Alpha × Omega tài phiệt)</option>
-            <option value="xuyen-nhanh">🌌 Xuyên nhanh / Hệ thống công lược</option>
+            <option value="xuyen-nhanh">🌌 Xuyên nhanh / Hệ thống tra công</option>
           </select>
         </div>
         <div>
-          <label class="field-label" for="inp-cong">Tên nhân vật Công / Nam chính (Bạn)</label>
-          <input type="text" id="inp-cong" class="field-input" maxlength="24" value="Tô Thanh" placeholder="VD: Tô Thanh, Diệp Lăng...">
+          <label class="field-label" for="inp-cong">Tên Công / Nam chính (Bạn nhập vai)</label>
+          <input type="text" id="inp-cong" class="field-input" maxlength="24" value="Đàm Tại Thanh" placeholder="VD: Đàm Tại Thanh, Liên Đồng...">
         </div>
         <div>
-          <label class="field-label" for="inp-thu">Tên nhân vật Thụ / Nữ chính (Người sủng bạn)</label>
-          <input type="text" id="inp-thu" class="field-input" maxlength="24" value="Lục Trầm" placeholder="VD: Lục Trầm, Bạch Ảnh...">
+          <label class="field-label" for="inp-thu">Tên Thụ / Nữ chính (Người sủng bạn)</label>
+          <input type="text" id="inp-thu" class="field-input" maxlength="24" value="Bùi Vân Khởi" placeholder="VD: Bùi Vân Khởi, Bạch Ảnh...">
         </div>
         <div>
           <label class="field-label" for="sel-cong-type">Thiết lập Công / Nam chính</label>
           <select id="sel-cong-type" class="field-select">
-            <option value="my-cong">Mỹ công thanh lãnh, thích được nâng niu</option>
-            <option value="nhuoc-cong">Nhược công mềm mại, dễ mềm lòng</option>
-            <option value="tra-cong">Ngạo kiều hơi tra, thích trêu ghẹo</option>
-            <option value="benh-nhuoc">Bệnh mỹ nhân, mỏng manh khiến người xót</option>
-            <option value="cuong-cong">Cường công điềm tĩnh, nắm trọn quyền chủ động</option>
-            <option value="doan-sung">Vạn nhân mê đoàn sủng, đi đâu cũng được cưng</option>
+            <option value="tra-cong">🖤 Tra công vô tâm, phóng túng, không yêu thụ</option>
+            <option value="phe-vat">💸 Phế vật mỹ nhân công, chỉ thích được cung phụng</option>
+            <option value="my-cong">❄️ Mỹ công thanh lãnh, cao cao tại thượng</option>
+            <option value="nhuoc-cong">🌸 Nhược công mềm mại, khiến thụ xót đứt ruột</option>
+            <option value="minh-tinh">🎬 Tiểu minh tinh / Học sinh bị ảnh đế mê mẩn</option>
+            <option value="doan-sung">👑 Vạn nhân mê đoàn sủng, ai gặp cũng yêu</option>
           </select>
         </div>
         <div>
           <label class="field-label" for="sel-thu-type">Thiết lập Thụ / Nữ chính</label>
           <select id="sel-thu-type" class="field-select">
-            <option value="trung-khuyen">Cường thụ / Nữ cường trung khuyển si tình</option>
-            <option value="chiem-huu">Đại lão cố chấp, bình giấm cực mạnh</option>
-            <option value="diu-dang">Tổng tài / Vương gia dịu dàng sủng tận trời</option>
-            <option value="lanh-lung">Ngoài lạnh trong nóng, chỉ quỳ gối trước mình bạn</option>
-            <option value="nien-ha">Niên hạ bám người, hễ xa là tủi thân đòi ôm</option>
-            <option value="huyet-toc">Ma tôn / Sát thần điên cuồng, vì bạn thu hết móng vuốt</option>
+            <option value="mu-quang">🛐 Cường thụ / Ảnh đế si tình mù quáng, càng phũ càng yêu</option>
+            <option value="chiem-huu">🔥 Đại lão cố chấp, bình giấm cực mạnh</option>
+            <option value="kim-chu">💎 Kim chủ tài phiệt tự nguyện dâng thẻ đen cầu sủng</option>
+            <option value="trung-khuyen">🐕 Trung khuyển ngoan ngoãn, gọi là tới đuổi chẳng đi</option>
+            <option value="ma-ton">⚔️ Ma tôn / Thượng tướng chỉ quỳ trước mình bạn</option>
           </select>
         </div>
         <div>
           <label class="field-label" for="sel-call">Cách người ấy gọi bạn</label>
           <select id="sel-call" class="field-select">
-            <option value="anh">“Anh” (ngọt ngào, gần gũi)</option>
+            <option value="anh">“Anh” (dịu dàng, hạ mình)</option>
+            <option value="thieu-gia">“Thiếu gia / Chủ nhân” (phục tùng tuyệt đối)</option>
             <option value="ca-ca">“Ca ca” (làm nũng, mềm nhũn)</option>
-            <option value="dien-ha">“Điện hạ / Chủ nhân” (tôn sùng tuyệt đối)</option>
-            <option value="bao-boi">“Bảo bối / A {CONG}” (cưng chiều hết mực)</option>
+            <option value="bao-boi">“A {CONG}” (si mê khắc cốt)</option>
           </select>
         </div>
       </div>
@@ -288,16 +327,16 @@
     <section class="game-card" id="play-screen" style="display:none;">
       <div class="meters-row">
         <div class="meter-pill">
-          ❤️ Độ Sủng Công: <span id="val-sung">55</span>/100
-          <div class="meter-bar"><div class="meter-fill" id="bar-sung" style="width:55%;background:#e05288;"></div></div>
+          ❤️ Độ Sủng Mù Quáng: <span id="val-sung">60</span>/100
+          <div class="meter-bar"><div class="meter-fill" id="bar-sung" style="width:60%;background:#e05288;"></div></div>
         </div>
         <div class="meter-pill">
-          🔥 Độ Ghen / Chiếm Hữu: <span id="val-ghen">30</span>/100
-          <div class="meter-bar"><div class="meter-fill" id="bar-ghen" style="width:30%;background:#9b59b6;"></div></div>
+          🧊 Độ Phũ / Tra Công: <span id="val-phu">40</span>/100
+          <div class="meter-bar"><div class="meter-fill" id="bar-phu" style="width:40%;background:#4a5568;"></div></div>
         </div>
         <div class="meter-pill">
-          👑 Độ Ngoan / Phục Tùng: <span id="val-ngoan">50</span>/100
-          <div class="meter-bar"><div class="meter-fill" id="bar-ngoan" style="width:50%;background:#f39c12;"></div></div>
+          🔥 Độ Bi Lụy / Ghen: <span id="val-ghen">35</span>/100
+          <div class="meter-bar"><div class="meter-fill" id="bar-ghen" style="width:35%;background:#9b59b6;"></div></div>
         </div>
       </div>
 
@@ -309,41 +348,50 @@
 
   <script>
     (function () {
-      const ENDINGS_KEY = 'scd_game_endings_v2';
+      const ENDINGS_KEY = 'scd_game_endings_v3';
       const ENDING_META = [
+        { id: 'sss-tra', label: '🖤 SSS · Tra Công Vô Tâm' },
         { id: 'sss-sung', label: '👑 SSS · Sủng Lên Tận Trời' },
         { id: 'ss-quy-goi', label: '🛐 SS · Quỳ Gối Cầu Sủng' },
+        { id: 's-anh-de', label: '🎬 S · Ảnh Đế Mê Luyến' },
         { id: 's-tu-la', label: '🔥 S · Tu La Tràng Bình Giấm' },
-        { id: 'a-vinh-hang', label: '💍 A · Cả Đời Độc Chiếm' },
-        { id: 'b-ngot-ngao', label: '🌸 HE · Ngọt Sủng Bình An' }
+        { id: 'he-ngot', label: '🌸 HE · Ngọt Sủng Bình An' }
       ];
 
+      const PRESETS = {
+        'lua-long': { genre: 'dam-my', world: 'giai-tri', cong: 'Liên Đồng', thu: 'Bùi Vân Khởi', congType: 'minh-tinh', thuType: 'mu-quang', call: 'anh' },
+        'can-ba': { genre: 'dam-my', world: 'hien-dai', cong: 'Đàm Tại Thanh', thu: 'Cố Yến', congType: 'tra-cong', thuType: 'mu-quang', call: 'thieu-gia' },
+        'nuoi-toi': { genre: 'dam-my', world: 'hien-dai', cong: 'Lâm Dữ', thu: 'Thẩm Trạch', congType: 'phe-vat', thuType: 'kim-chu', call: 'bao-boi' },
+        'cuop-re': { genre: 'ngon-tinh', world: 'co-dai', cong: 'Phù Diệp', thu: 'Phó Uyển Diễm', congType: 'my-cong', thuType: 'chiem-huu', call: 'anh' },
+        'trung-toc': { genre: 'dam-my', world: 'trung-toc', cong: 'Diệp Lăng', thu: 'Lục Minh', congType: 'doan-sung', thuType: 'ma-ton', call: 'thieu-gia' }
+      };
+
       const WORLD_LABELS = {
-        'hien-dai': 'Hiện đại hào môn',
-        'giai-tri': 'Giới giải trí',
+        'giai-tri': 'Giới giải trí (Ảnh đế / Minh tinh)',
+        'hien-dai': 'Hiện đại hào môn / Kim chủ',
         'vuon-truong': 'Vườn trường thanh xuân',
-        'co-dai': 'Cổ đại cung đình',
+        'co-dai': 'Cổ đại cung đình / Vương phủ',
         'tu-tien': 'Tu tiên / Ma giới',
         'trung-toc': 'Trùng tộc tinh tế',
         'abo': 'ABO ngọt sủng',
-        'xuyen-nhanh': 'Xuyên nhanh công lược'
+        'xuyen-nhanh': 'Xuyên nhanh tra công'
       };
 
       const WORLD_OPENING = {
-        'hien-dai': 'Mưa đêm gõ nhẹ lên cửa kính căn penthouse tầng 38. {THU} vừa kết thúc thương vụ nghìn tỷ, lập tức tự tay hâm nóng ly sữa mật ong, quỳ một gối bên sofa mang tới trước mặt {CONG}.',
-        'giai-tri': 'Sau ánh đèn flash rực rỡ của lễ trao giải, vị Tam Kim Ảnh đế / Đại minh tinh {THU} từ chối hết tiệc tùng, vội vã chạy về phòng nghỉ chỉ để tự tay xoa bóp đôi vai mỏi cho {CONG}.',
-        'vuon-truong': 'Nắng chiều xuyên qua khung cửa lớp học vắng. {THU} — nhân vật nổi tiếng nhất trường — cẩn thận đặt hộp bánh ngọt xếp hàng cả tiếng mới mua được lên bàn {CONG}.',
-        'co-dai': 'Đêm trăng sáng trong tẩm cung, {THU} vừa dẹp xong loạn tặc liền rũ bỏ chiến giáp đầy sát khí, nhẹ nhàng khoác áo choàng lông cáo ấm áp lên vai {CONG}.',
-        'tu-tien': 'Trên đỉnh Ma Cung mây phủ, vị Ma Tôn khiến tam giới run sợ là {THU} lại đang thu hết sát khí, nâng niu từng ngón tay lạnh của {CONG} ủ ấm trong lòng bàn tay.',
-        'trung-toc': 'Trên chiến hạm chỉ huy Đế quốc, vị Thượng tướng lạnh lùng {THU} vừa bước vào phòng nghỉ của Hùng tử {CONG} đã lập tức cúi đầu hành lễ, ánh mắt chỉ chứa trọn một mình {CALL}.',
-        'abo': 'Hương tin tức tố dịu nhẹ lan tỏa khắp căn phòng. Dù là Omega đứng đầu giới tài phiệt, {THU} vẫn ngoan ngoãn tựa sát vào Alpha {CONG}, khẽ nắm lấy cổ tay {CALL}.',
-        'xuyen-nhanh': 'Hệ thống vang lên tiếng báo: “Độ thiện cảm của mục tiêu {THU} đã vượt ngưỡng 99%!” Ngay giây sau, {THU} đã xuất hiện trước mặt {CONG}, ánh mắt nóng rực như sợ {CALL} biến mất.'
+        'giai-tri': 'Hậu trường lễ trao giải Kim Tượng rực rỡ ánh đèn. Vị Tam Kim Ảnh đế quyền lực {THU} vừa bước xuống sân khấu đã gạt hết phóng viên, chạy thẳng vào phòng nghỉ quỳ một gối thay giày êm cho {CONG}.',
+        'hien-dai': 'Đêm mưa trong căn biệt thự đỉnh núi. {THU} vừa ký xong hợp đồng trăm tỷ liền vội vã về nhà, hai tay dâng thẻ đen không giới hạn và ly sữa ấm trước mặt {CONG}.',
+        'vuon-truong': 'Phòng tự học chiều muộn. {THU} — nhân vật nổi tiếng lạnh lùng nhất trường — ngoan ngoãn chép xong bài tập giúp {CONG} rồi cẩn thận bóc từng múi quýt đút tận miệng {CALL}.',
+        'co-dai': 'Trong tẩm điện ngập hương trầm, {THU} vừa dẹp loạn triều chính liền tháo giáp quỳ gối bên trường kỷ, khẽ hôn lên vạt áo gấm của {CONG}.',
+        'tu-tien': 'Trên đỉnh Ma Cung, vị Ma Tôn khiến tam giới khiếp sợ là {THU} lại thu hết lệ khí, nâng niu từng ngón tay lạnh của {CONG} ủ ấm trong lòng.',
+        'trung-toc': 'Trên chiến hạm Đế quốc, Thượng tướng {THU} vừa bước vào phòng Hùng tử {CONG} đã lập tức cúi đầu hành lễ, đôi mắt chỉ chứa trọn bóng hình {CALL}.',
+        'abo': 'Hương tin tức tố ngọt dịu lan tỏa. Dù là Omega tài phiệt đứng trên vạn người, {THU} vẫn ngoan ngoãn tựa sát vào Alpha {CONG}, ánh mắt chỉ cầu một cái liếc nhìn.',
+        'xuyen-nhanh': 'Hệ thống báo vang: “Độ si mê của mục tiêu {THU} đã chạm mức 100%!” Ngay giây sau, {THU} đã chặn cửa phòng {CONG}, ánh mắt vừa bi lụy vừa nóng rực.'
       };
 
       let cfg = {};
-      let sung = 55;
-      let ghen = 30;
-      let ngoan = 50;
+      let sung = 60;
+      let phu = 40;
+      let ghen = 35;
       let step = 0;
 
       const setupEl = document.getElementById('setup-screen');
@@ -365,14 +413,14 @@
       }
       function renderCollection() {
         const unlocked = getUnlocked();
-        const bar = document.getElementById('collection-bar');
-        bar.innerHTML = `<strong>🏆 Bộ sưu tập kết cục (${unlocked.length}/${ENDING_META.length}):</strong> ` +
+        document.getElementById('collection-bar').innerHTML =
+          `<strong>🏆 Bộ sưu tập kết cục (${unlocked.length}/${ENDING_META.length}):</strong> ` +
           ENDING_META.map(m => `<span class="col-chip ${unlocked.includes(m.id) ? 'unlocked' : ''}">${unlocked.includes(m.id) ? m.label : '🔒 ???'}</span>`).join('');
       }
 
       function callWord() {
         if (cfg.call === 'ca-ca') return 'ca ca';
-        if (cfg.call === 'dien-ha') return 'Điện hạ';
+        if (cfg.call === 'thieu-gia') return 'Thiếu gia';
         if (cfg.call === 'bao-boi') return 'A ' + cfg.cong.split(' ').pop();
         return 'anh';
       }
@@ -389,14 +437,14 @@
 
       function updateMeters() {
         sung = Math.max(0, Math.min(100, sung));
+        phu = Math.max(0, Math.min(100, phu));
         ghen = Math.max(0, Math.min(100, ghen));
-        ngoan = Math.max(0, Math.min(100, ngoan));
         document.getElementById('val-sung').textContent = sung;
+        document.getElementById('val-phu').textContent = phu;
         document.getElementById('val-ghen').textContent = ghen;
-        document.getElementById('val-ngoan').textContent = ngoan;
         document.getElementById('bar-sung').style.width = sung + '%';
+        document.getElementById('bar-phu').style.width = phu + '%';
         document.getElementById('bar-ghen').style.width = ghen + '%';
-        document.getElementById('bar-ngoan').style.width = ngoan + '%';
       }
 
       function addMsg(type, sender, text) {
@@ -409,101 +457,91 @@
 
       const SCENES = [
         {
-          thu: '“{CAP_CALL}, hôm nay {CALL} có mệt không? Em đã chuẩn bị sẵn món {CALL} thích nhất, chỉ cần {CALL} gật đầu là em đút từng miếng luôn.”',
+          thu: '“{CAP_CALL}, em vừa chuyển toàn bộ lợi nhuận quý này vào tài khoản của {CALL} rồi. Hôm nay {CALL} có muốn đi đâu chơi hay mua gì không?”',
           choices: [
             {
-              label: '🌸 Vươn tay xoa đầu {THU}: “Em vất vả rồi, lại đây ngồi sát vào với anh.”',
-              reply: '“Chỉ cần ở bên {CALL}, em chẳng thấy mệt chút nào.” {THU} mắt sáng rỡ như sao, ngoan ngoãn cọ nhẹ má vào lòng bàn tay {CONG}.',
-              dSung: 14, dGhen: 0, dNgoan: 12
+              label: '🖤 Phũ thẳng mặt: “Tiền thì anh nhận, còn người thì đứng xa ra một chút, anh đang bận.”',
+              reply: 'Đáy mắt {THU} thoáng đau nhói nhưng vẫn lập tức lùi lại một bước, giọng khàn đặc: “Vâng, miễn {CALL} vui là được... {CALL} cần gì cứ gọi, em đứng ngay ngoài cửa.”',
+              dSung: 14, dPhu: 22, dGhen: 10, isTra: true
             },
             {
-              label: '😏 Khẽ nhướng mày: “Hôm nay về muộn năm phút, phạt em quỳ bên cạnh đút anh ăn hết tô này.”',
-              reply: '“Tuân lệnh {CALL}! Không chỉ đút ăn, {CALL} muốn phạt em thế nào em cũng cam tâm tình nguyện.”',
-              dSung: 12, dGhen: 8, dNgoan: 20
+              label: '😏 Nâng cằm {THU} cười nhạt: “Ngoan lắm. Tối nay tự giác một chút, anh sẽ cân nhắc ở lại với em.”',
+              reply: '{THU} mắt sáng bừng như được ban ân huệ, hôn nhẹ lên cổ tay {CONG}: “Em nhất định nghe lời {CALL} tuyệt đối!”',
+              dSung: 15, dPhu: 12, dGhen: 8
             },
             {
-              label: '❄️ Làm bộ hờ hững: “Cũng thường thôi, lúc nãy có người bạn cũ nhắn tin rủ anh đi chơi.”',
-              reply: 'Ánh mắt {THU} lập tức tối sầm lại, vòng tay siết nhẹ eo {CONG}: “Bạn cũ nào cơ? {CALL} muốn đi đâu em bao trọn cả nơi đó cho {CALL}, đừng đi với ai khác...”',
-              dSung: 6, dGhen: 24, dNgoan: 5
+              label: '🌸 Xoa đầu {THU} dịu dàng: “Em vất vả rồi, lại đây ngồi nghỉ với anh một lát.”',
+              reply: '“Chỉ cần ở cạnh {CALL}, em chẳng mệt chút nào.” {THU} ngoan ngoãn tựa đầu vào vai {CONG}.',
+              dSung: 16, dPhu: -8, dGhen: 0
             }
           ]
         },
         {
-          narrator: 'Ngày hôm sau, tại buổi tiệc lớn, một vị công tử hào hoa chủ động tiến tới mời rượu {CONG} và không ngớt lời khen ngợi nhan sắc xuất chúng của anh.',
-          thu: '{THU} đứng cách đó không xa, ánh mắt sắc như dao nhìn chằm chằm ly rượu kia, bước nhanh tới chắn trước mặt {CONG}: “Người của tôi không uống rượu lạnh, để tôi uống thay.”',
+          narrator: 'Tại buổi tiệc giới giải trí / thượng lưu, một tiểu minh tinh trẻ đẹp tiến tới ghé sát tai {CONG} cười nói thân mật. {THU} đứng cách đó vài bước, ly rượu trong tay suýt vỡ nát.',
+          thu: '{THU} bước nhanh tới, kìm nén cơn ghen tới mức đầu ngón tay run lên, giọng vẫn hạ thấp cầu khẩn: “{CAP_CALL}, về nhà với em được không?”',
           choices: [
             {
-              label: '💕 Kéo tay áo {THU} cười dịu dàng: “Đừng uống nhiều, anh chỉ uống nước trái cây tự tay em pha thôi.”',
-              reply: 'Toàn bộ sát khí trên người {THU} lập tức tan biến, khóe môi cong lên đắc ý trước mặt cả khán phòng: “Vâng, em đi pha cho {CALL} ngay.”',
-              dSung: 16, dGhen: -6, dNgoan: 14
+              label: '🖤 Cố tình phũ: “Em lấy tư cách gì quản anh? Anh thích nói chuyện với ai là việc của anh.”',
+              reply: 'Sắc mặt {THU} tái nhợt, nhưng vẫn không dám nổi giận với {CONG}, chỉ cúi đầu nhận lỗi: “Xin lỗi {CALL}... là em quá phận. Em không quản nữa, em đợi {CALL} ngoài xe nhé.”',
+              dSung: 12, dPhu: 25, dGhen: 26, isTra: true
             },
             {
-              label: '🔥 Cố tình cười nói thêm vài câu với vị công tử kia để chọc bình giấm của {THU}.',
-              reply: '{THU} mặt không đổi sắc nhưng bàn tay dưới bàn đã đan chặt mười ngón tay {CONG}, ghé sát tai thì thầm: “Về nhà rồi em sẽ đòi lại từng phút {CALL} cười với người khác.”',
-              dSung: 6, dGhen: 26, dNgoan: 4
+              label: '🔥 Cười khẽ trêu ghẹo: “Ghen rồi à? Hôn vào mu bàn tay anh trước mặt mọi người đi rồi anh về.”',
+              reply: 'Bất chấp hàng chục ống kính phóng viên, {THU} lập tức quỳ một gối xuống hôn lên mu bàn tay {CONG}: “Bây giờ {CALL} chịu về với em chưa?”',
+              dSung: 18, dPhu: 14, dGhen: 18
             },
             {
-              label: '👑 Ngả người dựa hẳn vào lòng {THU}: “Chuyện xã giao giao hết cho em đấy, anh buồn ngủ rồi.”',
-              reply: '“Vâng, ở đây có em lo hết. Em đưa {CALL} về nghỉ ngay bây giờ.” {THU} lập tức bế bổng / dìu {CONG} rời tiệc trong ánh mắt trầm trồ của mọi người.',
-              dSung: 18, dGhen: 8, dNgoan: 16
+              label: '💕 Khoác tay {THU} bước đi: “Đừng ghen linh tinh, trong mắt anh chỉ có mình em thôi.”',
+              reply: 'Cơn ghen của {THU} lập tức hóa thành mật ngọt, ôm chặt eo {CONG} đầy tự hào.',
+              dSung: 16, dPhu: -10, dGhen: -6
             }
           ]
         },
         {
-          narrator: 'Một kẻ ghen ghét tung tin đồn xấu nhắm vào {CONG}. Chưa đầy nửa tiếng sau, toàn bộ nguồn tin lẫn kẻ đứng sau đều bị {THU} thẳng tay dọn sạch không còn một mảnh.',
-          thu: '{THU} bước vào phòng, giọng trầm thấp đầy áy náy: “Xin lỗi {CALL}, là em sơ suất để kẻ không biết điều làm phiền tâm trạng của {CALL}.”',
+          narrator: 'Một kẻ to gan tung tin đồn bôi nhọ {CONG} lên hot search. Chỉ trong 15 phút, {THU} tung tiền mua đứt công ty truyền thông kia, phong sát toàn bộ kẻ đứng sau không chừa đường sống.',
+          thu: '{THU} vừa xử lý xong liền vội vàng chạy về, quỳ bên chân {CONG} kiểm tra xem anh có bị ảnh hưởng tâm trạng không: “Là em bảo vệ {CALL} chưa tốt...”',
           choices: [
             {
-              label: '🤍 Ôm lấy {THU}: “Em làm tốt lắm rồi, có em bảo vệ anh chẳng lo gì cả.”',
-              reply: 'Tai {THU} đỏ bừng, ôm chặt lại thật cẩn thận như ôm báu vật mong manh: “Cả đời này, ai dám động tới một sợi tóc của {CALL}, em đều không tha.”',
-              dSung: 16, dGhen: 6, dNgoan: 12
+              label: '🖤 Lạnh lùng gạt tay: “Chuyện nhỏ ấy mà cũng để xảy ra, em càng ngày càng vô dụng rồi đấy.”',
+              reply: '{THU} cắn môi chịu đựng, ánh mắt tràn ngập hối lỗi và si mê: “Đều là lỗi của em. {CAP_CALL} muốn đánh muốn mắng thế nào cũng được, chỉ xin {CALL} đừng ghét bỏ em.”',
+              dSung: 14, dPhu: 24, dGhen: 16, isTra: true
             },
             {
-              label: '😼 Nhéo má {THU}: “Ra tay gọn gàng đấy, cúi xuống đây anh thưởng cho một nụ hôn.”',
-              reply: '{THU} lập tức cúi thấp người, ngoan ngoãn nhắm mắt chờ đợi như chú cún lớn được thưởng kẹo: “{CAP_CALL} nói rồi đấy, không được nuốt lời đâu.”',
-              dSung: 14, dGhen: 10, dNgoan: 18
-            },
-            {
-              label: '🧊 Thản nhiên: “Không sao, anh cũng đang định tự xử lý. Em không cần lo quá.”',
-              reply: '{THU} khẽ mím môi, giọng hơi tủi thân nhưng vẫn cố chấp: “Em biết {CALL} giỏi, nhưng em chỉ muốn {CALL} ỷ lại vào em nhiều hơn một chút thôi...”',
-              dSung: 8, dGhen: 16, dNgoan: 10
+              label: '👑 Đặt chân lên đùi {THU}: “Tạm được. Tối nay ở dưới sàn xoa chân cho anh đi.”',
+              reply: '“Vâng!” {THU} mừng rỡ như bắt được vàng, cẩn thận nâng chân {CONG} xoa bóp nhẹ nhàng.',
+              dSung: 18, dPhu: 12, dGhen: 6
             }
           ]
         },
         {
-          narrator: 'Trời bất ngờ đổ cơn mưa rào lạnh buốt. {CONG} chỉ vừa khẽ hắt hơi một tiếng, {THU} đã lập tức hoảng hốt như gặp đại họa.',
-          thu: '{THU} vội vàng lấy khăn bông ấm lau tóc cho {CONG}, ánh mắt xót xa: “Đều tại em không để ý thời tiết! {CAP_CALL} ngồi yên trên đùi em đi, em ủ ấm cho {CALL}.”',
+          narrator: 'Đêm mưa tầm tã, {CONG} bỗng thấy chán và buột miệng nói muốn đổi người khác ở bên cạnh. Cả người {THU} lập tức cứng đờ.',
+          thu: '{THU} quỳ thẳng xuống nền nhà lạnh buốt, ôm chặt lấy eo {CONG}, giọng run rẩy vỡ vụn: “{CAP_CALL} đừng đuổi em đi... {CALL} không yêu em cũng được, lợi dụng em cũng được, chỉ cần cho em ở bên cạnh sủng {CALL} thôi!”',
           choices: [
             {
-              label: '🥰 Ngoan ngoãn ngồi vào lòng {THU}: “Ấm thật đấy, em đúng là lò sưởi riêng của anh.”',
-              reply: '{THU} bật cười dịu dàng, hôn nhẹ lên trán {CONG}: “Làm lò sưởi cho {CALL} cả đời này em cũng nguyện ý.”',
-              dSung: 16, dGhen: 0, dNgoan: 12
+              label: '🖤 Lạnh nhạt đáp: “Nhớ kỹ lời em nói đấy. Anh sẽ không bao giờ yêu em đâu, ngoan thì anh giữ lại.”',
+              reply: 'Nước mắt {THU} rơi xuống mu bàn tay {CONG}, nhưng trên môi lại nở nụ cười thỏa mãn đến đau lòng: “Chỉ cần {CALL} không đuổi em đi, cả đời này em làm chó trung thành của {CALL} cũng cam lòng.”',
+              dSung: 20, dPhu: 26, dGhen: 20, isTra: true
             },
             {
-              label: '👑 Bắt {THU} quỳ xuống mang tất ấm cho mình rồi mới chịu cười.',
-              reply: '{THU} chẳng hề do dự, lập tức quỳ một gối xuống sàn, cẩn thận nâng bàn chân {CONG} lên mang tất ấm: “Chỉ cần {CALL} cười, bảo em quỳ cả tối cũng được.”',
-              dSung: 14, dGhen: 6, dNgoan: 22
+              label: '🔥 Nâng cằm {THU} lên lau nước mắt: “Khóc cái gì, anh chỉ thử em thôi. Cả đời này em chạy cũng không thoát đâu.”',
+              reply: '{THU} lập tức nhào vào lòng {CONG}, vừa khóc vừa cười ôm chặt không buông: “Em không chạy, em mãi mãi là của {CALL}!”',
+              dSung: 18, dPhu: 4, dGhen: 12
             }
           ]
         },
         {
-          narrator: 'Ngày kỷ niệm của hai người, {THU} bất ngờ đặt trước mặt {CONG} toàn bộ giấy tờ tài sản đứng tên anh cùng một chiếc hộp nhung nhỏ.',
-          thu: '“{CAP_CALL}, toàn bộ tài sản, quyền lực và cả trái tim em đều chỉ thuộc về một mình {CALL}. {CAP_CALL} có bằng lòng để em sủng {CALL} suốt đời suốt kiếp không?”',
+          narrator: 'Hồi kết — {THU} đặt trước mặt {CONG} toàn bộ quyền kiểm soát tập đoàn, gia sản lẫn danh tiếng cả đời, chỉ chờ một câu phán quyết cuối cùng từ anh.',
+          thu: '“Tất cả những gì em có đều thuộc về {CALL}. Từ nay về sau, {CALL} muốn câu chuyện của chúng ta đi về đâu?”',
           choices: [
             {
-              label: '💍 Đưa tay ra cho {THU} đeo nhẫn: “Từ nay về sau, em phải chiều anh hơn nữa đấy.”',
-              reply: '“Em thề! Chỉ cần là điều {CALL} muốn, sao trên trời em cũng hái xuống cho {CALL}!”',
-              dSung: 18, dGhen: 0, dNgoan: 15
+              label: '🖤 “Tiền anh tiêu, người anh giữ, còn tình yêu thì em đừng mơ. Cứ tiếp tục cung phụng anh thật tốt vào.”',
+              reply: '“Vâng, thưa {CAP_CALL}. Được cung phụng {CALL} cả đời chính là vinh hạnh lớn nhất của em.”',
+              dSung: 20, dPhu: 25, dGhen: 15, isTra: true
             },
             {
-              label: '🔥 Kéo cổ áo {THU} lại gần: “Muốn sủng anh cả đời thì phải xem biểu hiện tối nay của em thế nào đã.”',
-              reply: 'Đôi mắt {THU} bừng sáng rực rỡ, giọng khàn đi đầy mê luyến: “Em nhất định sẽ hầu hạ {CALL} hài lòng trăm phần trăm...”',
-              dSung: 14, dGhen: 20, dNgoan: 14
-            },
-            {
-              label: '👑 Nâng cằm {THU} lên: “Tài sản anh nhận, người anh cũng nhận. Cả đời này em chỉ được phép nghe lời anh.”',
-              reply: '{THU} hôn nhẹ lên lòng bàn tay {CONG}, ánh mắt ngập tràn si mê: “Vâng, cả đời này em chỉ thuộc về một mình {CALL}.”',
-              dSung: 16, dGhen: 14, dNgoan: 22
+              label: '💍 “Được rồi, nể tình em ngoan như vậy, anh miễn cưỡng cho em một danh phận bên cạnh anh cả đời.”',
+              reply: '{THU} vỡ òa hạnh phúc, đeo nhẫn vào tay {CONG} như hiến dâng cả linh hồn mình.',
+              dSung: 22, dPhu: -5, dGhen: 0
             }
           ]
         }
@@ -522,50 +560,55 @@
         sc.choices.forEach(ch => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'choice-btn';
+          btn.className = 'choice-btn' + (ch.isTra ? ' tra-choice' : '');
           btn.textContent = fmt(ch.label);
           btn.addEventListener('click', () => {
             addMsg('cong', cfg.cong, ch.label.replace(/^[^\s]+\s/, ''));
             sung += ch.dSung;
+            phu += ch.dPhu;
             ghen += ch.dGhen;
-            ngoan += ch.dNgoan;
             updateMeters();
             setTimeout(() => {
               addMsg('thu', cfg.thu, ch.reply);
               step++;
-              setTimeout(renderScene, 380);
-            }, 240);
+              setTimeout(renderScene, 360);
+            }, 220);
           });
           choicesEl.appendChild(btn);
         });
       }
 
       function showEnding() {
-        let id = 'b-ngot-ngao';
+        let id = 'he-ngot';
         let badge = '🌸 KẾT CỤC HE · NGỌT SỦNG BÌNH AN';
         let title = `《Gió Xuân Không Bằng Ánh Mắt ${cfg.cong}》`;
-        let desc = `Một câu chuyện sủng công dịu dàng, ấm áp và bền lâu. Giữa thế giới ${WORLD_LABELS[cfg.world]}, ${cfg.thu} luôn là bến đỗ ngọt ngào nhất dành riêng cho ${cfg.cong}.`;
+        let desc = `${cfg.thu} cả đời nâng niu ${cfg.cong} trong lòng bàn tay, ngọt ngào viên mãn.`;
 
-        if (sung >= 95 && ngoan >= 85) {
+        if (phu >= 75 && sung >= 80) {
+          id = 'sss-tra';
+          badge = '🖤 KẾT CỤC SSS · TRA CÔNG VÔ TÂM — THỤ MÙ QUÁNG CUNG PHỤNG';
+          title = `《Ca Tụng Kẻ Vô Tình: ${cfg.thu} Mãi Mãi Quỳ Dưới Chân ${cfg.cong}》`;
+          desc = `Đỉnh cao Công Khống Cực Đoan! ${cfg.cong} chẳng cần trao đi một phân chân tình nào, càng lạnh nhạt phũ phàng thì ${cfg.thu} lại càng điên cuồng si mê, dâng trọn gia sản, danh tiếng và tự tôn chỉ để cầu được giữ lại bên cạnh!`;
+        } else if (cfg.world === 'giai-tri' && sung >= 85) {
+          id = 's-anh-de';
+          badge = '🎬 KẾT CỤC S · ẢNH ĐẾ PHÍA SAU HÀO QUANG';
+          title = `《Tam Kim Ảnh Đế Chỉ Cúi Đầu Trước ${cfg.cong}》`;
+          desc = `Cả giới giải trí đều ngỡ ngàng khi vị Ảnh đế cao lãnh ${cfg.thu} công khai toàn bộ tài sản và trái tim đều thuộc về ${cfg.cong}, sẵn sàng từ bỏ hào quang chỉ để ở nhà chiều chuộng anh.`;
+        } else if (sung >= 95 && phu < 50) {
           id = 'sss-sung';
           badge = '👑 KẾT CỤC SSS · SỦNG LÊN TẬN MÂY XANH';
           title = `《Cả Thế Giới Đều Biết ${cfg.thu} Sủng ${cfg.cong} Tận Trời》`;
-          desc = `Chúc mừng bạn mở khóa kết cục cực phẩm hiếm nhất! ${cfg.thu} coi ${cfg.cong} như báu vật duy nhất trên đời, trăm chiều bách thuận, ngày ngày phát cẩu lương khiến cả thiên hạ ghen tị.`;
-        } else if (ngoan >= 90) {
-          id = 'ss-quy-goi';
-          badge = '🛐 KẾT CỤC SS · QUỲ GỐI CẦU SỦNG';
-          title = `《Ngoài Kia Là Đại Lão, Về Nhà Chỉ Quỳ Trước ${cfg.cong}》`;
-          desc = `Độ phục tùng của ${cfg.thu} đã đạt đỉnh tuyệt đối! Ngoài xã hội lạnh lùng quyền thế bao nhiêu, về trước mặt ${cfg.cong} lại ngoan ngoãn quỳ gối cầu sủng bấy nhiêu.`;
-        } else if (ghen >= 65) {
+          desc = `${cfg.thu} coi ${cfg.cong} là tín ngưỡng duy nhất, trăm chiều bách thuận, ngày ngày phát cẩu lương ngập trời!`;
+        } else if (ghen >= 70) {
           id = 's-tu-la';
           badge = '🔥 KẾT CỤC S · TU LA TRÀNG BÌNH GIẤM';
           title = `《Chỉ Được Phép Nhìn Một Mình Em》`;
-          desc = `Độ ghen của ${cfg.thu} đã chạm nóc! Hễ có ai dám lại gần ${cfg.cong} là lập tức biến thành bình giấm lớn, vừa cố chấp chiếm hữu vừa cầu xin được ${cfg.cong} dỗ dành.`;
-        } else if (sung >= 85) {
-          id = 'a-vinh-hang';
-          badge = '💍 KẾT CỤC A · CẢ ĐỜI ĐỘC CHIẾM';
-          title = `《Tài Sản Của Em, Trái Tim Của Em Đều Là Của ${cfg.cong}》`;
-          desc = `${cfg.thu} trao trọn cả giang sơn lẫn trái tim cho ${cfg.cong}, thề nguyện bảo vệ và nâng niu anh suốt phần đời còn lại.`;
+          desc = `${cfg.thu} ghen tới phát điên nhưng chẳng dám làm tổn thương ${cfg.cong} nửa phần, chỉ biết ôm chặt anh cầu xin một chút thương hại.`;
+        } else if (phu >= 55) {
+          id = 'ss-quy-goi';
+          badge = '🛐 KẾT CỤC SS · QUỲ GỐI CẦU SỦNG';
+          title = `《Ngoài Kia Là Đại Lão, Về Nhà Quỳ Gối Cầu ${cfg.cong} Ban Ân》`;
+          desc = `${cfg.cong} nắm trọn quyền sinh sát trong mối quan hệ; chỉ cần một cái nhíu mày của anh cũng đủ khiến ${cfg.thu} lập tức quỳ gối nhận lỗi.`;
         }
 
         saveUnlocked(id);
@@ -578,12 +621,12 @@
             <div class="result-title">${title}</div>
             <div style="font-size:0.86rem;color:#7a4e62;margin-bottom:10px;">
               <strong>${roleLabel}:</strong> ${cfg.cong} × ${cfg.thu} · <strong>Bối cảnh:</strong> ${WORLD_LABELS[cfg.world]}<br>
-              ❤️ Độ Sủng: <strong>${sung}/100</strong> · 🔥 Độ Ghen: <strong>${ghen}/100</strong> · 👑 Độ Ngoan: <strong>${ngoan}/100</strong>
+              ❤️ Độ Sủng: <strong>${sung}/100</strong> · 🧊 Độ Phũ / Tra: <strong>${phu}/100</strong> · 🔥 Độ Bi Lụy / Ghen: <strong>${ghen}/100</strong>
             </div>
             <p style="font-size:0.94rem;color:#3e2230;line-height:1.65;max-width:560px;margin:0 auto 14px;">${desc}</p>
             <div style="font-size:0.82rem;color:#9b5b76;margin-bottom:14px;">📸 Chụp màn hình tấm thẻ này khoe lên Fanpage hoặc Góc bình luận nhé!</div>
             <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn-read" id="btn-replay">🔄 Chơi lại săn kết cục khác</button>
+              <button type="button" class="btn-read" id="btn-replay">🔄 Chơi lại săn đủ 6 kết cục</button>
               <a class="btn-wp-secondary" href="index.html">📚 Quay lại đọc truyện</a>
             </div>
           </div>
@@ -603,9 +646,23 @@
 
       resetTop.addEventListener('click', resetGame);
 
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          document.getElementById('sel-genre').value = p.genre;
+          document.getElementById('sel-world').value = p.world;
+          document.getElementById('inp-cong').value = p.cong;
+          document.getElementById('inp-thu').value = p.thu;
+          document.getElementById('sel-cong-type').value = p.congType;
+          document.getElementById('sel-thu-type').value = p.thuType;
+          document.getElementById('sel-call').value = p.call;
+        });
+      });
+
       document.getElementById('btn-random-setup').addEventListener('click', () => {
-        const congNames = ['Tô Thanh', 'Diệp Lăng', 'Lâm Xước', 'Bùi Tố', 'Cao Hình', 'Phù Diệp'];
-        const thuNames = ['Lục Trầm', 'Bùi Vân Khởi', 'Bạch Ảnh', 'Phó Uyển Diễm', 'Chiêu Dịch', 'Khương Tân Châu'];
+        const congNames = ['Đàm Tại Thanh', 'Liên Đồng', 'Tô Thanh Thế', 'Diệp Lăng', 'Lâm Xước', 'Cao Hình', 'Phù Diệp'];
+        const thuNames = ['Bùi Vân Khởi', 'Lục Huyền', 'Chiêu Dịch', 'Bạch Ảnh', 'Phó Uyển Diễm', 'Khương Tân Châu'];
         const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
         document.getElementById('inp-cong').value = pick(congNames);
         document.getElementById('inp-thu').value = pick(thuNames);
@@ -619,15 +676,15 @@
         cfg = {
           genre: document.getElementById('sel-genre').value,
           world: document.getElementById('sel-world').value,
-          cong: document.getElementById('inp-cong').value.trim() || 'Tô Thanh',
-          thu: document.getElementById('inp-thu').value.trim() || 'Lục Trầm',
+          cong: document.getElementById('inp-cong').value.trim() || 'Đàm Tại Thanh',
+          thu: document.getElementById('inp-thu').value.trim() || 'Bùi Vân Khởi',
           congType: document.getElementById('sel-cong-type').value,
           thuType: document.getElementById('sel-thu-type').value,
           call: document.getElementById('sel-call').value
         };
-        sung = 55;
-        ghen = (cfg.thuType === 'chiem-huu' || cfg.thuType === 'huyet-toc') ? 45 : 25;
-        ngoan = (cfg.thuType === 'trung-khuyen' || cfg.thuType === 'lanh-lung') ? 60 : 45;
+        sung = 60;
+        phu = (cfg.congType === 'tra-cong' || cfg.congType === 'phe-vat') ? 50 : 25;
+        ghen = (cfg.thuType === 'chiem-huu' || cfg.thuType === 'mu-quang') ? 45 : 25;
         step = 0;
         updateMeters();
 
