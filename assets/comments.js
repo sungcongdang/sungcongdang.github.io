@@ -37,6 +37,8 @@ const FIREBASE_CONFIG = window.SCD_FIREBASE_CONFIG || {
 };
 
 const OWNER_EMAIL = 'anhnv.131013@gmail.com';
+// Optional Google Apps Script Web App URL to email owner on new reader comments
+const NOTIFY_WEBHOOK_URL = window.SCD_NOTIFY_WEBHOOK_URL || '';
 const PROFILE_KEY = 'scd_commenter_profile_v1';
 const LIKED_CMT_KEY = 'scd_liked_comments_v1';
 const REACTED_CH_KEY = 'scd_reacted_chapters_v1';
@@ -319,6 +321,25 @@ function mountContainers() {
         createdAt: serverTimestamp()
       });
       lastPostTs = Date.now();
+      if (!ownerActive && NOTIFY_WEBHOOK_URL) {
+        try {
+          const stObj = window.SCD_STORIES && window.SCD_STORIES[currentSlug];
+          fetch(NOTIFY_WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              storySlug: currentSlug,
+              storyTitle: (stObj && stObj.title) || currentSlug,
+              chapterId: Number(currentChId) || 0,
+              chapterTitle: String(currentChTitle || ''),
+              authorName: authorName,
+              content: content.slice(0, 1500),
+              url: location.href
+            })
+          }).catch(() => {});
+        } catch (e) {}
+      }
       textInput.value = '';
       clearReplyTarget();
       msgEl.textContent = '✨ Đã đăng bình luận thành công!';

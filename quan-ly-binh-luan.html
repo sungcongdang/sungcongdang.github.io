@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hộp Thư Bình Luận · Công Khống Đảng – Sủng Công Đảng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css?v=3">
+  <style>
+    .inbox-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 14px;
+    }
+    .inbox-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .inbox-card {
+      background: #fff;
+      border: 1.5px solid #f2dce5;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(217, 88, 132, 0.06);
+      transition: border-color 0.2s;
+    }
+    .inbox-card.unreplied {
+      border-left: 5px solid #e05288;
+      background: #fffbfd;
+    }
+    .inbox-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: #6b5b63;
+      margin-bottom: 8px;
+    }
+    .inbox-author {
+      font-weight: 800;
+      color: #3a2630;
+      font-size: 0.95rem;
+    }
+    .inbox-story-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff0f5;
+      color: #c23b6e;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-decoration: none;
+    }
+    .inbox-story-link:hover {
+      background: #ffe0ec;
+    }
+    .inbox-badge-wait {
+      background: #ffe5ee;
+      color: #c7255c;
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .inbox-badge-done {
+      background: #e8f7ee;
+      color: #1f7a45;
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .inbox-body {
+      color: #2f2027;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin: 6px 0 10px;
+    }
+    .inbox-replies {
+      margin: 10px 0 10px 18px;
+      padding-left: 12px;
+      border-left: 2px dashed #f0c9d8;
+    }
+    .inbox-reply-item {
+      background: #faf5f8;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+    }
+    .inbox-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .inbox-reply-box {
+      margin-top: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .inbox-reply-box.open {
+      display: flex;
+    }
+    .inbox-reply-box textarea {
+      width: 100%;
+      min-height: 74px;
+      border: 1.5px solid #e9c9d6;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      resize: vertical;
+    }
+    .inbox-status-bar {
+      font-size: 0.88rem;
+      color: #b83b69;
+      margin: 6px 0 12px;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero-card" style="padding:22px 24px;">
+      <div class="hero-badge">✦ Dành Riêng Cho Chủ Nhà Nguyễn Anh ✦</div>
+      <h1 class="hero-title" style="font-size:1.65rem;">📬 Hộp Thư Bình Luận</h1>
+      <p class="hero-sub">
+        Gom toàn bộ bình luận mới nhất của <strong>tất cả các truyện</strong> về một chỗ — cập nhật tự động theo thời gian thực để chị dễ theo dõi và trả lời độc giả ngay tại đây.
+      </p>
+      <div class="hero-stats">
+        <span class="stat-chip">💬 <strong id="stat-all">0</strong> bình luận gần đây</span>
+        <span class="stat-chip">🔔 <strong id="stat-unreplied">0</strong> chưa trả lời</span>
+      </div>
+    </header>
+
+    <nav class="action-pills" style="margin-top:14px;">
+      <a class="pill-btn" href="index.html">🏠 Về Thư Viện</a>
+      <button type="button" class="pill-btn lav" id="btn-owner-login">🔑 Đăng nhập Chủ nhà (Google)</button>
+    </nav>
+
+    <div class="inbox-status-bar" id="inbox-status"></div>
+
+    <section class="filter-panel" style="padding:14px 16px;">
+      <div class="search-row" style="margin-bottom:10px;">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="inbox-search" class="search-input" placeholder="Tìm theo tên truyện, tên độc giả hoặc nội dung bình luận..." autocomplete="off">
+        </div>
+      </div>
+      <div class="inbox-tabs" id="inbox-tabs">
+        <button type="button" class="filter-tab active" data-mode="unreplied">🔔 Chưa trả lời</button>
+        <button type="button" class="filter-tab" data-mode="all">💬 Tất cả bình luận</button>
+        <button type="button" class="filter-tab" data-mode="owner">🌸 Bình luận của Chủ nhà</button>
+      </div>
+    </section>
+
+    <main id="inbox-list" style="margin-top:14px;">
+      <div class="cmt-empty">Đang tải danh sách bình luận mới nhất...</div>
+    </main>
+  </div>
+
+  <script src="data/catalog.js"></script>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+    import {
+      getFirestore, collection, addDoc, deleteDoc, doc,
+      query, orderBy, limit, onSnapshot, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyCPp57c4DvJqmCnJTqHj5a_9xrrjZSVcWI',
+      authDomain: 'sung-cong-dang-web.firebaseapp.com',
+      projectId: 'sung-cong-dang-web',
+      messagingSenderId: '534678048350'
+    };
+    const OWNER_EMAIL = 'anhnv.131013@gmail.com';
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const storyMap = {};
+    ((window.SCD_CATALOG && window.SCD_CATALOG.stories) || []).forEach(s => {
+      storyMap[s.slug] = s.title;
+    });
+
+    let currentUser = null;
+    let allDocs = [];
+    let filterMode = 'unreplied';
+    let searchQuery = '';
+
+    const statusEl = document.getElementById('inbox-status');
+    const loginBtn = document.getElementById('btn-owner-login');
+    const listEl = document.getElementById('inbox-list');
+
+    function isOwner() {
+      return Boolean(currentUser && currentUser.email && currentUser.email.toLowerCase() === OWNER_EMAIL);
+    }
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function stripVN(str) {
+      return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    }
+
+    function formatRelTime(ts) {
+      if (!ts) return 'Vừa xong';
+      const ms = typeof ts.toMillis === 'function' ? ts.toMillis() : (ts.seconds ? ts.seconds * 1000 : Date.now());
+      const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+      if (diffSec < 45) return 'Vừa xong';
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)} phút trước`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} giờ trước`;
+      const d = new Date(ms);
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (isOwner()) {
+        loginBtn.textContent = '🌸 Đã đăng nhập: Chủ nhà Nguyễn Anh (Bấm để thoát)';
+        statusEl.textContent = '✨ Chế độ Chủ nhà đang bật — chị có thể trả lời trực tiếp hoặc xóa bình luận ngay bên dưới.';
+      } else {
+        loginBtn.textContent = '🔑 Đăng nhập Chủ nhà (Google)';
+        statusEl.textContent = 'Chị bấm "🔑 Đăng nhập Chủ nhà (Google)" để trả lời với huy hiệu Chủ nhà nhé!';
+      }
+      render();
+    });
+
+    loginBtn.addEventListener('click', async () => {
+      try {
+        if (isOwner()) {
+          if (confirm('Chị muốn đăng xuất chế độ Chủ nhà?')) await signOut(auth);
+          return;
+        }
+        const cred = await signInWithPopup(auth, new GoogleAuthProvider());
+        if (!cred.user || cred.user.email.toLowerCase() !== OWNER_EMAIL) {
+          await signOut(auth);
+          statusEl.textContent = 'Tài khoản này không phải Gmail Chủ nhà anhnv.131013@gmail.com ạ!';
+        }
+      } catch (err) {
+        statusEl.textContent = 'Không mở được cửa sổ đăng nhập Google: ' + (err.code || err.message);
+      }
+    });
+
+    document.getElementById('inbox-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mode]');
+      if (!btn) return;
+      filterMode = btn.dataset.mode;
+      document.querySelectorAll('#inbox-tabs .filter-tab').forEach(b => b.classList.toggle('active', b === btn));
+      render();
+    });
+
+    document.getElementById('inbox-search').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      render();
+    });
+
+    const q = query(collection(db, 'comments'), orderBy('createdAt', 'desc'), limit(200));
+    onSnapshot(q, (snap) => {
+      allDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      render();
+    }, (err) => {
+      listEl.innerHTML = `<div class="cmt-empty">Không tải được bình luận: ${esc(err.message)}</div>`;
+    });
+
+    function render() {
+      const repliesByParent = new Map();
+      const topLevel = [];
+      const byId = new Set(allDocs.map(d => d.id));
+
+      allDocs.forEach(d => {
+        if (d.parentId && byId.has(d.parentId)) {
+          if (!repliesByParent.has(d.parentId)) repliesByParent.set(d.parentId, []);
+          repliesByParent.get(d.parentId).push(d);
+        } else {
+          topLevel.push(d);
+        }
+      });
+
+      // Sort replies chronologically inside each thread
+      repliesByParent.forEach(arr => {
+        arr.sort((a, b) => ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
+      });
+
+      const enriched = topLevel.map(item => {
+        const replies = repliesByParent.get(item.id) || [];
+        const hasOwnerReply = item.isOwner || replies.some(r => r.isOwner);
+        return { item, replies, hasOwnerReply };
+      });
+
+      const unrepliedCount = enriched.filter(x => !x.hasOwnerReply).length;
+      document.getElementById('stat-all').textContent = String(allDocs.length);
+      document.getElementById('stat-unreplied').textContent = String(unrepliedCount);
+      document.title = (unrepliedCount > 0 ? `(${unrepliedCount}) ` : '') + 'Hộp Thư Bình Luận · Sủng Công Đảng';
+
+      const qNorm = stripVN(searchQuery);
+      const visible = enriched.filter(({ item, replies, hasOwnerReply }) => {
+        if (filterMode === 'unreplied' && hasOwnerReply) return false;
+        if (filterMode === 'owner' && !item.isOwner) return false;
+        if (qNorm) {
+          const sTitle = storyMap[item.storySlug] || item.storySlug;
+          const hay = stripVN([sTitle, item.chapterTitle, item.authorName, item.content, ...replies.map(r => r.content)].join(' '));
+          if (!hay.includes(qNorm)) return false;
+        }
+        return true;
+      });
+
+      if (visible.length === 0) {
+        listEl.innerHTML = `<div class="cmt-empty">${filterMode === 'unreplied' ? '🎉 Tuyệt vời! Không còn bình luận nào chưa trả lời.' : 'Chưa có bình luận nào khớp bộ lọc.'}</div>`;
+        return;
+      }
+
+      const ownerMode = isOwner();
+      listEl.innerHTML = visible.map(({ item, replies, hasOwnerReply }) => {
+        const sTitle = storyMap[item.storySlug] || item.storySlug;
+        const chHref = `read.html#${encodeURIComponent(item.storySlug)}/${item.chapterId || 1}`;
+        const chLabel = item.chapterTitle || (item.chapterId ? `Chương ${item.chapterId}` : 'Toàn bộ truyện');
+        const statusBadge = item.isOwner
+          ? '<span class="cmt-owner-badge">🌸 Chủ nhà</span>'
+          : (hasOwnerReply
+              ? '<span class="inbox-badge-done">✓ Đã trả lời</span>'
+              : '<span class="inbox-badge-wait">🔔 Chưa trả lời</span>');
+
+        const repliesHtml = replies.length > 0
+          ? `<div class="inbox-replies">${replies.map(r => `
+              <div class="inbox-reply-item">
+                <strong>${esc(r.avatar || '🌸')} ${esc(r.authorName)}</strong>
+                ${r.isOwner ? '<span class="cmt-owner-badge">🌸 Chủ nhà</span>' : ''}
+                <span style="color:#88757e;font-size:0.78rem;margin-left:6px;">${esc(formatRelTime(r.createdAt))}</span>
+                <div style="margin-top:4px;white-space:pre-wrap;">${esc(r.content)}</div>
+              </div>
+            `).join('')}</div>`
+          : '';
+
+        return `
+          <article class="inbox-card ${!hasOwnerReply ? 'unreplied' : ''}" data-id="${esc(item.id)}">
+            <div class="inbox-meta">
+              <span class="inbox-author">${esc(item.avatar || '🌸')} ${esc(item.authorName)}</span>
+              ${statusBadge}
+              <span>· ${esc(formatRelTime(item.createdAt))}</span>
+              <a class="inbox-story-link" href="${chHref}" target="_blank" rel="noopener">📖 ${esc(sTitle)} · ${esc(chLabel)}</a>
+            </div>
+            <div class="inbox-body">${esc(item.content)}</div>
+            ${repliesHtml}
+            <div class="inbox-actions">
+              <button type="button" class="tag-chip" data-toggle-reply="${esc(item.id)}">↩ Trả lời ngay</button>
+              <a class="tag-chip" href="${chHref}" target="_blank" rel="noopener" style="text-decoration:none;">Mở chương →</a>
+              ${ownerMode ? `<button type="button" class="tag-chip reset" data-del="${esc(item.id)}">🗑 Xóa</button>` : ''}
+            </div>
+            <div class="inbox-reply-box" id="rbox-${esc(item.id)}">
+              <textarea id="rtxt-${esc(item.id)}" placeholder="Nhập câu trả lời của Chủ nhà Nguyễn Anh..."></textarea>
+              <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button type="button" class="tag-chip" data-toggle-reply="${esc(item.id)}">Đóng</button>
+                <button type="button" class="btn-read" data-send-reply="${esc(item.id)}"
+                  data-slug="${esc(item.storySlug)}"
+                  data-chid="${esc(item.chapterId || 1)}"
+                  data-chtitle="${esc(item.chapterTitle || '')}">Gửi trả lời ✨</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    listEl.addEventListener('click', async (e) => {
+      const toggleBtn = e.target.closest('[data-toggle-reply]');
+      if (toggleBtn) {
+        const id = toggleBtn.dataset.toggleReply;
+        const box = document.getElementById('rbox-' + id);
+        if (box) {
+          box.classList.toggle('open');
+          if (box.classList.contains('open')) {
+            const ta = document.getElementById('rtxt-' + id);
+            if (ta) ta.focus();
+          }
+        }
+        return;
+      }
+
+      const sendBtn = e.target.closest('[data-send-reply]');
+      if (sendBtn) {
+        const parentId = sendBtn.dataset.sendReply;
+        const ta = document.getElementById('rtxt-' + parentId);
+        const content = (ta ? ta.value : '').trim();
+        if (!content) {
+          statusEl.textContent = 'Chị chưa nhập nội dung trả lời kìa!';
+          return;
+        }
+        if (!isOwner()) {
+          statusEl.textContent = 'Chị bấm "🔑 Đăng nhập Chủ nhà (Google)" ở trên trước để câu trả lời có huy hiệu Chủ nhà nhé!';
+          return;
+        }
+        sendBtn.disabled = true;
+        try {
+          await addDoc(collection(db, 'comments'), {
+            storySlug: sendBtn.dataset.slug,
+            chapterId: Number(sendBtn.dataset.chid) || 0,
+            chapterTitle: String(sendBtn.dataset.chtitle || '').slice(0, 160),
+            parentId: String(parentId),
+            authorName: 'Nguyễn Anh',
+            avatar: '🌸',
+            content: content.slice(0, 1500),
+            isOwner: true,
+            likes: 0,
+            createdAt: serverTimestamp()
+          });
+          if (ta) ta.value = '';
+          statusEl.textContent = '✨ Đã gửi câu trả lời với huy hiệu Chủ nhà!';
+        } catch (err) {
+          statusEl.textContent = 'Lỗi khi gửi trả lời: ' + (err.message || err.code);
+        } finally {
+          sendBtn.disabled = false;
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-del]');
+      if (delBtn && isOwner()) {
+        if (!confirm('Xóa bình luận này?')) return;
+        try {
+          await deleteDoc(doc(db, 'comments', delBtn.dataset.del));
+          statusEl.textContent = '🗑 Đã xóa bình luận.';
+        } catch (err) {
+          statusEl.textContent = 'Không xóa được: ' + err.message;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
