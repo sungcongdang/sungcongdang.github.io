@@ -73,36 +73,53 @@
       border-color: #d946ef;
       box-shadow: 0 6px 20px rgba(217, 70, 239, 0.16);
     }
-    /* Interactive 2D Chibi Room */
+    /* Interactive 3D Top-Down Chibi Room */
     .pet-room-wrap {
-      margin: 14px 0 18px;
+      margin: 10px 0 18px;
     }
+    .room-hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      background: linear-gradient(90deg, #3b2848, #4c2d5e);
+      padding: 8px 12px;
+      border-radius: 16px 16px 0 0;
+      color: #fff;
+      font-size: 0.8rem;
+    }
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .hud-pill:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
+    .hud-pill.active { background: #fef3c7; color: #4c1d95; border-color: #fde68a; }
     .pet-room {
       position: relative;
       width: 100%;
-      height: 360px;
-      border-radius: 20px;
+      aspect-ratio: 16 / 9;
+      min-height: 320px;
+      max-height: 540px;
+      border-radius: 0 0 20px 20px;
       overflow: hidden;
-      border: 3px solid #e9d5ff;
-      background:
-        repeating-linear-gradient(90deg, rgba(180,130,90,0.06) 0 44px, rgba(180,130,90,0.11) 44px 46px),
-        linear-gradient(180deg, #f5e6d3 0%, #eed7bc 100%);
-      box-shadow: inset 0 18px 0 #e4c6a3, 0 8px 24px rgba(139, 92, 246, 0.12);
+      border: 3px solid #4c2d5e;
+      border-top: none;
+      background: url('assets/room-3d-bg.jpg') center/cover no-repeat;
+      box-shadow: 0 12px 30px rgba(76, 29, 149, 0.18);
       cursor: pointer;
       user-select: none;
       touch-action: manipulation;
-    }
-    .room-rug {
-      position: absolute;
-      left: 50%;
-      top: 48%;
-      transform: translate(-50%, -50%);
-      width: 240px;
-      height: 150px;
-      border-radius: 28px;
-      background: rgba(255, 240, 248, 0.85);
-      border: 3px dashed #e9b8d4;
-      pointer-events: none;
     }
     .room-spot {
       position: absolute;
@@ -114,19 +131,16 @@
       z-index: 2;
       transition: transform 0.2s;
     }
-    .room-spot:hover { transform: translate(-50%, -50%) scale(1.06); }
-    .spot-icon {
-      font-size: 2rem;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
-    }
+    .room-spot:hover { transform: translate(-50%, -50%) scale(1.08); }
     .spot-label {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 252, 246, 0.94);
       color: #4c1d95;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 800;
-      padding: 3px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
-      box-shadow: 0 2px 6px rgba(76, 29, 149, 0.14);
+      box-shadow: 0 3px 10px rgba(59, 7, 100, 0.18);
+      border: 1px solid rgba(216, 180, 254, 0.7);
       white-space: nowrap;
     }
     .chibi-actor {
@@ -136,7 +150,7 @@
       flex-direction: column;
       align-items: center;
       z-index: 5;
-      transition: left 0.45s ease-out, top 0.45s ease-out;
+      transition: left 0.48s cubic-bezier(.22,.61,.36,1), top 0.48s cubic-bezier(.22,.61,.36,1);
       pointer-events: none;
     }
     .chibi-cong {
@@ -145,36 +159,40 @@
       pointer-events: auto;
     }
     .chibi-bubble {
-      background: #fff;
+      background: rgba(255, 255, 255, 0.96);
       border: 1.5px solid #d8b4fe;
       color: #3b0764;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       padding: 5px 10px;
       border-radius: 12px;
-      max-width: 190px;
+      max-width: 210px;
       text-align: center;
-      margin-bottom: 4px;
-      box-shadow: 0 4px 10px rgba(107, 33, 168, 0.12);
+      margin-bottom: 2px;
+      box-shadow: 0 4px 12px rgba(107, 33, 168, 0.16);
     }
-    .chibi-avatar {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      overflow: hidden;
+    .chibi-sprite {
+      width: 96px;
+      height: 96px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 2rem;
-      background: linear-gradient(135deg, #f3e8ff, #fce7f3);
-      border: 3px solid #9333ea;
-      box-shadow: 0 6px 16px rgba(147, 51, 234, 0.28);
-      animation: bobbing 2.2s ease-in-out infinite;
+      animation: bobbing 2.4s ease-in-out infinite;
     }
-    .chibi-avatar img {
+    .chibi-sprite img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 10px rgba(34, 14, 56, 0.34));
+      transition: transform 0.2s ease;
+    }
+    .chibi-player .chibi-sprite {
+      width: 82px;
+      height: 82px;
+    }
+    @media (max-width: 600px) {
+      .chibi-sprite { width: 72px; height: 72px; }
+      .chibi-player .chibi-sprite { width: 62px; height: 62px; }
     }
     .cong-modal-backdrop {
       position: fixed;
@@ -306,7 +324,33 @@
         <div id="save-status" style="font-size:0.84rem;color:#9333ea;font-weight:700;"></div>
       </div>
 
-      <h2 style="margin:0 0 6px;font-size:1.08rem;color:#3b0764;">✨ Thiết lập tài khoản & bé Công của riêng bạn</h2>
+      <div class="pet-room-wrap">
+        <div class="room-hud-bar">
+          <button type="button" class="hud-pill active" id="hud-profile">👑 Hồ sơ Công</button>
+          <button type="button" class="hud-pill" id="hud-shop">🛍️ Quầy Quà</button>
+          <button type="button" class="hud-pill" id="hud-setup">⚙️ Thiết lập Công</button>
+          <a class="hud-pill" href="index.html">📚 Ra Cày Xu</a>
+          <span style="margin-left:auto;font-size:0.76rem;opacity:0.9;">Chạm sàn gỗ / phím mũi tên để đi lại · Bấm Công Bảo mở hồ sơ</span>
+        </div>
+        <div class="pet-room" id="pet-room">
+          <div class="room-spot" style="left:17%;top:74%;" id="spot-shop"><span class="spot-label">🛒 Quầy Quà Tặng</span></div>
+          <div class="room-spot" style="left:84%;top:48%;" id="spot-books"><span class="spot-label">📚 Kệ Cày Xu (+10 Xu/chương)</span></div>
+          <div class="room-spot" style="left:18%;top:32%;" id="spot-setup"><span class="spot-label">⚙️ Đổi Hình Mẫu Công</span></div>
+
+          <div class="chibi-actor chibi-cong" id="actor-cong" style="left:50%;top:37%;" title="Bấm vào Công Bảo để mở Hồ Sơ & Hảo Cảm">
+            <div class="chibi-bubble" id="room-cong-bubble">“Bấm vào anh để xem hồ sơ nhé~”</div>
+            <div class="chibi-sprite" id="room-cong-ava"><img src="assets/chibi-cong.png" alt="Chibi Công Bảo"></div>
+            <span class="spot-label" id="room-cong-name" style="margin-top:-4px;background:#7e22ce;color:#fff;border-color:#c084fc;">👑 Công Bảo</span>
+          </div>
+
+          <div class="chibi-actor chibi-player" id="actor-player" style="left:32%;top:66%;">
+            <div class="chibi-sprite"><img id="player-chibi-img" src="assets/chibi-thu.png" alt="Chibi Thụ"></div>
+            <span class="spot-label" id="room-player-name" style="margin-top:-4px;">Bạn</span>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="setup-section" style="margin:0 0 6px;font-size:1.08rem;color:#3b0764;">✨ Thiết lập tài khoản & bé Công của riêng bạn</h2>
       <div class="profile-grid">
         <div>
           <label class="field-label" for="inp-reader">Biệt danh của bạn</label>
@@ -330,31 +374,6 @@
       </div>
       <div style="margin-bottom:12px;">
         <button type="button" class="btn-wp-secondary" id="btn-save-profile">💾 Lưu thiết lập bé Công</button>
-      </div>
-
-      <div class="pet-room-wrap">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-          <strong style="color:#4c1d95;font-size:0.95rem;">🏡 Phòng Riêng Nuôi Công Bảo (Chạm/Click nền nhà hoặc dùng phím mũi tên để đi lại!)</strong>
-          <span style="font-size:0.78rem;color:#7e22ce;">Đi tới gần Công Bảo để nói chuyện & tặng quà</span>
-        </div>
-        <div class="pet-room" id="pet-room">
-          <div class="room-rug"></div>
-          <div class="room-spot" style="left:14%;top:18%;pointer-events:none;"><span class="spot-icon">🪴</span></div>
-          <div class="room-spot" style="left:86%;top:18%;pointer-events:none;"><span class="spot-icon">🪴</span></div>
-          <div class="room-spot" style="left:18%;top:78%;" id="spot-shop"><span class="spot-icon">🛒</span><span class="spot-label">Quầy Quà Tặng</span></div>
-          <div class="room-spot" style="left:82%;top:78%;" id="spot-books"><span class="spot-icon">📚</span><span class="spot-label">Kệ Cày Xu</span></div>
-
-          <div class="chibi-actor chibi-cong" id="actor-cong" style="left:50%;top:42%;" title="Bấm vào Công Bảo để xem hồ sơ & hảo cảm">
-            <div class="chibi-bubble" id="room-cong-bubble">“Bấm vào anh để xem hồ sơ nhé~”</div>
-            <div class="chibi-avatar" id="room-cong-ava"><img src="assets/cong-bao-2d.jpg" alt="Công Bảo 2D"></div>
-            <span class="spot-label" id="room-cong-name" style="margin-top:3px;background:#7e22ce;color:#fff;">👑 Công Bảo</span>
-          </div>
-
-          <div class="chibi-actor chibi-player" id="actor-player" style="left:26%;top:58%;">
-            <div class="chibi-avatar">🧸</div>
-            <span class="spot-label" id="room-player-name" style="margin-top:3px;">Bạn</span>
-          </div>
-        </div>
       </div>
 
       <div class="reaction-stage" id="reaction-stage">
@@ -507,9 +526,7 @@
 
     function updateCongPortrait(type) {
       const src = CONG_IMAGES[type] || CONG_IMAGES['tra-cong'];
-      const roomImg = document.querySelector('#room-cong-ava img');
       const modalImg = document.querySelector('.cong-modal-img');
-      if (roomImg) roomImg.src = src;
       if (modalImg) modalImg.src = src;
     }
 
@@ -690,22 +707,41 @@
       const bubble = document.getElementById('room-cong-bubble');
       if (!room || !player) return;
 
-      let px = 26, py = 58;
+      let px = 32, py = 66;
+      const playerImg = document.getElementById('player-chibi-img');
       function movePlayer(nx, ny) {
-        px = Math.max(8, Math.min(92, nx));
-        py = Math.max(20, Math.min(86, ny));
+        const clampedX = Math.max(8, Math.min(92, nx));
+        const clampedY = Math.max(24, Math.min(88, ny));
+        if (playerImg) {
+          if (clampedX < px - 1) playerImg.style.transform = 'scaleX(-1)';
+          else if (clampedX > px + 1) playerImg.style.transform = 'scaleX(1)';
+        }
+        px = clampedX;
+        py = clampedY;
         player.style.left = px + '%';
         player.style.top = py + '%';
-        const distCong = Math.hypot(px - 50, py - 42);
-        if (distCong < 18 && bubble) {
+        const distCong = Math.hypot(px - 50, py - 37);
+        if (distCong < 20 && bubble) {
           const cName = (profile && profile.congName) || 'Công Bảo';
           bubble.textContent = `“Lại gần ${cName} thế, có mang Thẻ đen không?”`;
         }
       }
 
+      const hudProfile = document.getElementById('hud-profile');
+      const hudShop = document.getElementById('hud-shop');
+      const hudSetup = document.getElementById('hud-setup');
+      if (hudProfile) hudProfile.addEventListener('click', () => openCongModal());
+      if (hudShop) hudShop.addEventListener('click', () => document.getElementById('gift-grid').scrollIntoView({ behavior: 'smooth' }));
+      if (hudSetup) hudSetup.addEventListener('click', () => document.getElementById('setup-section').scrollIntoView({ behavior: 'smooth' }));
+
       room.addEventListener('click', (e) => {
         if (e.target.closest('#actor-cong')) {
           openCongModal();
+          return;
+        }
+        if (e.target.closest('#spot-setup')) {
+          movePlayer(22, 38);
+          document.getElementById('setup-section').scrollIntoView({ behavior: 'smooth' });
           return;
         }
         if (e.target.closest('#spot-shop')) {
@@ -714,7 +750,7 @@
           return;
         }
         if (e.target.closest('#spot-books')) {
-          movePlayer(78, 74);
+          movePlayer(78, 54);
           if (confirm('Bạn muốn về Trang chủ cày thêm chương kiếm +10 Xu/chương không?')) {
             location.href = 'index.html';
           }

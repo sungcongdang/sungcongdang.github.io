@@ -26,6 +26,89 @@ let currentProfile = null;
 let activeSlug = '';
 let activeChId = 0;
 
+// Anti-cheat reading verification state
+let requiredSeconds = 30;
+let activeReadSeconds = 0;
+let maxScrollRatio = 0;
+let scrollSteps = 0;
+let readTimer = null;
+
+function computeRequiredSeconds() {
+  const body = document.getElementById('chapter-body') || document.querySelector('.reader-content') || document.body;
+  const text = (body && body.innerText) ? body.innerText.trim() : '';
+  const words = text ? text.split(/\s+/).length : 600;
+  // Minimum 25s, scales with length (~30 words/sec fast-reading ceiling), max 60s
+  return Math.min(60, Math.max(25, Math.round(words / 30)));
+}
+
+function isScrollVerified() {
+  const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+  const winH = window.innerHeight || 800;
+  if (docH <= winH + 120) return true; // very short chapter fits on one screen
+  return maxScrollRatio >= 0.82 && scrollSteps >= 3;
+}
+
+function isReadingVerified() {
+  return activeReadSeconds >= requiredSeconds && isScrollVerified();
+}
+
+function updateScrollProgress() {
+  const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+  const winH = window.innerHeight || 800;
+  const denom = Math.max(1, docH - winH);
+  const ratio = Math.min(1, (window.scrollY || 0) / denom);
+  if (ratio > maxScrollRatio + 0.03) {
+    scrollSteps++;
+    maxScrollRatio = ratio;
+  } else if (ratio > maxScrollRatio) {
+    maxScrollRatio = ratio;
+  }
+  updateClaimButtonState();
+}
+
+function updateClaimButtonState() {
+  const btn = document.getElementById('btn-claim-chapter');
+  const hint = document.getElementById('scd-read-hint');
+  if (!btn || !hint) return;
+  const timeOk = activeReadSeconds >= requiredSeconds;
+  const scrollOk = isScrollVerified();
+  if (timeOk && scrollOk) {
+    btn.disabled = false;
+    btn.textContent = '✨ Hoàn thành chương (+10 Xu)';
+    hint.textContent = '✅ Đã xác nhận đọc xong chương!';
+    hint.style.color = '#15803d';
+  } else {
+    btn.disabled = true;
+    const rem = Math.max(0, requiredSeconds - activeReadSeconds);
+    const parts = [];
+    if (!timeOk) parts.push(`⏱️ Đọc thêm ${rem}s`);
+    if (!scrollOk) parts.push(`📜 Lướt tới cuối chương (${Math.round(maxScrollRatio * 100)}%)`);
+    btn.textContent = '🔒 Đọc xong mới nhận +10 Xu';
+    hint.textContent = parts.join(' · ');
+    hint.style.color = '#9333ea';
+  }
+}
+
+function startAntiCheatTracker() {
+  if (readTimer) clearInterval(readTimer);
+  activeReadSeconds = 0;
+  maxScrollRatio = 0;
+  scrollSteps = 0;
+  // Delay slightly so chapter text finishes rendering
+  setTimeout(() => {
+    requiredSeconds = computeRequiredSeconds();
+    updateScrollProgress();
+  }, 300);
+  readTimer = setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      activeReadSeconds++;
+      updateClaimButtonState();
+    }
+  }, 1000);
+}
+
+window.addEventListener('scroll', updateScrollProgress, { passive: true });
+
 function defaultProfile(user) {
   return {
     readerName: (user && user.displayName ? user.displayName : 'Độc giả Sủng Công').slice(0, 40),
@@ -84,20 +167,29 @@ function renderClaimBar() {
 
   box.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-      <span>🪙 <strong>${currentProfile ? currentProfile.readerName : 'Bạn'}</strong> · Ví hiện có: <strong style="color:#c23b6e;">${coins} Xu</strong></span>
+      <div>
+        <div>🪙 <strong>${currentProfile ? currentProfile.readerName : 'Bạn'}</strong> · Ví hiện có: <strong style="color:#c23b6e;">${coins} Xu</strong></div>
+        ${claimed ? '' : '<div id="scd-read-hint" style="font-size:0.78rem;color:#9333ea;margin-top:3px;font-weight:700;">⏱️ Đang kiểm tra tốc độ đọc & lướt trang...</div>'}
+      </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         ${claimed
           ? '<span class="badge badge-done">✅ Đã nhận +10 Xu chương này</span>'
-          : '<button type="button" class="btn-read" id="btn-claim-chapter" style="padding:7px 14px;font-size:0.85rem;">✨ Hoàn thành chương (+10 Xu)</button>'}
-        <a class="btn-wp-secondary" href="cua-hang-sung-cong.html" style="padding:7px 12px;font-size:0.84rem;">🎁 Tặng quà Công</a>
+          : '<button type="button" class="btn-read" id="btn-claim-chapter" disabled style="padding:7px 14px;font-size:0.85rem;">🔒 Đọc xong mới nhận +10 Xu</button>'}
+        <a class="btn-wp-secondary" href="cua-hang-sung-cong.html" style="padding:7px 12px;font-size:0.84rem;">🎁 Phòng Nuôi Công 3D</a>
       </div>
     </div>
   `;
+
+  updateClaimButtonState();
 
   const claimBtn = document.getElementById('btn-claim-chapter');
   if (claimBtn) {
     claimBtn.addEventListener('click', async () => {
       if (!currentUser || !currentProfile) return;
+      if (!isReadingVerified()) {
+        updateClaimButtonState();
+        return;
+      }
       claimBtn.disabled = true;
       claimBtn.textContent = 'Đang cộng Xu...';
       try {
@@ -134,6 +226,7 @@ window.SCDCoins = {
   setChapter(slug, chId) {
     activeSlug = String(slug || '');
     activeChId = Number(chId) || 0;
+    startAntiCheatTracker();
     renderClaimBar();
   }
 };
