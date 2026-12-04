@@ -5,3 +5,6 @@ HUONG_DAN_DANG_GITHUB.md
 *.bak
 .DS_Store
 Thumbs.db
+.env
+*.env
+
