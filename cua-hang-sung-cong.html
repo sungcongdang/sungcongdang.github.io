@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎁 Nuôi & Tặng Quà Công Bảo · Công Khống Đảng – Sủng Công Đảng</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f7b7cd">
+  <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css?v=3">
+  <style>
+    .shop-card {
+      background: #fff;
+      border: 1.5px solid #e9d5ff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.08);
+      margin-top: 16px;
+    }
+    .wallet-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, #faf5ff, #fff1f7);
+      border: 1.5px solid #e9d5ff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #5b21b6;
+      margin-bottom: 5px;
+    }
+    .field-input, .field-select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #e9d5ff;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #fdfaff;
+      color: #2e1065;
+    }
+    .reaction-stage {
+      background: linear-gradient(145deg, #faf5ff, #fff5fa);
+      border: 2px dashed #d8b4fe;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      margin: 14px 0;
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+    .reaction-stage.vip {
+      background: linear-gradient(145deg, #fff0f7, #f3e8ff);
+      border-color: #d946ef;
+      box-shadow: 0 6px 20px rgba(217, 70, 239, 0.16);
+    }
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .gift-item {
+      border: 1.5px solid #f0d0de;
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .gift-item.vip-gift {
+      border-color: #c084fc;
+      background: linear-gradient(180deg, #ffffff, #faf5ff);
+    }
+    .gift-emoji { font-size: 2rem; }
+    .gift-name { font-weight: 800; color: #3b0764; font-size: 0.98rem; }
+    .gift-price { font-size: 0.85rem; font-weight: 700; color: #c23b6e; }
+    .gift-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f3e8ff;
+      color: #7e22ce;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero-card" style="padding:22px 24px;">
+      <div class="hero-badge">✦ Công Khống Đảng ♥ Sủng Công Đảng ✦</div>
+      <h1 class="hero-title" style="font-size:1.58rem;">🎁 Nuôi & Tặng Quà Công Bảo Của Riêng Bạn</h1>
+      <p class="hero-sub">
+        Đăng nhập Gmail để cày truyện tích <strong>Xu 🪙</strong> (+10 Xu/chương), tự tạo <strong>bé Công theo đúng gu</strong> và dâng quà lấy lòng anh ấy. <em>Bật mí: Bé Công chỉ chịu mỉm cười yêu thích từ <strong>Thẻ đen</strong> trở lên, còn lại đều hờ hững nhé!</em> 😏
+      </p>
+    </header>
+
+    <nav class="action-pills" style="margin-top:14px;">
+      <a class="pill-btn" href="index.html">← Về Trang Chủ Cày Truyện</a>
+      <a class="pill-btn lav" href="game-sung-cong.html">🎮 Game Nhập Vai</a>
+      <button type="button" class="pill-btn" id="btn-auth">🔑 Đăng nhập Gmail (+20 Xu)</button>
+    </nav>
+
+    <section class="shop-card" id="main-shop">
+      <div class="wallet-bar">
+        <div>
+          <div style="font-size:0.86rem;color:#6b21a8;" id="user-greeting">Chưa đăng nhập Gmail (vui lòng đăng nhập để lưu Xu & bé Công trên mây)</div>
+          <div style="font-size:1.15rem;font-weight:800;color:#3b0764;margin-top:3px;">
+            🪙 Ví Xu: <span id="val-coins">0</span> Xu · ❤️ Độ Sủng: <span id="val-aff">0</span> (<span id="val-rank">Người qua đường</span>)
+          </div>
+        </div>
+        <div id="save-status" style="font-size:0.84rem;color:#9333ea;font-weight:700;"></div>
+      </div>
+
+      <h2 style="margin:0 0 6px;font-size:1.08rem;color:#3b0764;">✨ Thiết lập tài khoản & bé Công của riêng bạn</h2>
+      <div class="profile-grid">
+        <div>
+          <label class="field-label" for="inp-reader">Biệt danh của bạn</label>
+          <input type="text" id="inp-reader" class="field-input" maxlength="40" placeholder="VD: Tiểu Thụ Si Tình...">
+        </div>
+        <div>
+          <label class="field-label" for="inp-cong">Tên bé Công của riêng bạn</label>
+          <input type="text" id="inp-cong" class="field-input" maxlength="40" placeholder="VD: Tô Thanh, Nghiêm Hoàng Khanh...">
+        </div>
+        <div>
+          <label class="field-label" for="sel-type">Hình mẫu Công</label>
+          <select id="sel-type" class="field-select">
+            <option value="tra-cong">🖤 Tra công vô tâm, phũ phàng</option>
+            <option value="my-cong">❄️ Mỹ công thanh lãnh, cao ngạo</option>
+            <option value="ma-mi">🥀 Mỹ công ma mị tàn ác</option>
+            <option value="phe-vat">💸 Phế vật mỹ nhân công, thích được cung phụng</option>
+            <option value="vuong-gia">👑 Vương giả kiêu ngạo, khó chiều</option>
+            <option value="nhuoc-cong">🌸 Nhược công mềm mại nhưng kén chọn</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <button type="button" class="btn-wp-secondary" id="btn-save-profile">💾 Lưu thiết lập bé Công</button>
+      </div>
+
+      <div class="reaction-stage" id="reaction-stage">
+        <div style="font-weight:800;color:#6b21a8;" id="react-who">👑 Bé Công đang ngồi nhâm nhi trà...</div>
+        <div style="font-size:0.98rem;color:#3b0764;line-height:1.6;" id="react-text">
+          “Cày truyện tích Xu rồi mang quà tới đây. Nhắc trước nhé, đồ tầm thường thì anh chẳng buồn liếc mắt đâu.”
+        </div>
+      </div>
+
+      <h2 style="margin:14px 0 4px;font-size:1.08rem;color:#3b0764;">🛍️ Cửa Hàng Vật Phẩm Tặng Công</h2>
+      <div class="gift-grid" id="gift-grid"></div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyCPp57c4DvJqmCnJTqHj5a_9xrrjZSVcWI',
+      authDomain: 'sung-cong-dang-web.firebaseapp.com',
+      projectId: 'sung-cong-dang-web',
+      messagingSenderId: '534678048350'
+    };
+
+    const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const GIFTS = [
+      { id: 'rose', emoji: '🌹', name: 'Bó hoa hồng tươi', price: 10, aff: 5, vip: false, tag: 'Bình dân · Công hờ hững' },
+      { id: 'milk-tea', emoji: '🧋', name: 'Trà sữa full topping', price: 20, aff: 10, vip: false, tag: 'Bình dân · Công hờ hững' },
+      { id: 'jade', emoji: '💎', name: 'Ngọc bội thượng phẩm', price: 50, aff: 25, vip: false, tag: 'Khá xịn · Vẫn hơi hờ hững' },
+      { id: 'black-card', emoji: '💳', name: 'Thẻ đen không giới hạn', price: 100, aff: 120, vip: true, tag: '✨ VIP · Công bắt đầu thích!' },
+      { id: 'supercar', emoji: '🏎️', name: 'Siêu xe phiên bản giới hạn', price: 150, aff: 200, vip: true, tag: '✨ VIP · Công cực ưng ý!' },
+      { id: 'villa', emoji: '🏰', name: 'Biệt thự ven hồ sang trọng', price: 200, aff: 320, vip: true, tag: '✨ VIP · Công ban ân sủng!' },
+      { id: 'island', emoji: '🏝️', name: 'Đảo riêng & Du thuyền', price: 500, aff: 900, vip: true, tag: '👑 CỰC PHẨM · Công mê tít!' }
+    ];
+
+    const REACTIONS = {
+      'tra-cong': {
+        cold: [
+          '“{GIFT} à? Để đại góc phòng đi, chật chỗ. Có thế thôi mà cũng đòi gặp anh?”',
+          '“Nhạt nhẽo quá đấy {READER}. Bao giờ mang Thẻ đen tới thì hãy nói chuyện tiếp.”'
+        ],
+        vip: [
+          '“{GIFT} à? Cuối cùng cũng biết điều rồi đấy. Lại đây, hôm nay anh thưởng cho ngồi cạnh.”',
+          'Khóe môi {CONG} cong lên đầy hài lòng: “Ngoan lắm {READER}, món này hợp ý anh. Tối nay ở lại đi.”'
+        ]
+      },
+      'my-cong': {
+        cold: [
+          '“Ừm, đặt đó đi.” {CONG} thậm chí chẳng buồn ngước mắt khỏi trang sách.',
+          '“{GIFT} sao? Anh không thiếu mấy thứ này.”'
+        ],
+        vip: [
+          'Đôi mắt lạnh nhạt của {CONG} thoáng dịu lại, khẽ mỉm cười: “{GIFT} này rất đẹp, em có lòng rồi.”',
+          '{CONG} vươn tay xoa nhẹ tóc {READER}: “Hiếm khi thấy món quà vừa mắt thế này. Cảm ơn em.”'
+        ]
+      },
+      'ma-mi': {
+        cold: [
+          '“Chỉ có {GIFT} thôi mà dám dâng lên trước mặt anh sao? Thật nhàm chán...”',
+          '{CONG} cười khẩy đầy tàn nhẫn: “Đừng làm lãng phí thời gian của anh bằng thứ tầm thường này.”'
+        ],
+        vip: [
+          '{CONG} khẽ nâng cằm {READER}, nụ cười ma mị khiến người ta nghẹt thở: “{GIFT} này khiến anh rất vui... Quỳ xuống đây anh thưởng.”',
+          '“Ánh mắt em nhìn anh thật ngoan... Tặng {GIFT} thế này, anh cho phép em làm tín đồ duy nhất của anh.”'
+        ]
+      },
+      'phe-vat': {
+        cold: [
+          '“Ôi dào, {GIFT} thôi á? Anh tưởng em mang gì sang chảnh hơn chứ, chán ghê...”',
+          '“Thôi để đấy đi, anh lười cầm lắm. Em chịu khó đi cày thêm Xu mua Thẻ đen cho anh đi!”'
+        ],
+        vip: [
+          'Mắt {CONG} sáng rực như sao: “Oa! {GIFT} thật kìa! {READER} giỏi nhất, ngoan nhất, lại đây anh thơm má một cái nè!”',
+          '“Đúng là chỉ có {READER} hiểu lòng anh nhất! Có {GIFT} này anh chẳng cần làm gì cả đời luôn!”'
+        ]
+      },
+      'vuong-gia': {
+        cold: [
+          '“Ngươi nghĩ chút {GIFT} này có thể lọt vào mắt bản vương sao? Lui xuống đi.”',
+          '“Tầm thường. Đợi khi nào đủ thành ý hãy quay lại.”'
+        ],
+        vip: [
+          '{CONG} gật đầu đầy tán thưởng: “{GIFT} rất xứng với thân phận của anh. Từ nay em là ngoại lệ duy nhất.”',
+          '“Khá khen cho tấm lòng của {READER}. Lại gần đây, anh cho phép em hầu hạ bên cạnh.”'
+        ]
+      },
+      'nhuoc-cong': {
+        cold: [
+          '“A... cảm ơn em, nhưng anh hơi kén chọn, {GIFT} này anh không dùng quen lắm...”',
+          '“Em đặt trên bàn giúp anh nhé, hôm nay anh hơi mệt...”'
+        ],
+        vip: [
+          '{CONG} khẽ đỏ tai, mỉm cười dịu dàng: “{GIFT} quý giá quá... {READER} lúc nào cũng chiều anh nhất, anh thích lắm!”',
+          '{CONG} nhẹ nhàng nắm lấy tay {READER}: “Cảm ơn em đã luôn nâng niu anh như vậy.”'
+        ]
+      }
+    };
+
+    function getRank(aff) {
+      if (aff >= 1000) return '👑 Người Được Công Ban Ân';
+      if (aff >= 400) return '💎 Ngoại Lệ Duy Nhất';
+      if (aff >= 150) return '🐕 Chó Trung Thành';
+      if (aff >= 40) return '🌸 Kẻ Theo Đuổi';
+      return '🚶 Người Qua Đường';
+    }
+
+    let currentUser = null;
+    let profile = null;
+
+    const btnAuth = document.getElementById('btn-auth');
+    const greetEl = document.getElementById('user-greeting');
+    const coinsEl = document.getElementById('val-coins');
+    const affEl = document.getElementById('val-aff');
+    const rankEl = document.getElementById('val-rank');
+    const statusEl = document.getElementById('save-status');
+    const inpReader = document.getElementById('inp-reader');
+    const inpCong = document.getElementById('inp-cong');
+    const selType = document.getElementById('sel-type');
+
+    function syncUI() {
+      if (!currentUser || !profile) {
+        btnAuth.textContent = '🔑 Đăng nhập Gmail (+20 Xu)';
+        greetEl.textContent = 'Chưa đăng nhập Gmail — bấm nút Đăng nhập ở trên để nhận 20 Xu khởi nghiệp & lưu tài khoản!';
+        coinsEl.textContent = '0';
+        affEl.textContent = '0';
+        rankEl.textContent = 'Người qua đường';
+        return;
+      }
+      btnAuth.textContent = `👤 ${profile.readerName} (Đăng xuất)`;
+      greetEl.textContent = `Đã đăng nhập: ${currentUser.email} · Đọc thêm truyện để nhận +10 Xu/chương nhé!`;
+      coinsEl.textContent = String(profile.coins || 0);
+      affEl.textContent = String(profile.affection || 0);
+      rankEl.textContent = getRank(profile.affection || 0);
+      inpReader.value = profile.readerName || '';
+      inpCong.value = profile.congName || 'Công Bảo';
+      selType.value = profile.congType || 'tra-cong';
+    }
+
+    async function loadOrCreate(user) {
+      const ref = doc(db, 'users', user.uid);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        profile = snap.data();
+      } else {
+        profile = {
+          readerName: (user.displayName || 'Độc giả Sủng Công').slice(0, 40),
+          congName: 'Công Bảo',
+          congType: 'tra-cong',
+          coins: 20,
+          affection: 0,
+          claimedChapters: [],
+          giftsCount: 0,
+          updatedAt: serverTimestamp()
+        };
+        await setDoc(ref, profile);
+      }
+      syncUI();
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        try { await loadOrCreate(user); } catch (err) {
+          statusEl.textContent = 'Lỗi tải ví Xu: ' + (err.code || err.message);
+        }
+      } else {
+        profile = null;
+        syncUI();
+      }
+    });
+
+    btnAuth.addEventListener('click', async () => {
+      if (currentUser) {
+        if (confirm('Bạn muốn đăng xuất tài khoản Gmail?')) await signOut(auth);
+        return;
+      }
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (err) {
+        statusEl.textContent = 'Lỗi đăng nhập: ' + (err.code || err.message);
+      }
+    });
+
+    document.getElementById('btn-save-profile').addEventListener('click', async () => {
+      if (!currentUser || !profile) {
+        statusEl.textContent = 'Bạn đăng nhập Gmail trước để lưu thiết lập nhé!';
+        return;
+      }
+      const rName = inpReader.value.trim().slice(0, 40) || 'Độc giả Sủng Công';
+      const cName = inpCong.value.trim().slice(0, 40) || 'Công Bảo';
+      const cType = selType.value || 'tra-cong';
+      try {
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          readerName: rName,
+          congName: cName,
+          congType: cType,
+          updatedAt: serverTimestamp()
+        });
+        profile.readerName = rName;
+        profile.congName = cName;
+        profile.congType = cType;
+        syncUI();
+        statusEl.textContent = `✨ Đã lưu bé Công "${cName}"!`;
+      } catch (err) {
+        statusEl.textContent = 'Không lưu được: ' + (err.code || err.message);
+      }
+    });
+
+    const grid = document.getElementById('gift-grid');
+    grid.innerHTML = GIFTS.map((g, idx) => `
+      <div class="gift-item ${g.vip ? 'vip-gift' : ''}">
+        <div>
+          <div class="gift-emoji">${g.emoji}</div>
+          <div class="gift-name">${g.name}</div>
+          <div class="gift-price">🪙 ${g.price} Xu · +${g.aff} Độ Sủng</div>
+          <div style="margin-top:4px;"><span class="gift-tag">${g.tag}</span></div>
+        </div>
+        <button type="button" class="${g.vip ? 'btn-read' : 'btn-wp-secondary'}" data-gidx="${idx}" style="width:100%;justify-content:center;">Tặng ngay</button>
+      </div>
+    `).join('');
+
+    grid.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-gidx]');
+      if (!btn) return;
+      if (!currentUser || !profile) {
+        statusEl.textContent = 'Bạn bấm "🔑 Đăng nhập Gmail" ở trên trước để tặng quà nhé!';
+        return;
+      }
+      const g = GIFTS[Number(btn.dataset.gidx)];
+      if ((profile.coins || 0) < g.price) {
+        statusEl.textContent = `Thiếu Xu rồi! Cần ${g.price} Xu (bạn đang có ${profile.coins || 0} Xu) — quay lại cày thêm vài chương nhé!`;
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const nextCoins = (profile.coins || 0) - g.price;
+        const nextAff = (profile.affection || 0) + g.aff;
+        const nextGifts = (profile.giftsCount || 0) + 1;
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          coins: nextCoins,
+          affection: nextAff,
+          giftsCount: nextGifts,
+          updatedAt: serverTimestamp()
+        });
+        profile.coins = nextCoins;
+        profile.affection = nextAff;
+        profile.giftsCount = nextGifts;
+        syncUI();
+
+        const rPack = REACTIONS[profile.congType] || REACTIONS['tra-cong'];
+        const pool = g.vip ? rPack.vip : rPack.cold;
+        const rawLine = pool[Math.floor(Math.random() * pool.length)];
+        const line = rawLine
+          .replace(/\{GIFT\}/g, g.name)
+          .replace(/\{CONG\}/g, profile.congName)
+          .replace(/\{READER\}/g, profile.readerName);
+
+        const stage = document.getElementById('reaction-stage');
+        stage.classList.toggle('vip', g.vip);
+        document.getElementById('react-who').textContent = g.vip
+          ? `💖 ${profile.congName} CỰC KỲ YÊU THÍCH ${g.emoji} ${g.name.toUpperCase()}!`
+          : `😒 ${profile.congName} liếc qua ${g.emoji} ${g.name} đầy hờ hững...`;
+        document.getElementById('react-text').textContent = line;
+        statusEl.textContent = `Đã tặng ${g.emoji} ${g.name} (-${g.price} Xu, +${g.aff} Độ Sủng)!`;
+      } catch (err) {
+        statusEl.textContent = 'Lỗi khi tặng quà: ' + (err.code || err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

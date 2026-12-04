@@ -112,6 +112,9 @@
         <button type="button" class="nav-ch-btn" id="btn-next-bot">Chương sau ►</button>
       </nav>
 
+      <!-- Reader Coins Claim Bar -->
+      <div id="scd-coin-bar" style="background:#fff6fa;border:1.5px solid #f0c9d9;border-radius:14px;padding:12px 16px;margin:16px 0;font-size:0.9rem;color:#4a2334;"></div>
+
       <!-- Live Chapter Reactions & Comments -->
       <div id="scd-social-root"></div>
 
@@ -177,6 +180,7 @@
 
   <script src="assets/views.js?v=4"></script>
   <script type="module" src="assets/comments.js?v=1"></script>
+  <script type="module" src="assets/coins.js?v=1"></script>
   <script>
     (function () {
       const PREF_KEY = 'scd_reader_prefs';
@@ -639,6 +643,9 @@
 
         if (window.SCDComments) {
           window.SCDComments.setContext(storyData.slug, chId, ch.title);
+        }
+        if (window.SCDCoins) {
+          window.SCDCoins.setChapter(storyData.slug, chId);
         } else {
           window.__scdPendingCommentCtx = { slug: storyData.slug, chId: chId, chTitle: ch.title };
         }
