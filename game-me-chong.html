@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>👵 Tuyến Mẹ Chồng – Nàng Dâu Sủng Công · Công Khống Đảng – Sủng Công Đảng</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f7b7cd">
+  <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css?v=3">
+  <style>
+    .mc-card {
+      background: #fff;
+      border: 1.5px solid #e9d5ff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.08);
+      margin-top: 16px;
+    }
+    .cast-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .cast-item {
+      background: #faf5ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #4c1d95;
+      line-height: 1.45;
+    }
+    .cast-item strong {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 3px;
+    }
+    .collection-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      background: #faf5ff;
+      border: 1px dashed #c4b5fd;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.83rem;
+      color: #5b21b6;
+    }
+    .col-chip {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #ede9fe;
+      color: #8b5cf6;
+    }
+    .col-chip.unlocked {
+      background: linear-gradient(135deg, #9333ea, #ec4899);
+      color: #fff;
+    }
+    .meters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .meter-pill {
+      flex: 1;
+      min-width: 130px;
+      background: #faf5ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #5b21b6;
+    }
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding: 14px;
+      background: #fdfaff;
+      border: 1px solid #ede9fe;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+    .msg {
+      max-width: 90%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      animation: fadeUp 0.25s ease;
+    }
+    .msg.narrator {
+      align-self: center;
+      max-width: 98%;
+      background: #f3e8ff;
+      color: #4c1d95;
+      font-style: italic;
+      text-align: center;
+      border-radius: 12px;
+    }
+    .msg.thu {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1.5px solid #e9d5ff;
+      color: #2e1065;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.ceo {
+      align-self: flex-start;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1.5px solid #f59e0b;
+      color: #451a03;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.mom {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #9333ea, #c026d3);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-sender {
+      font-size: 0.76rem;
+      font-weight: 800;
+      opacity: 0.85;
+      margin-bottom: 3px;
+    }
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .choice-btn {
+      text-align: left;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1.5px solid #e9d5ff;
+      background: #fff;
+      color: #3b0764;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      line-height: 1.5;
+    }
+    .choice-btn:hover {
+      background: #f5f3ff;
+      border-color: #9333ea;
+      transform: translateY(-1px);
+    }
+    .ending-story {
+      background: linear-gradient(145deg, #faf5ff 0%, #fff1f7 100%);
+      border: 2px dashed #c084fc;
+      border-radius: 20px;
+      padding: 22px;
+      margin-top: 12px;
+      text-align: left;
+    }
+    .ending-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #7e22ce, #db2777);
+      color: #fff;
+      padding: 5px 15px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .ending-title {
+      font-family: 'Comfortaa', cursive;
+      font-size: 1.3rem;
+      color: #3b0764;
+      margin: 4px 0 12px;
+    }
+    .ending-story p {
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: #2e1065;
+      margin: 0 0 10px;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero-card" style="padding:22px 24px;">
+      <div class="hero-badge">✦ Tuyến Đặc Biệt · Công Khống Đảng – Sủng Công Đảng ✦</div>
+      <h1 class="hero-title" style="font-size:1.56rem;">👵 Mẹ Chồng Sủng Công × Dàn Nàng Dâu Đòi Nợ</h1>
+      <p class="hero-sub">
+        Nhập vai <strong>Mẹ chồng sủng con vô đối</strong> đối phó với 3 tiểu thụ liên tục kéo tới đòi con trai chịu trách nhiệm + 1 Tổng tài siêu bá đạo xin slot con dâu chính thức — mở khóa <strong>3 đoản văn kết cục cực hài</strong>!
+      </p>
+    </header>
+
+    <nav class="action-pills" style="margin-top:14px;">
+      <a class="pill-btn" href="index.html">← Về Trang Chủ</a>
+      <a class="pill-btn lav" href="game-sung-cong.html">🎮 Sang Tuyến Nhập Vai Công</a>
+      <button type="button" class="pill-btn" id="btn-reset-top" style="display:none;">🔄 Chơi lại nhánh khác</button>
+    </nav>
+
+    <!-- Intro Screen -->
+    <section class="mc-card" id="intro-screen">
+      <div class="collection-bar" id="collection-bar"></div>
+      <h2 style="margin-top:0;font-size:1.1rem;color:#3b0764;">🎭 Dàn nhân vật hôm nay</h2>
+      <div class="cast-grid">
+        <div class="cast-item">
+          <strong>👵 Mẹ chồng (Bạn nhập vai)</strong>
+          Coi con trai là cục vàng, ứng biến thần sầu: nhận sai, bênh con bất chấp hay giả điên nói sảng đều cân tất.
+        </div>
+        <div class="cast-item">
+          <strong>🌸 3 Tiểu thụ phụ đòi trách nhiệm</strong>
+          Lâm Tiểu Bạch (khóc lóc), Cố Tử Hiên (thiếu gia nóng tính) & Tống Dư An (minh tinh bám dai) — cùng bị bé công bội bạc.
+        </div>
+        <div class="cast-item">
+          <strong>💼 Lục Kình Thương (Con dâu thứ 4)</strong>
+          Tổng tài siêu bá đạo, đi siêu xe dâng biệt thự xin slot con dâu chính thức — mỗi tội cũng sắp bị bé công cắm sừng!
+        </div>
+        <div class="cast-item">
+          <strong>👑 Bé công bảo (Nhân vật giấu mặt)</strong>
+          Không hề xuất hiện trực tiếp, chỉ thấy lịch sử quẹt thẻ và tin nhắn check-in đi chơi với... đứa mới.
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:16px;">
+        <button type="button" class="btn-read" id="btn-start" style="font-size:1rem;padding:12px 30px;">☕ Mở cửa tiếp dàn con dâu ngay!</button>
+      </div>
+    </section>
+
+    <!-- Play Screen -->
+    <section class="mc-card" id="play-screen" style="display:none;">
+      <div class="meters-row">
+        <div class="meter-pill">😇 Nhận sai: <strong id="sc-nhan">0</strong></div>
+        <div class="meter-pill">👑 Bênh con: <strong id="sc-benh">0</strong></div>
+        <div class="meter-pill">🤪 Giả điên: <strong id="sc-dien">0</strong></div>
+      </div>
+
+      <div class="chat-box" id="chat-box"></div>
+      <div class="choices-list" id="choices-list"></div>
+      <div id="ending-area"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const KEY = 'scd_mechong_endings_v1';
+      const META = [
+        { id: 'bat-coc', label: '🚗 Kết cục 1 · Bị 3 Tiểu Thụ Luân Phiên Bắt Cóc' },
+        { id: 'tong-tai', label: '✈️ Kết cục 2 · Ôm Tiền Tổng Tài Bỏ Đi Xa Xứ' },
+        { id: 'gia-dien', label: '🤪 Kết cục 3 · Đệ Nhất Giả Điên Ăn Vạ' }
+      ];
+
+      let score = { nhan: 0, benh: 0, dien: 0 };
+      let step = 0;
+
+      const introEl = document.getElementById('intro-screen');
+      const playEl = document.getElementById('play-screen');
+      const chatEl = document.getElementById('chat-box');
+      const choicesEl = document.getElementById('choices-list');
+      const endingEl = document.getElementById('ending-area');
+      const resetTop = document.getElementById('btn-reset-top');
+
+      function getUnlocked() {
+        try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
+      }
+      function saveUnlocked(id) {
+        const arr = getUnlocked();
+        if (!arr.includes(id)) {
+          arr.push(id);
+          try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch (e) {}
+        }
+      }
+      function renderCollection() {
+        const u = getUnlocked();
+        document.getElementById('collection-bar').innerHTML =
+          `<strong>🏆 Đoản văn đã mở khóa (${u.length}/3):</strong> ` +
+          META.map(m => `<span class="col-chip ${u.includes(m.id) ? 'unlocked' : ''}">${u.includes(m.id) ? m.label : '🔒 ???'}</span>`).join('');
+      }
+
+      function updateScores() {
+        document.getElementById('sc-nhan').textContent = score.nhan;
+        document.getElementById('sc-benh').textContent = score.benh;
+        document.getElementById('sc-dien').textContent = score.dien;
+      }
+
+      function addMsg(type, sender, text) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + type;
+        div.innerHTML = (sender ? `<div class="msg-sender">${sender}</div>` : '') + text;
+        chatEl.appendChild(div);
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
+      const SCENES = [
+        {
+          narrator: 'Chương 1 · 8 giờ sáng Chủ nhật, bạn vừa pha ấm trà sen thì chuông cửa reo dồn dập. Mở cửa ra là Lâm Tiểu Bạch — cậu trai mắt đỏ hoe, tay ôm cuốn sổ ghi chép dày cộp.',
+          sender: '🌸 Lâm Tiểu Bạch (Thụ 1 · Tiểu Bạch Liên)',
+          senderType: 'thu',
+          line: '“Cô ơi, con trai cô hứa cưới cháu rồi tháng trước bỗng dưng chặn số, biến mất tăm! Cháu phải tìm cô để gia đình có trách nhiệm với cháu...”',
+          choices: [
+            {
+              branch: 'nhan',
+              label: '😇 Nhận sai: “Dù rất yêu con trai nhưng bé nhà làm thế là không được, gia đình sẽ bảo ban bé để có trách nhiệm với cháu.”',
+              reply: 'Lâm Tiểu Bạch lập tức ngừng khóc, mắt sáng rỡ ôm lấy tay bạn: “Cô đúng là người mẹ chồng tuyệt vời nhất thiên hạ! Để cháu pha trà bóp vai cho cô nhé!”'
+            },
+            {
+              branch: 'benh',
+              label: '👑 Bênh vực: “Làm gì có đâu, bé nó ở nhà ngoan lắm, nhưng bình thường bé nó không có ở nhà.”',
+              reply: 'Lâm Tiểu Bạch đứng hình mất 5 giây: “Ơ... bình thường không ở nhà thì làm sao cô biết nó ngoan ạ?!”'
+            },
+            {
+              branch: 'dien',
+              label: '🤪 Giả điên: “Này cháu, bây giờ nhé, nếu bé nhà cô đánh cháu 3 ngày 1 trận nhẹ, 5 ngày 1 trận nặng, thì ngày thứ 15 là trận nhẹ hay trận nặng?”',
+              reply: 'Lâm Tiểu Bạch ngơ ngác bấm đốt ngón tay: “15 chia hết cho cả 3 lẫn 5... ơ khoan, cháu đâu có nói bị đánh, cháu đang đòi trách nhiệm mà cô?!”'
+            }
+          ]
+        },
+        {
+          narrator: 'Chương 2 · Chưa kịp tiễn Tiểu Bạch, ngoài sân vang lên tiếng phanh xe chói tai. Thiếu gia Cố Tử Hiên bước vào, ném xấp sao kê ngân hàng lên bàn trà.',
+          sender: '🔥 Cố Tử Hiên (Thụ 2 · Thiếu gia Nóng tính)',
+          senderType: 'thu',
+          line: '“Bác gái xem đi! Con trai bác quẹt sạch thẻ đen của cháu mua đồng hồ, xong sáng nay nhắn đúng một chữ ‘Chán’ rồi đá cháu! Bác tính sao đây?!”',
+          choices: [
+            {
+              branch: 'nhan',
+              label: '😇 Nhận sai: “Chết thật, bé nhà bác hư quá! Cháu cứ ngồi đây, bác ghi tên cháu vào danh sách ứng viên con dâu để gia đình bù đắp nhé.”',
+              reply: 'Cố Tử Hiên dịu giọng hẳn, lườm Tiểu Bạch một cái: “Bác đã nói thế thì cháu tạm bỏ qua. Chiều nay cháu đặt bàn nhà hàng 5 sao mời bác đi ăn!”'
+            },
+            {
+              branch: 'benh',
+              label: '👑 Bênh vực: “Bé nhà bác tiết kiệm lắm, chắc nó quẹt nhầm thôi. Mà bình thường nó cũng toàn đi công tác xa, bác có thấy mặt nó đâu.”',
+              reply: 'Cố Tử Hiên nghẹn họng: “Đi công tác... ở hộp đêm với trai đẹp khác hả bác?!”'
+            },
+            {
+              branch: 'dien',
+              label: '🤪 Giả điên: “Ôi giời ơi, sao kê gì mà toàn số 0 thế này, bác bị dị ứng số 0, nhìn là tụt huyết áp ngất ngay bây giờ đấy!”',
+              reply: 'Cố Tử Hiên hoảng hồn vội giấu xấp giấy ra sau lưng: “Ấy ấy bác đừng ngất, cháu cất đi rồi đây!”'
+            }
+          ]
+        },
+        {
+          narrator: 'Chương 3 · Đúng 10 giờ, đại minh tinh Tống Dư An đeo kính râm, đội mũ lưỡi trai lén lút bước vào phòng khách. Vừa thấy Tiểu Bạch và Tử Hiên, cả ba lập tức nổ ra chiến tranh.',
+          sender: '🎬 Tống Dư An (Thụ 3 · Minh tinh Bám dai)',
+          senderType: 'thu',
+          line: '“Hai người là ai?! Tôi mới là người anh ấy hứa sẽ công khai sau lễ trao giải! Cô ơi, hôm nay cô phải chốt rõ ai mới là con dâu nhà cô!”',
+          choices: [
+            {
+              branch: 'nhan',
+              label: '😇 Nhận sai: “Khổ thân các cháu quá, đều tại bé nhà cô đa tình. Cả ba đứa đều ngoan, để cô lập bảng chấm điểm xem ai chăm mẹ chồng tốt nhất nhé.”',
+              reply: 'Cả ba tiểu thụ lập tức đình chiến, quay sang nhìn bạn bằng ánh mắt rực lửa cạnh tranh: “Cô cứ chờ xem cháu thể hiện!”'
+            },
+            {
+              branch: 'benh',
+              label: '👑 Bênh vực: “Chắc ba cháu nhận nhầm người rồi, bé nhà cô hướng nội lắm, ra đường còn chẳng dám nhìn ai quá ba giây.”',
+              reply: 'Cả ba đồng thanh gào lên: “Hướng nội mà cùng lúc yêu ba đứa chúng cháu hả cô?!”'
+            },
+            {
+              branch: 'dien',
+              label: '🤪 Giả điên: “Á à, đoàn làm phim tới quay chương trình thực tế đúng không? Đạo diễn đâu, cát-xê của cô hôm nay tính theo giờ nhé!”',
+              reply: 'Tống Dư An tháo kính râm chết lặng: “Cô ơi đây là nhà cô, làm gì có máy quay nào đâu...”'
+            }
+          ]
+        },
+        {
+          narrator: 'Chương 4 · Bỗng nhiên cả con phố im bặt. Một chiếc Rolls-Royce đen bóng dừng trước cổng. Tổng tài siêu bá đạo Lục Kình Thương bước xuống, theo sau là vệ sĩ khiêng hộp ngọc phỉ thúy và sổ đỏ biệt thự.',
+          sender: '💼 Lục Kình Thương (Thụ 4 · Tổng tài Siêu Bá Đạo)',
+          senderType: 'ceo',
+          line: '“Chào bác gái. Cháu là Lục Kình Thương. Đây là chút quà mọn — một căn biệt thự ven hồ và bộ ngọc cổ. Cháu muốn chính thức xin phép bác cho cháu làm con dâu duy nhất của nhà mình.”',
+          choices: [
+            {
+              branch: 'nhan',
+              label: '😇 Nhận sai: “Quý hóa quá cháu ơi, nhưng bác phải nói thật là bé nhà bác hơi vô tâm, bác sợ cháu chịu thiệt thôi...”',
+              reply: 'Lục Kình Thương mỉm cười điềm tĩnh: “Không sao ạ, cháu có thừa kiên nhẫn và tài sản để chiều anh ấy.” Ba tiểu thụ bên cạnh lập tức toát mồ hôi hột.'
+            },
+            {
+              branch: 'benh',
+              label: '👑 Bênh vực (Chấm ngay con dâu): “Ôi cháu vừa đẹp trai vừa lễ phép! Bé nhà bác ở nhà ngoan cực kỳ, xứng đôi với cháu lắm, bác duyệt cháu làm con dâu chính thức luôn!”',
+              reply: 'Lục Kình Thương mắt sáng lên đầy hài lòng: “Cảm ơn bác gái đã tác thành! Cháu sẽ lập tức chuyển thêm quỹ dưỡng lão vào tài khoản bác.”'
+            },
+            {
+              branch: 'dien',
+              label: '🤪 Giả điên: “Biệt thự ven hồ có nuôi được vịt không cháu? Bác phải nuôi đàn vịt 500 con thì bác mới gật đầu cơ!”',
+              reply: 'Lục Kình Thương thoáng khựng lại rồi gật đầu nghiêm túc: “Bác thích thì cháu cho người đào thêm hồ thả 1.000 con vịt ngay chiều nay ạ.”'
+            }
+          ]
+        },
+        {
+          narrator: 'Chương 5 · Đúng lúc bầu không khí đang căng như dây đàn, điện thoại của cả 4 người đồng loạt ting ting! Tài khoản mạng xã hội của bé công vừa đăng ảnh check-in ở resort biển cùng... một gương mặt mới toanh kèm dòng trạng thái: “Chân ái đời mình ❤️”.',
+          sender: '💼 Lục Kình Thương (Sắc mặt đen như đáy nồi)',
+          senderType: 'ceo',
+          line: '“...Bác gái, đây là con trai ngoan của bác đấy ạ? Cháu vừa tặng bác biệt thự, anh ấy đã công khai cắm sừng cháu ngay giữa thanh thiên bạch nhật!”',
+          choices: [
+            {
+              branch: 'nhan',
+              label: '😇 Nhận sai: “Trời đất ơi, thằng bé này thật hết thuốc chữa! Các cháu đừng giận, cứ đi theo bác, bác gọi nó về chịu trách nhiệm từng đứa một!”',
+              reply: 'Ba tiểu thụ nghe xong liền sáng mắt lên, quyết định không thèm chờ bé công nữa mà quay sang tranh nhau... bắt cóc mẹ chồng về lấy lòng!'
+            },
+            {
+              branch: 'benh',
+              label: '👑 Bênh vực: “Ơ kìa chắc là chụp ảnh quảng cáo thôi! Mà... tiền và sổ đỏ cháu đã sang tên cho bác rồi đúng không? Tự nhiên bác thấy hơi chóng mặt, bác vào phòng lấy hộ chiếu chút nhé...”',
+              reply: 'Lục Kình Thương nhìn thấy bạn lén nhét sổ đỏ vào túi xách mà vừa giận vừa buồn cười không nói nên lời!'
+            },
+            {
+              branch: 'dien',
+              label: '🤪 Giả điên cấp độ tối thượng: Lăn thẳng xuống thảm phòng khách giãy đành đạch: “Ối giời ơi làng nước ơi, bốn đứa cao to vạm vỡ kéo tới bắt nạt bà già yếu đuối này! Ai đụng tới con trai tôi là tôi lăn ra đây không dậy nữa!”',
+              reply: 'Cả ba tiểu thụ lẫn vị tổng tài nghìn tỷ đều hoảng loạn tột độ, rối rít quỳ xuống đỡ bạn dậy xin tha!'
+            }
+          ]
+        }
+      ];
+
+      function renderScene() {
+        choicesEl.innerHTML = '';
+        if (step >= SCENES.length) {
+          showEnding();
+          return;
+        }
+        const sc = SCENES[step];
+        addMsg('narrator', '', sc.narrator);
+        addMsg(sc.senderType, sc.sender, sc.line);
+
+        sc.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.textContent = ch.label;
+          btn.addEventListener('click', () => {
+            addMsg('mom', '👵 Mẹ chồng (Bạn)', ch.label.replace(/^[^\s]+\s[^:]+:\s*/, ''));
+            score[ch.branch]++;
+            updateScores();
+            setTimeout(() => {
+              addMsg(sc.senderType, '', ch.reply);
+              step++;
+              setTimeout(renderScene, 380);
+            }, 240);
+          });
+          choicesEl.appendChild(btn);
+        });
+      }
+
+      function showEnding() {
+        let id = 'bat-coc';
+        let badge = '';
+        let title = '';
+        let paras = [];
+
+        if (score.dien >= score.nhan && score.dien >= score.benh) {
+          id = 'gia-dien';
+          badge = '🤪 ĐOẢN VĂN KẾT CỤC 3 · ĐỆ NHẤT GIẢ ĐIÊN ĂN VẠ';
+          title = '《Chiến Thần Phòng Khách: Đụng Tới Con Trai Tôi Là Tôi Giãy Đành Đạch》';
+          paras = [
+            'Kể từ hôm đó, danh tiếng của bạn vang dội khắp giới hào môn lẫn giới giải trí. Mỗi lần có bất kỳ tiểu thụ hay đại lão nào kéo tới cửa đòi con trai bạn chịu trách nhiệm, bạn chỉ cần nhấp một ngụm trà, hỏi đúng một câu toán học: “3 ngày một trận nhẹ, 5 ngày một trận nặng, ngày thứ 15 là trận gì?” rồi lăn ra thảm giãy đành đạch.',
+            'Lâm Tiểu Bạch khóc không ra nước mắt phải bỏ chạy; Cố Tử Hiên nghe thấy tiếng bạn ho nhẹ là vội vàng quay xe; ngay cả Tổng tài bá đạo Lục Kình Thương cũng phải bó tay toàn tập, mỗi lần đi ngang cổng nhà bạn đều dặn tài xế nhấn ga đi thẳng.',
+            'Nhờ chiến thuật giả điên bất khả chiến bại của mẹ chồng, bé công bảo vẫn tiếp tục sống cuộc đời tự do tự tại ngoài kia mà chẳng bao giờ lo bị ai tìm tới nhà đòi nợ!'
+          ];
+        } else if (score.benh >= score.nhan && score.benh >= score.dien) {
+          id = 'tong-tai';
+          badge = '✈️ ĐOẢN VĂN KẾT CỤC 2 · ÔM TIỀN TỔNG TÀI BỎ ĐI XA XỨ';
+          title = '《Con Dâu Tổng Tài Đẹp Lắm, Tiếc Là Bé Nhà Mẹ Cắm Sừng Mất Rồi》';
+          paras = [
+            'Bạn thực sự rất ưng mắt Lục Kình Thương — đẹp trai, giàu nứt vách, lại lễ phép tặng hẳn biệt thự ven hồ và quỹ dưỡng lão. Bạn đã định bụng chốt đơn cậu làm con dâu chính thức, ngày ngày hưởng phúc tuổi già.',
+            'Nào ngờ thằng con trời đánh của bạn lại không chịu an phận, công khai cắm sừng vị tổng tài nghìn tỷ ngay giữa thanh thiên bạch nhật! Nhìn sắc mặt đen sì của Lục Kình Thương, bạn biết ở lại thế nào cũng bị kéo vào tu la tràng.',
+            'Thế là ngay trong đêm, bạn âm thầm thanh lý nhẹ bộ ngọc cổ, rút gọn quỹ dưỡng lão, xách vali mua vé máy bay hạng thương gia sang châu Âu du lịch dài hạn. Trước khi tắt máy còn nhắn lại cho tổng tài một câu: “Bác đi lánh nạn giúp con trai bác đây, khi nào hai đứa giải quyết xong nhớ gọi bác về ăn cỗ nhé!”'
+          ];
+        } else {
+          id = 'bat-coc';
+          badge = '🚗 ĐOẢN VĂN KẾT CỤC 1 · BỊ 3 TIỂU THỤ LUÂN PHIÊN BẮT CÓC';
+          title = '《Mẹ Chồng Đi Spa Quanh Năm, Công Bảo Đang Cặp Với Đứa Thứ Năm》';
+          paras = [
+            'Vì thái độ quá đỗi hiền từ, biết điều và luôn miệng hứa “gia đình sẽ bảo ban bé”, bạn chính thức trở thành mục tiêu tranh giành số một của cả ba tiểu thụ!',
+            'Thứ Hai đến thứ Ba, Lâm Tiểu Bạch “bắt cóc” bạn tới resort suối nước nóng, tự tay đấm lưng bóp chân chỉ để nghe bạn khen một câu. Thứ Tư đến thứ Năm, Cố Tử Hiên lái siêu xe đón bạn đi quẹt thẻ mua túi hiệu không cần nhìn giá. Cuối tuần, Tống Dư An bao trọn rạp chiếu phim và nhà hàng Michelin mời bạn thưởng thức để tranh suất con dâu chính thức.',
+            'Còn bé công bảo nhà bạn? Cậu quý tử ấy thậm chí còn chẳng thèm nghe máy, đang ung dung đi du lịch nước ngoài cặp kè với một người mới toanh khác, để mặc mẹ chồng ở nhà hưởng thụ cuộc sống hoàng thái hậu do dàn tiểu thụ cung phụng!'
+          ];
+        }
+
+        saveUnlocked(id);
+        renderCollection();
+
+        endingEl.innerHTML = `
+          <div class="ending-story">
+            <div class="ending-badge">${badge}</div>
+            <div class="ending-title">${title}</div>
+            ${paras.map(p => `<p>${p}</p>`).join('')}
+            <div style="font-size:0.83rem;color:#7e22ce;margin:14px 0;">📸 Chụp màn hình đoản văn kết cục này khoe lên Fanpage <strong>Công Khống Đảng – Sủng Công Đảng</strong> nhé!</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn-read" id="btn-replay">🔄 Chơi lại mở đủ 3 đoản văn</button>
+              <a class="btn-wp-secondary" href="game-sung-cong.html">🎮 Sang Tuyến Nhập Vai Công</a>
+            </div>
+          </div>
+        `;
+        document.getElementById('btn-replay').addEventListener('click', resetGame);
+      }
+
+      function resetGame() {
+        introEl.style.display = 'block';
+        playEl.style.display = 'none';
+        resetTop.style.display = 'none';
+        chatEl.innerHTML = '';
+        choicesEl.innerHTML = '';
+        endingEl.innerHTML = '';
+        renderCollection();
+      }
+
+      resetTop.addEventListener('click', resetGame);
+      document.getElementById('btn-start').addEventListener('click', () => {
+        score = { nhan: 0, benh: 0, dien: 0 };
+        step = 0;
+        updateScores();
+        introEl.style.display = 'none';
+        playEl.style.display = 'block';
+        resetTop.style.display = 'inline-flex';
+        chatEl.innerHTML = '';
+        endingEl.innerHTML = '';
+        renderScene();
+      });
+
+      renderCollection();
+    })();
+  </script>
+</body>
+</html>
