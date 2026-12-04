@@ -91,9 +91,9 @@
   <div class="wrap">
     <header class="hero-card" style="padding:22px 24px;">
       <div class="hero-badge">✦ Công Khống Đảng ♥ Sủng Công Đảng ✦</div>
-      <h1 class="hero-title" style="font-size:1.58rem;">🎯 Test Gu Sủng Công (5 Câu Nhanh)</h1>
+      <h1 class="hero-title" style="font-size:1.58rem;">🎯 Test Gu Truyện (5 Câu Nhanh)</h1>
       <p class="hero-sub">
-        Phân vân chưa biết đọc bộ nào trước? Trả lời nhanh 5 câu để tìm ra <strong>3 bộ truyện hợp gu bạn nhất</strong> và nhảy thẳng vào đọc ngay!
+        Phân vân chưa biết đọc bộ nào trước? Chọn thể loại và trả lời nhanh để tìm ra <strong>bộ truyện chuẩn gu bạn nhất</strong> rồi nhảy thẳng vào đọc ngay!
       </p>
     </header>
 
@@ -108,17 +108,18 @@
   <script src="data/catalog.js"></script>
   <script>
     (function () {
-      const QUESTIONS = [
+      const Q1 = {
+        q: '1. Hôm nay bạn muốn đọc thể loại nào?',
+        opts: [
+          { label: '💙 Đam mỹ Chủ công (Thụ sủng công)', mode: 'bl', tags: ['Chủ công', 'Thụ sủng công'] },
+          { label: '💖 Ngôn tình sủng nam (Nữ cường sủng nam)', mode: 'bg', tags: ['Ngôn tình sủng nam', 'Nữ sủng nam'] },
+          { label: '✨ Sao cũng được, miễn sủng công / sủng nam cực mạnh!', mode: 'all', tags: ['Sủng công', 'Ngọt sủng'] }
+        ]
+      };
+
+      const Q_BL = [
         {
-          q: '1. Hôm nay bạn muốn đọc thể loại nào?',
-          opts: [
-            { label: '💙 Đam mỹ Chủ công (Thụ sủng công)', tags: ['Chủ công', 'Thụ sủng công'] },
-            { label: '💖 Ngôn tình sủng nam (Nữ cường sủng nam)', tags: ['Ngôn tình sủng nam', 'Nữ sủng nam'] },
-            { label: '✨ Sao cũng được, miễn sủng nam/sủng công cực mạnh!', tags: ['Sủng công', 'Ngọt sủng'] }
-          ]
-        },
-        {
-          q: '2. Gu Công / Nam chính khiến bạn mê mẩn nhất là?',
+          q: '2. Gu Công khiến bạn mê mẩn nhất là?',
           opts: [
             { label: '🖤 Tra công vô tâm / Mỹ công ma mị tàn ác', tags: ['Tra công', 'Kinh dị', 'Ngược thụ'] },
             { label: '🌸 Mỹ công thanh lãnh / Nhược công mềm mại', tags: ['Mỹ công', 'Nhược công'] },
@@ -144,22 +145,53 @@
         {
           q: '5. Độ dài truyện bạn muốn cày lúc này?',
           opts: [
-            { label: '⚡ Ngắn gọn đọc một lèo (Đoản văn / Trung thiên)', len: 'trung-thien' },
+            { label: '⚡ Ngắn gọn đọc một lèo (Trung thiên)', len: 'trung-thien' },
             { label: '📚 Cày dài đã cái nư (Trường thiên)', len: 'truong-thien' },
             { label: '📖 Dài ngắn không quan trọng, miễn hợp gu!', len: '' }
           ]
         }
       ];
 
+      const Q_BG = [
+        {
+          q: '2. Bạn thích bối cảnh Ngôn tình sủng nam nào nhất?',
+          opts: [
+            { label: '🔮 Hiện đại linh khí khôi phục / Tu tiên hài hước', tags: ['Hiện đại', 'Tu tiên', 'Hài hước'] },
+            { label: '🏮 Cổ đại quyền mưu / Công chúa & Tiểu thư tranh rể', tags: ['Cổ đại', 'Nữ cường', '1v2'] },
+            { label: '🏙️ Hiện đại đô thị / Gương vỡ lại lành, cưới trước yêu sau', tags: ['Hiện đại', 'Gương vỡ lại lành', 'Cưới trước yêu sau'] }
+          ]
+        },
+        {
+          q: '3. Gu Nữ chính sủng nam khiến bạn thích mê?',
+          opts: [
+            { label: '👑 Ma nữ theo đuổi nam chính năm ngàn năm không bỏ cuộc', tags: ['Tu tiên', 'Nữ truy nam', 'Ngọt sủng'] },
+            { label: '⚔️ Hai vị nữ cường quyền khuynh thiên hạ cùng sủng một nam chính', tags: ['Cổ đại', '1v2', 'Nữ cường'] },
+            { label: '🖤 Ngoài dịu dàng điềm tĩnh, bên trong tâm cơ điên cuồng chiếm hữu', tags: ['Gương vỡ lại lành', 'H văn', '1x1'] }
+          ]
+        },
+        {
+          q: '4. Bạn muốn khẩu vị tình cảm thế nào?',
+          opts: [
+            { label: '🍯 Thanh thủy ngọt sủng, hài hước cày dài đã đời', tags: ['Ngọt sủng', 'Hài hước', '1x1'], len: 'truong-thien' },
+            { label: '🔥 Có H văn 18+, nữ cường sủng nam cháy bỏng', tags: ['H văn', 'Nữ sủng nam'], len: 'trung-thien' },
+            { label: '✨ Sao cũng được, miễn nữ chính sủng nam chính hết mực!', tags: ['Nữ sủng nam', 'HE'], len: '' }
+          ]
+        }
+      ];
+
+      let mode = 'all';
+      let activeQuestions = [];
       let idx = 0;
       const pickedTags = [];
       let pickedLen = '';
       const box = document.getElementById('quiz-box');
 
-      function renderQ() {
-        const item = QUESTIONS[idx];
+      function renderStep() {
+        const isFirst = (idx === 0);
+        const item = isFirst ? Q1 : activeQuestions[idx - 1];
+        const total = isFirst ? 5 : (1 + activeQuestions.length);
         box.innerHTML = `
-          <div class="quiz-progress">Câu ${idx + 1} / ${QUESTIONS.length}</div>
+          <div class="quiz-progress">Câu ${idx + 1} / ${total}</div>
           <h2 class="quiz-q">${item.q}</h2>
           <div class="quiz-opts">
             ${item.opts.map((o, i) => `<button type="button" class="quiz-opt" data-i="${i}">${o.label}</button>`).join('')}
@@ -168,18 +200,29 @@
         box.querySelectorAll('.quiz-opt').forEach(btn => {
           btn.addEventListener('click', () => {
             const opt = item.opts[Number(btn.dataset.i)];
+            if (isFirst) {
+              mode = opt.mode || 'all';
+              activeQuestions = (mode === 'bg') ? Q_BG : Q_BL;
+            }
             if (opt.tags) pickedTags.push(...opt.tags);
             if (typeof opt.len === 'string') pickedLen = opt.len;
             idx++;
-            if (idx < QUESTIONS.length) renderQ();
+            if (idx <= activeQuestions.length) renderStep();
             else showResult();
           });
         });
       }
 
       function showResult() {
-        const stories = (window.SCD_CATALOG && window.SCD_CATALOG.stories) || [];
-        const scored = stories.map(s => {
+        const allStories = (window.SCD_CATALOG && window.SCD_CATALOG.stories) || [];
+        const pool = allStories.filter(s => {
+          const isBg = (s.tags || []).some(t => t.toLowerCase() === 'ngôn tình sủng nam');
+          if (mode === 'bg') return isBg;
+          if (mode === 'bl') return !isBg;
+          return true;
+        });
+
+        const scored = pool.map(s => {
           let sc = 0;
           const stTags = (s.tags || []).map(t => t.toLowerCase());
           pickedTags.forEach(pt => {
@@ -190,9 +233,13 @@
           return { s, sc };
         }).sort((a, b) => b.sc - a.sc).slice(0, 3);
 
+        const heading = mode === 'bg'
+          ? 'Top bộ Ngôn tình sủng nam chuẩn gu bạn nhất:'
+          : 'Top 3 bộ truyện sinh ra dành cho bạn:';
+
         box.innerHTML = `
           <div class="quiz-progress">✨ KẾT QUẢ HỢP GU CỦA BẠN ✨</div>
-          <h2 class="quiz-q">Top 3 bộ truyện sinh ra dành cho bạn:</h2>
+          <h2 class="quiz-q">${heading}</h2>
           ${scored.map(({ s }) => {
             const href = s.hasLocal ? `read.html#${encodeURIComponent(s.slug)}/1` : s.wpUrl;
             const target = s.hasLocal ? '' : ' target="_blank" rel="noopener"';
@@ -215,13 +262,15 @@
         `;
         document.getElementById('btn-retry-quiz').addEventListener('click', () => {
           idx = 0;
+          mode = 'all';
+          activeQuestions = [];
           pickedTags.length = 0;
           pickedLen = '';
-          renderQ();
+          renderStep();
         });
       }
 
-      renderQ();
+      renderStep();
     })();
   </script>
 </body>
