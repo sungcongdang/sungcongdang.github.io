@@ -418,11 +418,19 @@
       { id: 'island', emoji: '🏝️', name: 'Đảo riêng & Du thuyền', price: 500, aff: 900, vip: true, tag: '👑 CỰC PHẨM · Công mê tít!' }
     ];
 
+    const CONG_IMAGES = {
+      'tra-cong': 'assets/cong-tra-cong.jpg',
+      'my-cong': 'assets/cong-my-cong.jpg',
+      'ma-mi': 'assets/cong-ma-mi.jpg',
+      'phe-vat': 'assets/cong-phe-vat.jpg',
+      'vuong-gia': 'assets/cong-vuong-gia.jpg',
+      'nhuoc-cong': 'assets/cong-nhuoc-cong.jpg'
+    };
+
     const REACTIONS = {
       'tra-cong': {
         cold: [
-          '“{GIFT} à? Để đại góc phòng đi, chật chỗ. Có thế thôi mà cũng đòi gặp anh?”',
-          '“Nhạt nhẽo quá đấy {READER}. Bao giờ mang Thẻ đen tới thì hãy nói chuyện tiếp.”'
+          '“Lấy mà ăn dọng đi, cút!”'
         ],
         vip: [
           '“{GIFT} à? Cuối cùng cũng biết điều rồi đấy. Lại đây, hôm nay anh thưởng cho ngồi cạnh.”',
@@ -431,8 +439,7 @@
       },
       'my-cong': {
         cold: [
-          '“Ừm, đặt đó đi.” {CONG} thậm chí chẳng buồn ngước mắt khỏi trang sách.',
-          '“{GIFT} sao? Anh không thiếu mấy thứ này.”'
+          '“...” ({CONG} im lặng, khinh không muốn nói một lời.)'
         ],
         vip: [
           'Đôi mắt lạnh nhạt của {CONG} thoáng dịu lại, khẽ mỉm cười: “{GIFT} này rất đẹp, em có lòng rồi.”',
@@ -441,8 +448,7 @@
       },
       'ma-mi': {
         cold: [
-          '“Chỉ có {GIFT} thôi mà dám dâng lên trước mặt anh sao? Thật nhàm chán...”',
-          '{CONG} cười khẩy đầy tàn nhẫn: “Đừng làm lãng phí thời gian của anh bằng thứ tầm thường này.”'
+          '“Hoa đẹp quá, rồi cũng héo như tương lai của em vậy.”'
         ],
         vip: [
           '{CONG} khẽ nâng cằm {READER}, nụ cười ma mị khiến người ta nghẹt thở: “{GIFT} này khiến anh rất vui... Quỳ xuống đây anh thưởng.”',
@@ -451,8 +457,7 @@
       },
       'phe-vat': {
         cold: [
-          '“Ôi dào, {GIFT} thôi á? Anh tưởng em mang gì sang chảnh hơn chứ, chán ghê...”',
-          '“Thôi để đấy đi, anh lười cầm lắm. Em chịu khó đi cày thêm Xu mua Thẻ đen cho anh đi!”'
+          '“Có cho thận thì lấy.”'
         ],
         vip: [
           'Mắt {CONG} sáng rực như sao: “Oa! {GIFT} thật kìa! {READER} giỏi nhất, ngoan nhất, lại đây anh thơm má một cái nè!”',
@@ -461,8 +466,7 @@
       },
       'vuong-gia': {
         cold: [
-          '“Ngươi nghĩ chút {GIFT} này có thể lọt vào mắt bản vương sao? Lui xuống đi.”',
-          '“Tầm thường. Đợi khi nào đủ thành ý hãy quay lại.”'
+          '“Ngươi nghĩ chút {GIFT} này có thể lọt vào mắt bản vương sao? Lui xuống đi.”'
         ],
         vip: [
           '{CONG} gật đầu đầy tán thưởng: “{GIFT} rất xứng với thân phận của anh. Từ nay em là ngoại lệ duy nhất.”',
@@ -471,8 +475,7 @@
       },
       'nhuoc-cong': {
         cold: [
-          '“A... cảm ơn em, nhưng anh hơi kén chọn, {GIFT} này anh không dùng quen lắm...”',
-          '“Em đặt trên bàn giúp anh nhé, hôm nay anh hơi mệt...”'
+          '“Em cảm ơn caca, anh thật tốt nhưng em không yêu anh đâu, vì anh là đồ nghèo khổ giữa trời đông buốt giá.”'
         ],
         vip: [
           '{CONG} khẽ đỏ tai, mỉm cười dịu dàng: “{GIFT} quý giá quá... {READER} lúc nào cũng chiều anh nhất, anh thích lắm!”',
@@ -502,6 +505,19 @@
     const inpCong = document.getElementById('inp-cong');
     const selType = document.getElementById('sel-type');
 
+    function updateCongPortrait(type) {
+      const src = CONG_IMAGES[type] || CONG_IMAGES['tra-cong'];
+      const roomImg = document.querySelector('#room-cong-ava img');
+      const modalImg = document.querySelector('.cong-modal-img');
+      if (roomImg) roomImg.src = src;
+      if (modalImg) modalImg.src = src;
+    }
+
+    selType.addEventListener('change', () => {
+      updateCongPortrait(selType.value);
+    });
+    updateCongPortrait(selType.value);
+
     function syncUI() {
       if (!currentUser || !profile) {
         btnAuth.textContent = '🔑 Đăng nhập Gmail (+20 Xu)';
@@ -509,6 +525,7 @@
         coinsEl.textContent = '0';
         affEl.textContent = '0';
         rankEl.textContent = 'Người qua đường';
+        updateCongPortrait(selType.value || 'tra-cong');
         return;
       }
       btnAuth.textContent = `👤 ${profile.readerName} (Đăng xuất)`;
@@ -519,6 +536,7 @@
       inpReader.value = profile.readerName || '';
       inpCong.value = profile.congName || 'Công Bảo';
       selType.value = profile.congType || 'tra-cong';
+      updateCongPortrait(selType.value);
       const rn = document.getElementById('room-cong-name');
       const pn = document.getElementById('room-player-name');
       if (rn) rn.textContent = '👑 ' + (profile.congName || 'Công Bảo');
@@ -655,7 +673,7 @@
 
         // Update 2D Room chibi reaction + hearts burst!
         const rBubble = document.getElementById('room-cong-bubble');
-        if (rBubble) rBubble.textContent = g.vip ? `💖 “${g.name} này anh rất thích!”` : `😒 “${g.name} à? Tầm thường...”`;
+        if (rBubble) rBubble.textContent = g.vip ? `💖 “${g.name} này anh rất thích!”` : `😒 ${line}`;
         if (g.vip && window.spawnRoomHearts) window.spawnRoomHearts();
       } catch (err) {
         statusEl.textContent = 'Lỗi khi tặng quà: ' + (err.code || err.message);
