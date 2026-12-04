@@ -428,13 +428,13 @@
     const auth = getAuth(app);
 
     const GIFTS = [
-      { id: 'rose', emoji: '🌹', name: 'Bó hoa hồng tươi', price: 10, aff: 5, vip: false, tag: 'Bình dân · Công hờ hững' },
-      { id: 'milk-tea', emoji: '🧋', name: 'Trà sữa full topping', price: 20, aff: 10, vip: false, tag: 'Bình dân · Công hờ hững' },
-      { id: 'jade', emoji: '💎', name: 'Ngọc bội thượng phẩm', price: 50, aff: 25, vip: false, tag: 'Khá xịn · Vẫn hơi hờ hững' },
-      { id: 'black-card', emoji: '💳', name: 'Thẻ đen không giới hạn', price: 100, aff: 120, vip: true, tag: '✨ VIP · Công bắt đầu thích!' },
-      { id: 'supercar', emoji: '🏎️', name: 'Siêu xe phiên bản giới hạn', price: 150, aff: 200, vip: true, tag: '✨ VIP · Công cực ưng ý!' },
-      { id: 'villa', emoji: '🏰', name: 'Biệt thự ven hồ sang trọng', price: 200, aff: 320, vip: true, tag: '✨ VIP · Công ban ân sủng!' },
-      { id: 'island', emoji: '🏝️', name: 'Đảo riêng & Du thuyền', price: 500, aff: 900, vip: true, tag: '👑 CỰC PHẨM · Công mê tít!' }
+      { id: 'rose', emoji: '🌹', name: 'Bó hoa hồng tươi', price: 20, aff: 2, tier: 'cold', vip: false, tag: 'Rẻ tiền · Công cực kỳ phũ' },
+      { id: 'milk-tea', emoji: '🧋', name: 'Trà sữa full topping', price: 30, aff: 3, tier: 'cold', vip: false, tag: 'Rẻ tiền · Công cực kỳ phũ' },
+      { id: 'jade', emoji: '💎', name: 'Ngọc bội thượng phẩm', price: 100, aff: 25, tier: 'mild', vip: false, tag: 'Trung cấp · Đỡ phũ hơn chút' },
+      { id: 'black-card', emoji: '💳', name: 'Thẻ đen không giới hạn', price: 250, aff: 120, tier: 'vip', vip: true, tag: '✨ VIP · Công bắt đầu thích!' },
+      { id: 'supercar', emoji: '🏎️', name: 'Siêu xe phiên bản giới hạn', price: 500, aff: 300, tier: 'vip', vip: true, tag: '✨ VIP · Công cực ưng ý!' },
+      { id: 'villa', emoji: '🏰', name: 'Biệt thự ven hồ sang trọng', price: 1000, aff: 700, tier: 'vip', vip: true, tag: '✨ VIP · Công ban ân sủng!' },
+      { id: 'island', emoji: '🏝️', name: 'Đảo riêng & Du thuyền', price: 2000, aff: 1600, tier: 'vip', vip: true, tag: '👑 CỰC PHẨM · Chinh phục Công!' }
     ];
 
     const CONG_IMAGES = {
@@ -451,6 +451,9 @@
         cold: [
           '“Lấy mà ăn dọng đi, cút!”'
         ],
+        mild: [
+          '“{GIFT} à? Cũng tạm coi được, để trên bàn đi. Bao giờ có Thẻ đen thì hãy tính chuyện ngồi cạnh anh.”'
+        ],
         vip: [
           '“{GIFT} à? Cuối cùng cũng biết điều rồi đấy. Lại đây, hôm nay anh thưởng cho ngồi cạnh.”',
           'Khóe môi {CONG} cong lên đầy hài lòng: “Ngoan lắm {READER}, món này hợp ý anh. Tối nay ở lại đi.”'
@@ -460,6 +463,9 @@
         cold: [
           '“...” ({CONG} im lặng, khinh không muốn nói một lời.)'
         ],
+        mild: [
+          '“Ừm, {GIFT} này chất lượng cũng tạm.” {CONG} khẽ liếc qua một giây rồi lại quay đi.'
+        ],
         vip: [
           'Đôi mắt lạnh nhạt của {CONG} thoáng dịu lại, khẽ mỉm cười: “{GIFT} này rất đẹp, em có lòng rồi.”',
           '{CONG} vươn tay xoa nhẹ tóc {READER}: “Hiếm khi thấy món quà vừa mắt thế này. Cảm ơn em.”'
@@ -467,7 +473,11 @@
       },
       'ma-mi': {
         cold: [
-          '“Hoa đẹp quá, rồi cũng héo như tương lai của em vậy.”'
+          '“Hoa đẹp quá, rồi cũng héo như tương lai của em vậy.”',
+          '“{GIFT} ngọt thật đấy, tiếc là vẫn nhạt nhẽo như cuộc đời em vậy.”'
+        ],
+        mild: [
+          '{CONG} mân mê {GIFT} trên đầu ngón tay, cười nửa miệng: “Khá hơn trước một chút rồi đấy, nhưng chừng này vẫn chưa đủ mua lấy nụ cười của anh đâu.”'
         ],
         vip: [
           '{CONG} khẽ nâng cằm {READER}, nụ cười ma mị khiến người ta nghẹt thở: “{GIFT} này khiến anh rất vui... Quỳ xuống đây anh thưởng.”',
@@ -478,6 +488,9 @@
         cold: [
           '“Có cho thận thì lấy.”'
         ],
+        mild: [
+          '“Ừm... {GIFT} này đeo lên chụp ảnh cũng tàm tạm, nhưng anh vẫn thích Thẻ đen hơn cơ, đi cày tiếp đi!”'
+        ],
         vip: [
           'Mắt {CONG} sáng rực như sao: “Oa! {GIFT} thật kìa! {READER} giỏi nhất, ngoan nhất, lại đây anh thơm má một cái nè!”',
           '“Đúng là chỉ có {READER} hiểu lòng anh nhất! Có {GIFT} này anh chẳng cần làm gì cả đời luôn!”'
@@ -486,6 +499,9 @@
       'vuong-gia': {
         cold: [
           '“Ngươi nghĩ chút {GIFT} này có thể lọt vào mắt bản vương sao? Lui xuống đi.”'
+        ],
+        mild: [
+          '“{GIFT} này miễn cưỡng xứng làm đồ trang trí. Cố gắng thêm đi, đừng làm bản vương thất vọng.”'
         ],
         vip: [
           '{CONG} gật đầu đầy tán thưởng: “{GIFT} rất xứng với thân phận của anh. Từ nay em là ngoại lệ duy nhất.”',
@@ -496,6 +512,9 @@
         cold: [
           '“Em cảm ơn caca, anh thật tốt nhưng em không yêu anh đâu, vì anh là đồ nghèo khổ giữa trời đông buốt giá.”'
         ],
+        mild: [
+          '“A... {GIFT} này nhìn cũng tinh xảo lắm, em tạm nhận nhé, nhưng muốn em rung động thì caca phải cố gắng thêm nhiều nữa cơ~”'
+        ],
         vip: [
           '{CONG} khẽ đỏ tai, mỉm cười dịu dàng: “{GIFT} quý giá quá... {READER} lúc nào cũng chiều anh nhất, anh thích lắm!”',
           '{CONG} nhẹ nhàng nắm lấy tay {READER}: “Cảm ơn em đã luôn nâng niu anh như vậy.”'
@@ -504,10 +523,10 @@
     };
 
     function getRank(aff) {
-      if (aff >= 1000) return '👑 Người Được Công Ban Ân';
-      if (aff >= 400) return '💎 Ngoại Lệ Duy Nhất';
-      if (aff >= 150) return '🐕 Chó Trung Thành';
-      if (aff >= 40) return '🌸 Kẻ Theo Đuổi';
+      if (aff >= 2500) return '👑 Người Được Công Ban Ân (Chinh Phục)';
+      if (aff >= 1000) return '💎 Ngoại Lệ Duy Nhất';
+      if (aff >= 400) return '🐕 Chó Trung Thành';
+      if (aff >= 100) return '🌸 Kẻ Theo Đuổi';
       return '🚶 Người Qua Đường';
     }
 
@@ -673,7 +692,7 @@
         syncUI();
 
         const rPack = REACTIONS[profile.congType] || REACTIONS['tra-cong'];
-        const pool = g.vip ? rPack.vip : rPack.cold;
+        const pool = rPack[g.tier] || rPack.cold;
         const rawLine = pool[Math.floor(Math.random() * pool.length)];
         const line = rawLine
           .replace(/\{GIFT\}/g, g.name)
@@ -681,17 +700,19 @@
           .replace(/\{READER\}/g, profile.readerName);
 
         const stage = document.getElementById('reaction-stage');
-        stage.classList.toggle('vip', g.vip);
-        document.getElementById('react-who').textContent = g.vip
+        stage.classList.toggle('vip', g.tier === 'vip');
+        document.getElementById('react-who').textContent = g.tier === 'vip'
           ? `💖 ${profile.congName} CỰC KỲ YÊU THÍCH ${g.emoji} ${g.name.toUpperCase()}!`
-          : `😒 ${profile.congName} liếc qua ${g.emoji} ${g.name} đầy hờ hững...`;
+          : (g.tier === 'mild'
+              ? `🧐 ${profile.congName} tạm liếc qua ${g.emoji} ${g.name}...`
+              : `😒 ${profile.congName} chê thẳng mặt ${g.emoji} ${g.name}!`);
         document.getElementById('react-text').textContent = line;
         statusEl.textContent = `Đã tặng ${g.emoji} ${g.name} (-${g.price} Xu, +${g.aff} Độ Sủng)!`;
 
-        // Update 2D Room chibi reaction + hearts burst!
+        // Update 3D Room chibi reaction + hearts burst!
         const rBubble = document.getElementById('room-cong-bubble');
-        if (rBubble) rBubble.textContent = g.vip ? `💖 “${g.name} này anh rất thích!”` : `😒 ${line}`;
-        if (g.vip && window.spawnRoomHearts) window.spawnRoomHearts();
+        if (rBubble) rBubble.textContent = g.tier === 'vip' ? `💖 “${g.name} này anh rất thích!”` : (g.tier === 'mild' ? `🧐 ${line}` : `😒 ${line}`);
+        if (g.tier === 'vip' && window.spawnRoomHearts) window.spawnRoomHearts();
       } catch (err) {
         statusEl.textContent = 'Lỗi khi tặng quà: ' + (err.code || err.message);
       } finally {
@@ -782,7 +803,7 @@
         document.getElementById('modal-aff').textContent = String(aff);
         document.getElementById('modal-rank').textContent = getRank(aff);
         document.getElementById('modal-gifts').textContent = String(gifts);
-        document.getElementById('modal-aff-fill').style.width = Math.min(100, Math.max(4, Math.round((aff / 1000) * 100))) + '%';
+        document.getElementById('modal-aff-fill').style.width = Math.min(100, Math.max(4, Math.round((aff / 2500) * 100))) + '%';
         if (modal) modal.classList.add('open');
       }
       const closeBtn = document.getElementById('btn-close-modal');

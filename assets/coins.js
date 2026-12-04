@@ -36,16 +36,16 @@ let readTimer = null;
 function computeRequiredSeconds() {
   const body = document.getElementById('chapter-body') || document.querySelector('.reader-content') || document.body;
   const text = (body && body.innerText) ? body.innerText.trim() : '';
-  const words = text ? text.split(/\s+/).length : 600;
-  // Minimum 25s, scales with length (~30 words/sec fast-reading ceiling), max 60s
-  return Math.min(60, Math.max(25, Math.round(words / 30)));
+  const words = text ? text.split(/\s+/).length : 800;
+  // Strict real reading pace: ~12 words/sec, minimum 45s, up to 180s for long chapters
+  return Math.min(180, Math.max(45, Math.round(words / 12)));
 }
 
 function isScrollVerified() {
   const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
   const winH = window.innerHeight || 800;
-  if (docH <= winH + 120) return true; // very short chapter fits on one screen
-  return maxScrollRatio >= 0.82 && scrollSteps >= 3;
+  if (docH <= winH + 120) return true;
+  return maxScrollRatio >= 0.94 && scrollSteps >= 6;
 }
 
 function isReadingVerified() {
