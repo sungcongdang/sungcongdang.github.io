@@ -350,8 +350,33 @@
         </div>
       </div>
 
-      <h2 id="setup-section" style="margin:0 0 6px;font-size:1.08rem;color:#3b0764;">✨ Thiết lập tài khoản & bé Công của riêng bạn</h2>
-      <div class="profile-grid">
+      <div class="reaction-stage" id="reaction-stage">
+        <div style="font-weight:800;color:#6b21a8;" id="react-who">👑 Bé Công đang ngồi nhâm nhi trà...</div>
+        <div style="font-size:0.98rem;color:#3b0764;line-height:1.6;" id="react-text">
+          “Cày truyện tích Xu rồi bấm vào 🛒 Quầy Quà Tặng để mua quà dâng anh. Nhắc trước nhé, đồ tầm thường anh chẳng buồn liếc đâu.”
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Gift Supermarket Modal -->
+  <div class="cong-modal-backdrop" id="shop-modal">
+    <div class="cong-modal-box" style="max-width:760px;max-height:88vh;overflow-y:auto;text-align:left;">
+      <button type="button" id="btn-close-shop" style="position:absolute;top:12px;right:14px;border:none;background:none;font-size:1.3rem;cursor:pointer;color:#7e22ce;">✕</button>
+      <h2 style="margin:0 0 4px;font-size:1.18rem;color:#3b0764;">🛒 Siêu Thị Quà Tặng Sủng Công</h2>
+      <div style="font-size:0.86rem;color:#7e22ce;margin-bottom:8px;">
+        🪙 Ví Xu hiện tại: <strong id="shop-modal-coins">0</strong> · Chọn món quà để mang tới dâng cho Công Bảo ngay trong phòng!
+      </div>
+      <div class="gift-grid" id="gift-grid"></div>
+    </div>
+  </div>
+
+  <!-- Setup Cong Modal -->
+  <div class="cong-modal-backdrop" id="setup-modal">
+    <div class="cong-modal-box" style="max-width:480px;text-align:left;">
+      <button type="button" id="btn-close-setup" style="position:absolute;top:12px;right:14px;border:none;background:none;font-size:1.3rem;cursor:pointer;color:#7e22ce;">✕</button>
+      <h2 id="setup-section" style="margin:0 0 10px;font-size:1.12rem;color:#3b0764;">✨ Thiết lập tài khoản & bé Công của riêng bạn</h2>
+      <div class="profile-grid" style="grid-template-columns:1fr;gap:10px;">
         <div>
           <label class="field-label" for="inp-reader">Biệt danh của bạn</label>
           <input type="text" id="inp-reader" class="field-input" maxlength="40" placeholder="VD: Tiểu Thụ Si Tình...">
@@ -372,20 +397,10 @@
           </select>
         </div>
       </div>
-      <div style="margin-bottom:12px;">
-        <button type="button" class="btn-wp-secondary" id="btn-save-profile">💾 Lưu thiết lập bé Công</button>
+      <div style="margin-top:12px;text-align:right;">
+        <button type="button" class="btn-read" id="btn-save-profile">💾 Lưu thiết lập bé Công</button>
       </div>
-
-      <div class="reaction-stage" id="reaction-stage">
-        <div style="font-weight:800;color:#6b21a8;" id="react-who">👑 Bé Công đang ngồi nhâm nhi trà...</div>
-        <div style="font-size:0.98rem;color:#3b0764;line-height:1.6;" id="react-text">
-          “Cày truyện tích Xu rồi mang quà tới đây. Nhắc trước nhé, đồ tầm thường thì anh chẳng buồn liếc mắt đâu.”
-        </div>
-      </div>
-
-      <h2 style="margin:14px 0 4px;font-size:1.08rem;color:#3b0764;">🛍️ Cửa Hàng Vật Phẩm Tặng Công</h2>
-      <div class="gift-grid" id="gift-grid"></div>
-    </section>
+    </div>
   </div>
 
   <!-- Character Profile Modal -->
@@ -573,6 +588,8 @@
         ? `👑 Chế độ Chủ nhà (${currentUser.email}) · Ví Xu không giới hạn để test mọi tính năng!`
         : `Đã đăng nhập: ${currentUser.email} · Đọc thêm truyện để nhận +10 Xu/chương nhé!`;
       coinsEl.textContent = isOwner() ? '∞ (Chủ nhà)' : String(profile.coins || 0);
+      const smCoins = document.getElementById('shop-modal-coins');
+      if (smCoins) smCoins.textContent = isOwner() ? '∞ (Chủ nhà)' : `${profile.coins || 0} Xu`;
       affEl.textContent = String(profile.affection || 0);
       rankEl.textContent = getRank(profile.affection || 0);
       inpReader.value = profile.readerName || '';
@@ -650,6 +667,8 @@
         profile.congType = cType;
         syncUI();
         statusEl.textContent = `✨ Đã lưu bé Công "${cName}"!`;
+        const setupModalEl = document.getElementById('setup-modal');
+        if (setupModalEl) setupModalEl.classList.remove('open');
       } catch (err) {
         statusEl.textContent = 'Không lưu được: ' + (err.code || err.message);
       }
@@ -715,6 +734,11 @@
         document.getElementById('react-text').textContent = line;
         statusEl.textContent = `Đã tặng ${g.emoji} ${g.name} (-${g.price} Xu, +${g.aff} Độ Sủng)!`;
 
+        // Close shop modal & walk Chibi Thụ to Công Bảo to deliver gift!
+        const shopModalEl = document.getElementById('shop-modal');
+        if (shopModalEl) shopModalEl.classList.remove('open');
+        if (window.moveRoomPlayer) window.moveRoomPlayer(46, 54);
+
         // Update 3D Room chibi reaction + hearts burst!
         const rBubble = document.getElementById('room-cong-bubble');
         if (rBubble) rBubble.textContent = g.tier === 'vip' ? `💖 “${g.name} này anh rất thích!”` : (g.tier === 'mild' ? `🧐 ${line}` : `😒 ${line}`);
@@ -754,12 +778,30 @@
         }
       }
 
+      window.moveRoomPlayer = movePlayer;
+      const shopModal = document.getElementById('shop-modal');
+      const setupModal = document.getElementById('setup-modal');
+      function openShopModal() {
+        const smCoins = document.getElementById('shop-modal-coins');
+        if (smCoins) smCoins.textContent = isOwner() ? '∞ (Chủ nhà)' : `${(profile && profile.coins) || 0} Xu`;
+        if (shopModal) shopModal.classList.add('open');
+      }
+      function openSetupModal() {
+        if (setupModal) setupModal.classList.add('open');
+      }
+      const closeShopBtn = document.getElementById('btn-close-shop');
+      if (closeShopBtn) closeShopBtn.addEventListener('click', () => shopModal.classList.remove('open'));
+      if (shopModal) shopModal.addEventListener('click', (e) => { if (e.target === shopModal) shopModal.classList.remove('open'); });
+      const closeSetupBtn = document.getElementById('btn-close-setup');
+      if (closeSetupBtn) closeSetupBtn.addEventListener('click', () => setupModal.classList.remove('open'));
+      if (setupModal) setupModal.addEventListener('click', (e) => { if (e.target === setupModal) setupModal.classList.remove('open'); });
+
       const hudProfile = document.getElementById('hud-profile');
       const hudShop = document.getElementById('hud-shop');
       const hudSetup = document.getElementById('hud-setup');
       if (hudProfile) hudProfile.addEventListener('click', () => openCongModal());
-      if (hudShop) hudShop.addEventListener('click', () => document.getElementById('gift-grid').scrollIntoView({ behavior: 'smooth' }));
-      if (hudSetup) hudSetup.addEventListener('click', () => document.getElementById('setup-section').scrollIntoView({ behavior: 'smooth' }));
+      if (hudShop) hudShop.addEventListener('click', () => openShopModal());
+      if (hudSetup) hudSetup.addEventListener('click', () => openSetupModal());
 
       room.addEventListener('click', (e) => {
         if (e.target.closest('#actor-cong')) {
@@ -768,12 +810,12 @@
         }
         if (e.target.closest('#spot-setup')) {
           movePlayer(22, 38);
-          document.getElementById('setup-section').scrollIntoView({ behavior: 'smooth' });
+          openSetupModal();
           return;
         }
         if (e.target.closest('#spot-shop')) {
-          document.getElementById('gift-grid').scrollIntoView({ behavior: 'smooth' });
           movePlayer(22, 74);
+          openShopModal();
           return;
         }
         if (e.target.closest('#spot-books')) {
@@ -818,7 +860,7 @@
       const modalGiftBtn = document.getElementById('btn-modal-gift');
       if (modalGiftBtn) modalGiftBtn.addEventListener('click', () => {
         modal.classList.remove('open');
-        document.getElementById('gift-grid').scrollIntoView({ behavior: 'smooth' });
+        openShopModal();
       });
 
       window.spawnRoomHearts = function () {
