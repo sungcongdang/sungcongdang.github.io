@@ -395,10 +395,12 @@
             <option value="vuong-gia">👑 Vương giả kiêu ngạo, khó chiều</option>
             <option value="nhuoc-cong">🌸 Nhược công mềm mại nhưng kén chọn</option>
           </select>
+          <div id="cong-lock-note" style="font-size:0.78rem;color:#c23b6e;margin-top:4px;font-weight:700;"></div>
         </div>
       </div>
-      <div style="margin-top:12px;text-align:right;">
-        <button type="button" class="btn-read" id="btn-save-profile">💾 Lưu thiết lập bé Công</button>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-wp-secondary" id="btn-reset-game" style="display:none;">🔄 Phá đảo & Reset chọn Công mới</button>
+        <button type="button" class="btn-read" id="btn-save-profile" style="margin-left:auto;">💾 Lưu thiết lập bé Công</button>
       </div>
     </div>
   </div>
@@ -573,6 +575,40 @@
     });
     updateCongPortrait(selType.value);
 
+    function isCongLocked() {
+      if (!currentUser || !profile) return false;
+      if (isOwner()) return false; // Chủ nhà được tự do đổi để test
+      const localLock = localStorage.getItem('scd_locked_cong_' + currentUser.uid) === '1';
+      return localLock || (profile.giftsCount || 0) > 0 || (profile.affection || 0) > 0;
+    }
+
+    function syncLockUI() {
+      const lockNote = document.getElementById('cong-lock-note');
+      const resetBtn = document.getElementById('btn-reset-game');
+      const aff = (profile && profile.affection) || 0;
+      const beaten = aff >= 2500;
+      const locked = isCongLocked();
+      selType.disabled = locked;
+      if (lockNote) {
+        if (isOwner()) {
+          lockNote.textContent = '👑 Chủ nhà được tự do đổi hình mẫu & reset để test.';
+          lockNote.style.color = '#7e22ce';
+        } else if (beaten) {
+          lockNote.textContent = '🎉 Bạn đã tán đổ & phá đảo bé Công này! Có thể bấm Reset để chọn bé Công mới.';
+          lockNote.style.color = '#15803d';
+        } else if (locked) {
+          lockNote.textContent = `🔒 Đã chốt hình mẫu Công! Phải cày đủ 2.500 Độ Sủng (${aff}/2500) để phá đảo mới được reset chọn Công mới.`;
+          lockNote.style.color = '#c23b6e';
+        } else {
+          lockNote.textContent = '⚠️ Chọn thật kỹ nhé! Sau khi bấm Lưu, hình mẫu Công sẽ bị khóa cho tới khi bạn tán đổ (2.500 Độ Sủng).';
+          lockNote.style.color = '#9333ea';
+        }
+      }
+      if (resetBtn) {
+        resetBtn.style.display = (beaten || isOwner()) ? 'inline-flex' : 'none';
+      }
+    }
+
     function syncUI() {
       if (!currentUser || !profile) {
         btnAuth.textContent = '🔑 Đăng nhập Gmail (+20 Xu)';
@@ -581,6 +617,7 @@
         affEl.textContent = '0';
         rankEl.textContent = 'Người qua đường';
         updateCongPortrait(selType.value || 'tra-cong');
+        syncLockUI();
         return;
       }
       btnAuth.textContent = `👤 ${profile.readerName} (Đăng xuất)`;
@@ -596,6 +633,7 @@
       inpCong.value = profile.congName || 'Công Bảo';
       selType.value = profile.congType || 'tra-cong';
       updateCongPortrait(selType.value);
+      syncLockUI();
       const rn = document.getElementById('room-cong-name');
       const pn = document.getElementById('room-player-name');
       if (rn) rn.textContent = '👑 ' + (profile.congName || 'Công Bảo');
@@ -654,7 +692,7 @@
       }
       const rName = inpReader.value.trim().slice(0, 40) || 'Độc giả Sủng Công';
       const cName = inpCong.value.trim().slice(0, 40) || 'Công Bảo';
-      const cType = selType.value || 'tra-cong';
+      const cType = isCongLocked() ? (profile.congType || 'tra-cong') : (selType.value || 'tra-cong');
       try {
         await updateDoc(doc(db, 'users', currentUser.uid), {
           readerName: rName,
@@ -665,14 +703,41 @@
         profile.readerName = rName;
         profile.congName = cName;
         profile.congType = cType;
+        if (!isOwner()) localStorage.setItem('scd_locked_cong_' + currentUser.uid, '1');
         syncUI();
-        statusEl.textContent = `✨ Đã lưu bé Công "${cName}"!`;
+        statusEl.textContent = `✨ Đã lưu & chốt bé Công "${cName}"!`;
         const setupModalEl = document.getElementById('setup-modal');
         if (setupModalEl) setupModalEl.classList.remove('open');
       } catch (err) {
         statusEl.textContent = 'Không lưu được: ' + (err.code || err.message);
       }
     });
+
+    const btnResetGame = document.getElementById('btn-reset-game');
+    if (btnResetGame) {
+      btnResetGame.addEventListener('click', async () => {
+        if (!currentUser || !profile) return;
+        if (!isOwner() && (profile.affection || 0) < 2500) {
+          statusEl.textContent = 'Bạn cần đạt 2.500 Độ Sủng (Phá đảo) mới được reset chọn bé Công mới!';
+          return;
+        }
+        if (!confirm('Xác nhận Reset game? Độ Sủng & số quà sẽ về 0 để bạn chọn lại Hình mẫu Công mới (Ví Xu vẫn giữ nguyên).')) return;
+        try {
+          await updateDoc(doc(db, 'users', currentUser.uid), {
+            affection: 0,
+            giftsCount: 0,
+            updatedAt: serverTimestamp()
+          });
+          profile.affection = 0;
+          profile.giftsCount = 0;
+          localStorage.removeItem('scd_locked_cong_' + currentUser.uid);
+          syncUI();
+          statusEl.textContent = '🔄 Đã Reset game thành công! Bạn có thể chọn Hình mẫu Công mới ngay bây giờ.';
+        } catch (err) {
+          statusEl.textContent = 'Không reset được: ' + (err.code || err.message);
+        }
+      });
+    }
 
     const grid = document.getElementById('gift-grid');
     grid.innerHTML = GIFTS.map((g, idx) => `
