@@ -383,6 +383,7 @@
     </section>
   </div>
 
+  <script src="assets/card-export.js"></script>
   <script>
     (function () {
       const ENDINGS_KEY = 'scd_game_endings_v3';
@@ -896,11 +897,23 @@
             <p style="font-size:0.94rem;color:#3e2230;line-height:1.65;max-width:560px;margin:0 auto 14px;">${desc}</p>
             <div style="font-size:0.82rem;color:#9b5b76;margin-bottom:14px;">📸 Chụp màn hình tấm thẻ này khoe lên Fanpage hoặc Góc bình luận nhé!</div>
             <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn-read" id="btn-replay">🔄 Chơi lại săn đủ 6 kết cục</button>
+              <button type="button" class="btn-read" id="btn-download-card">📥 Tải ảnh thẻ khoe Facebook</button>
+              <button type="button" class="btn-wp-secondary" id="btn-replay">🔄 Chơi lại săn đủ 6 kết cục</button>
               <a class="btn-wp-secondary" href="index.html">📚 Quay lại đọc truyện</a>
             </div>
           </div>
         `;
+        document.getElementById('btn-download-card').addEventListener('click', () => {
+          if (window.downloadResultCardPng) {
+            window.downloadResultCardPng({
+              badge: badge,
+              title: title,
+              meta: `${roleLabel}: ${cfg.cong} × ${cfg.thu} · Độ Sủng ${sung}/100 · Độ Phũ ${phu}/100`,
+              desc: desc,
+              filename: 'the-ket-cuc-sung-cong'
+            });
+          }
+        });
         document.getElementById('btn-replay').addEventListener('click', resetGame);
       }
 

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎯 Test Gu Sủng Công · Công Khống Đảng – Sủng Công Đảng</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f7b7cd">
+  <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css?v=3">
+  <style>
+    .quiz-card {
+      background: #fff;
+      border: 1.5px solid #f2dce5;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(217, 88, 132, 0.08);
+      margin-top: 16px;
+    }
+    .quiz-progress {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #c23b6e;
+      margin-bottom: 8px;
+    }
+    .quiz-q {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #3a2630;
+      margin: 0 0 14px;
+      line-height: 1.45;
+    }
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quiz-opt {
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #f0c9d9;
+      background: #fffbfd;
+      color: #422532;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .quiz-opt:hover {
+      background: #ffeaf3;
+      border-color: #d95884;
+      transform: translateY(-1px);
+    }
+    .rec-card {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: #fff9fc;
+      border: 1.5px solid #f0d0de;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .rec-card img {
+      width: 78px;
+      height: 78px;
+      object-fit: cover;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .rec-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #3a2630;
+      margin-bottom: 4px;
+    }
+    .rec-syn {
+      font-size: 0.86rem;
+      color: #6b5360;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero-card" style="padding:22px 24px;">
+      <div class="hero-badge">✦ Công Khống Đảng ♥ Sủng Công Đảng ✦</div>
+      <h1 class="hero-title" style="font-size:1.58rem;">🎯 Test Gu Sủng Công (5 Câu Nhanh)</h1>
+      <p class="hero-sub">
+        Phân vân chưa biết đọc bộ nào trước? Trả lời nhanh 5 câu để tìm ra <strong>3 bộ truyện hợp gu bạn nhất</strong> và nhảy thẳng vào đọc ngay!
+      </p>
+    </header>
+
+    <nav class="action-pills" style="margin-top:14px;">
+      <a class="pill-btn" href="index.html">← Về Trang Chủ</a>
+      <a class="pill-btn lav" href="game-sung-cong.html">🎮 Chơi Game Sủng Công</a>
+    </nav>
+
+    <section class="quiz-card" id="quiz-box"></section>
+  </div>
+
+  <script src="data/catalog.js"></script>
+  <script>
+    (function () {
+      const QUESTIONS = [
+        {
+          q: '1. Hôm nay bạn muốn đọc thể loại nào?',
+          opts: [
+            { label: '💙 Đam mỹ Chủ công (Thụ sủng công)', tags: ['Chủ công', 'Thụ sủng công'] },
+            { label: '💖 Ngôn tình sủng nam (Nữ cường sủng nam)', tags: ['Ngôn tình sủng nam', 'Nữ sủng nam'] },
+            { label: '✨ Sao cũng được, miễn sủng nam/sủng công cực mạnh!', tags: ['Sủng công', 'Ngọt sủng'] }
+          ]
+        },
+        {
+          q: '2. Gu Công / Nam chính khiến bạn mê mẩn nhất là?',
+          opts: [
+            { label: '🖤 Tra công vô tâm / Mỹ công ma mị tàn ác', tags: ['Tra công', 'Kinh dị', 'Ngược thụ'] },
+            { label: '🌸 Mỹ công thanh lãnh / Nhược công mềm mại', tags: ['Mỹ công', 'Nhược công'] },
+            { label: '👑 Cường công điềm tĩnh / Vạn nhân mê đoàn sủng', tags: ['Cường cường', 'Đoàn sủng', 'Vạn nhân mê'] }
+          ]
+        },
+        {
+          q: '3. Bạn thích bối cảnh thế giới nào nhất?',
+          opts: [
+            { label: '🏙️ Hiện đại / Giới giải trí / Vườn trường', tags: ['Hiện đại', 'Giới giải trí', 'Vườn trường'] },
+            { label: '🦋 Trùng tộc / ABO / Xuyên nhanh', tags: ['Trùng tộc', 'ABO', 'Xuyên nhanh'] },
+            { label: '🏮 Cổ đại / Tu tiên / Kinh dị Gothic', tags: ['Cổ đại', 'Tu tiên', 'Kinh dị'] }
+          ]
+        },
+        {
+          q: '4. Độ ngọt hay độ "nặng đô" bạn đang tìm kiếm?',
+          opts: [
+            { label: '🍯 Ngọt sâu răng, 1x1 chữa lành, sủng tận trời', tags: ['Ngọt sủng', '1x1', 'HE'] },
+            { label: '🔥 Có thịt (H văn), NP hoặc Tu la tràng kịch tính', tags: ['H văn', 'NP', 'NTR'] },
+            { label: '🥀 Tâm lý ám ảnh, kinh dị hoặc ngược thụ cực đã', tags: ['Tâm lý', 'Kinh dị', 'Tra công', 'Ngược thụ'] }
+          ]
+        },
+        {
+          q: '5. Độ dài truyện bạn muốn cày lúc này?',
+          opts: [
+            { label: '⚡ Ngắn gọn đọc một lèo (Đoản văn / Trung thiên)', len: 'trung-thien' },
+            { label: '📚 Cày dài đã cái nư (Trường thiên)', len: 'truong-thien' },
+            { label: '📖 Dài ngắn không quan trọng, miễn hợp gu!', len: '' }
+          ]
+        }
+      ];
+
+      let idx = 0;
+      const pickedTags = [];
+      let pickedLen = '';
+      const box = document.getElementById('quiz-box');
+
+      function renderQ() {
+        const item = QUESTIONS[idx];
+        box.innerHTML = `
+          <div class="quiz-progress">Câu ${idx + 1} / ${QUESTIONS.length}</div>
+          <h2 class="quiz-q">${item.q}</h2>
+          <div class="quiz-opts">
+            ${item.opts.map((o, i) => `<button type="button" class="quiz-opt" data-i="${i}">${o.label}</button>`).join('')}
+          </div>
+        `;
+        box.querySelectorAll('.quiz-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const opt = item.opts[Number(btn.dataset.i)];
+            if (opt.tags) pickedTags.push(...opt.tags);
+            if (typeof opt.len === 'string') pickedLen = opt.len;
+            idx++;
+            if (idx < QUESTIONS.length) renderQ();
+            else showResult();
+          });
+        });
+      }
+
+      function showResult() {
+        const stories = (window.SCD_CATALOG && window.SCD_CATALOG.stories) || [];
+        const scored = stories.map(s => {
+          let sc = 0;
+          const stTags = (s.tags || []).map(t => t.toLowerCase());
+          pickedTags.forEach(pt => {
+            if (stTags.includes(pt.toLowerCase())) sc += 3;
+          });
+          if (pickedLen && s.length === pickedLen) sc += 2;
+          if (s.hasLocal) sc += 1;
+          return { s, sc };
+        }).sort((a, b) => b.sc - a.sc).slice(0, 3);
+
+        box.innerHTML = `
+          <div class="quiz-progress">✨ KẾT QUẢ HỢP GU CỦA BẠN ✨</div>
+          <h2 class="quiz-q">Top 3 bộ truyện sinh ra dành cho bạn:</h2>
+          ${scored.map(({ s }) => {
+            const href = s.hasLocal ? `read.html#${encodeURIComponent(s.slug)}/1` : s.wpUrl;
+            const target = s.hasLocal ? '' : ' target="_blank" rel="noopener"';
+            const btnLabel = s.hasLocal ? '📖 Đọc ngay tại web →' : '📚 Đọc tại WordPress ↗';
+            return `
+              <div class="rec-card">
+                ${s.cover ? `<img src="${s.cover}" alt="${s.title}">` : ''}
+                <div>
+                  <div class="rec-title">${s.title}</div>
+                  <div style="font-size:0.8rem;color:#9b5b76;margin-bottom:5px;">Tác giả: ${s.author} · ${(s.tags || []).slice(0, 4).map(t => '#' + t).join(' ')}</div>
+                  <div class="rec-syn">${s.synopsis}</div>
+                  <a class="btn-read" href="${href}"${target} style="padding:7px 14px;font-size:0.85rem;">${btnLabel}</a>
+                </div>
+              </div>
+            `;
+          }).join('')}
+          <div style="text-align:center;margin-top:14px;">
+            <button type="button" class="btn-wp-secondary" id="btn-retry-quiz">🔄 Làm lại bài test</button>
+          </div>
+        `;
+        document.getElementById('btn-retry-quiz').addEventListener('click', () => {
+          idx = 0;
+          pickedTags.length = 0;
+          pickedLen = '';
+          renderQ();
+        });
+      }
+
+      renderQ();
+    })();
+  </script>
+</body>
+</html>

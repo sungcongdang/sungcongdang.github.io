@@ -254,6 +254,7 @@
     </section>
   </div>
 
+  <script src="assets/card-export.js"></script>
   <script>
     (function () {
       const KEY = 'scd_mechong_endings_v1';
@@ -496,11 +497,23 @@
             ${paras.map(p => `<p>${p}</p>`).join('')}
             <div style="font-size:0.83rem;color:#7e22ce;margin:14px 0;">📸 Chụp màn hình đoản văn kết cục này khoe lên Fanpage <strong>Công Khống Đảng – Sủng Công Đảng</strong> nhé!</div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn-read" id="btn-replay">🔄 Chơi lại mở đủ 3 đoản văn</button>
+              <button type="button" class="btn-read" id="btn-download-card">📥 Tải ảnh thẻ khoe Facebook</button>
+              <button type="button" class="btn-wp-secondary" id="btn-replay">🔄 Chơi lại mở đủ 3 đoản văn</button>
               <a class="btn-wp-secondary" href="game-sung-cong.html">🎮 Sang Tuyến Nhập Vai Công</a>
             </div>
           </div>
         `;
+        document.getElementById('btn-download-card').addEventListener('click', () => {
+          if (window.downloadResultCardPng) {
+            window.downloadResultCardPng({
+              badge: badge,
+              title: title,
+              meta: 'Tuyến Mẹ Chồng – Nàng Dâu Sủng Công',
+              desc: paras.join(' '),
+              filename: 'the-ket-cuc-me-chong'
+            });
+          }
+        });
         document.getElementById('btn-replay').addEventListener('click', resetGame);
       }
 

@@ -66,6 +66,15 @@
           <button type="button" class="swatch swatch-white" data-theme="theme-white" title="Trắng tinh"></button>
           <button type="button" class="swatch swatch-dark" data-theme="theme-dark" title="Ban đêm (Dark Mode)"></button>
         </div>
+
+        <div class="tool-group" id="tts-group">
+          <button type="button" class="size-btn" id="btn-tts-toggle" style="width:auto;padding:0 12px;" title="Nghe giọng đọc chương này">🔊 Nghe đọc</button>
+          <select class="tool-select" id="tts-rate" aria-label="Tốc độ đọc" style="min-width:68px;">
+            <option value="1">1.0x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+          </select>
+        </div>
       </section>
 
       <!-- Smart Grouped Table of Contents -->
@@ -765,6 +774,45 @@
       document.getElementById('toc-search').addEventListener('input', () => {
         if (storyData) renderTocGrid(storyData);
       });
+
+      // Browser TTS (Nghe đọc chương này — 0đ)
+      (function initTts() {
+        const btn = document.getElementById('btn-tts-toggle');
+        const rateSel = document.getElementById('tts-rate');
+        if (!btn) return;
+        if (!('speechSynthesis' in window)) {
+          const grp = document.getElementById('tts-group');
+          if (grp) grp.style.display = 'none';
+          return;
+        }
+        let speaking = false;
+        function stopSpeak() {
+          window.speechSynthesis.cancel();
+          speaking = false;
+          btn.textContent = '🔊 Nghe đọc';
+        }
+        btn.addEventListener('click', () => {
+          if (speaking) { stopSpeak(); return; }
+          const contentEl = document.getElementById('chapter-content');
+          const titleEl = document.getElementById('chapter-title');
+          const rawText = ((titleEl ? titleEl.textContent : '') + '. ' + (contentEl ? contentEl.innerText : '')).trim();
+          if (!rawText) return;
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(rawText);
+          utter.lang = 'vi-VN';
+          utter.rate = parseFloat(rateSel.value) || 1;
+          const voices = window.speechSynthesis.getVoices() || [];
+          const viVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('vi'));
+          if (viVoice) utter.voice = viVoice;
+          utter.onend = () => stopSpeak();
+          utter.onerror = () => stopSpeak();
+          speaking = true;
+          btn.textContent = '⏹ Dừng đọc';
+          window.speechSynthesis.speak(utter);
+        });
+        window.addEventListener('hashchange', stopSpeak);
+        window.addEventListener('beforeunload', stopSpeak);
+      })();
 
       // Keyboard Left/Right shortcuts
       document.addEventListener('keydown', (e) => {
