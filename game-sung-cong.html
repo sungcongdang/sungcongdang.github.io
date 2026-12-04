@@ -512,10 +512,144 @@
         return 'anh';
       }
 
+      const WORLD_FLAVOR = {
+        'giai-tri': {
+          offering: 'kịch bản phim đoạt giải lớn nhất năm và chiếc nhẫn đặt riêng cho {CALL}',
+          offeringShort: 'Quà',
+          party: 'buổi tiệc giới giải trí',
+          rival: 'một tiểu minh tinh trẻ đẹp',
+          scandal: 'tung tin đồn bôi nhọ {CONG} lên hot search',
+          fix: 'mua đứt công ty truyền thông kia, phong sát toàn bộ kẻ đứng sau',
+          rivalGift: 'chìa khóa siêu xe và bó hồng đỏ rực',
+          myGift: 'cả showroom xe đó',
+          pressure: 'Công ty quản lý và giới truyền thông',
+          backup: 'công ty riêng em âm thầm lập bên ngoài'
+        },
+        'hien-dai': {
+          offering: 'chiếc đồng hồ giới hạn và quyền đứng tên căn biệt thự ven biển',
+          offeringShort: 'Quà',
+          party: 'buổi tiệc thượng lưu',
+          rival: 'một vị thiếu gia hào hoa',
+          scandal: 'tung tin đồn thất thiệt nhắm vào {CONG}',
+          fix: 'ép đối thủ phá sản chỉ trong một buổi chiều',
+          rivalGift: 'chìa khóa siêu xe và bó hồng đỏ rực',
+          myGift: 'cả bộ sưu tập siêu xe đó',
+          pressure: 'Gia tộc và hội đồng quản trị',
+          backup: 'quỹ riêng em giấu bên ngoài'
+        },
+        'vuon-truong': {
+          offering: 'hộp bánh ngọt xếp hàng cả tiếng, vở ghi chép cẩn thận và áo khoác ấm',
+          offeringShort: 'Bánh',
+          party: 'lễ hội văn nghệ trường',
+          rival: 'cậu hotboy khóa dưới',
+          scandal: 'đăng bài bôi nhọ {CONG} trên confession trường',
+          fix: 'xóa sạch bài đăng và bắt thủ phạm xin lỗi tận mặt',
+          rivalGift: 'gấu bông khổng lồ và bức thư tình viết tay',
+          myGift: 'cả tiệm bánh ngọt {CALL} thích nhất',
+          pressure: 'Gia đình và nhà trường',
+          backup: 'toàn bộ học bổng và tiền tiết kiệm em tự kiếm được'
+        },
+        'co-dai': {
+          offering: 'ấn tín vương phủ và hộp ngọc bội thượng phẩm vừa tiến cống',
+          offeringShort: 'Ngọc bội',
+          party: 'yến tiệc hoàng cung',
+          rival: 'vị công tử thế gia phong lưu',
+          scandal: 'tung lời đồn phỉ báng {CONG} khắp kinh thành',
+          fix: 'phong tỏa toàn bộ kinh thành, bắt kẻ đứng sau quỳ trước cổng phủ xin tha',
+          rivalGift: 'hộp hồng ngọc tiến cống và danh cầm tuyệt thế',
+          myGift: 'cả kho báu vương phủ',
+          pressure: 'Triều đình và tông thất',
+          backup: 'sản nghiệp bí mật em giấu ngoài biên ải'
+        },
+        'tu-tien': {
+          offering: 'linh đan ngàn năm và lệnh bài tối cao của Ma Cung',
+          offeringShort: 'Linh đan',
+          party: 'đại hội Tiên môn',
+          rival: 'vị tiên tôn tuấn mỹ',
+          scandal: 'tung tin bôi nhọ {CONG} khắp tu chân giới',
+          fix: 'quét sạch cả tông môn kẻ đó chỉ trong một đêm',
+          rivalGift: 'pháp bảo thượng cổ và bình tiên tửu ngàn năm',
+          myGift: 'cả bí cảnh thượng cổ',
+          pressure: 'Chính đạo và sư môn',
+          backup: 'bí cảnh linh thạch em cất giấu ngàn năm'
+        },
+        'trung-toc': {
+          offering: 'quyền điều động hạm đội và viên tinh hạch cấp SSS quý hiếm nhất',
+          offeringShort: 'Tinh hạch',
+          party: 'dạ tiệc Hoàng gia Đế quốc',
+          rival: 'một vị quý tộc tinh tế',
+          scandal: 'tung tin đồn xấu về {CONG} lên tinh võng',
+          fix: 'phong tỏa tinh võng và tước hết quân hàm kẻ đứng sau',
+          rivalGift: 'chiếc phi thuyền phiên bản giới hạn',
+          myGift: 'cả hạm đội chiến hạm',
+          pressure: 'Hội đồng Nguyên lão Đế quốc',
+          backup: 'tài khoản tinh tệ bí mật ở tinh hệ ngoài'
+        },
+        'abo': {
+          offering: 'lọ nước hoa ức chế đặt riêng và giấy chuyển nhượng toàn bộ cổ phần',
+          offeringShort: 'Quà',
+          party: 'buổi tiệc giới tài phiệt',
+          rival: 'một Omega quyến rũ',
+          scandal: 'tung tin đồn bôi nhọ {CONG} trong giới thượng lưu',
+          fix: 'thâu tóm toàn bộ gia tộc kẻ đó trong một đêm',
+          rivalGift: 'bộ trang sức kim cương hiếm có',
+          myGift: 'cả thương hiệu trang sức đó',
+          pressure: 'Gia tộc và hội đồng quản trị',
+          backup: 'quỹ tài sản riêng em giấu bên ngoài'
+        },
+        'xuyen-nhanh': {
+          offering: 'toàn bộ khí vận của thế giới này và chiếc nhẫn khóa linh hồn',
+          offeringShort: 'Khí vận',
+          party: 'buổi tiệc cốt truyện chính',
+          rival: 'nhân vật chính nguyên tác',
+          scandal: 'tung tin bôi nhọ {CONG} để phá vỡ nhiệm vụ',
+          fix: 'đảo ngược toàn bộ cốt truyện, nghiền nát kẻ đứng sau',
+          rivalGift: 'món bảo vật quý nhất của vị diện này',
+          myGift: 'cả thế giới này',
+          pressure: 'Quy tắc thế giới và hệ thống',
+          backup: 'toàn bộ sức mạnh em tích lũy qua trăm thế giới'
+        },
+        'kinh-di': {
+          offering: 'đóa hồng đen đẫm sương đêm và chiếc nhẫn cổ gia truyền',
+          offeringShort: 'Nhẫn cổ',
+          party: 'dạ hội mặt nạ trong lâu đài cổ',
+          rival: 'kẻ si mê sắc đẹp của {CONG}',
+          scandal: 'to gan xâm phạm lãnh địa của {CONG}',
+          fix: 'khiến kẻ to gan đó biến mất không dấu vết trong đêm',
+          rivalGift: 'bức chân dung vẽ trộm và bó hồng đỏ thẫm',
+          myGift: 'cả tòa lâu đài cổ u tối này',
+          pressure: 'Những kẻ săn đuổi trong bóng tối',
+          backup: 'lãnh địa bí mật chỉ có hai ta'
+        },
+        'tu-la': {
+          offering: 'chiếc chìa khóa căn phòng bí mật và lời thề chỉ phục tùng một mình {CALL}',
+          offeringShort: 'Quà',
+          party: 'buổi tiệc kín giới thượng lưu',
+          rival: 'một kẻ theo đuổi si tình khác',
+          scandal: 'tung tin đồn bôi nhọ {CONG}',
+          fix: 'ra tay dọn sạch kẻ đứng sau chỉ để lấy lòng {CALL}',
+          rivalGift: 'chìa khóa siêu xe và bó hồng đỏ rực',
+          myGift: 'tất cả những gì {CALL} muốn',
+          pressure: 'Gia tộc và đối thủ cạnh tranh',
+          backup: 'quỹ riêng em giấu bên ngoài'
+        }
+      };
+
       function fmt(text) {
         const c = callWord();
         const capC = c.charAt(0).toUpperCase() + c.slice(1);
+        const fl = WORLD_FLAVOR[cfg.world] || WORLD_FLAVOR['hien-dai'];
         return text
+          .replace(/\{OFFERING\}/g, fl.offering)
+          .replace(/\{OFFERING_SHORT\}/g, fl.offeringShort)
+          .replace(/\{PARTY\}/g, fl.party)
+          .replace(/\{RIVAL\}/g, fl.rival)
+          .replace(/\{SCANDAL\}/g, fl.scandal)
+          .replace(/\{FIX\}/g, fl.fix)
+          .replace(/\{RIVAL_GIFT\}/g, fl.rivalGift)
+          .replace(/\{MY_GIFT\}/g, fl.myGift)
+          .replace(/\{PRESSURE\}/g, fl.pressure)
+          .replace(/\{BACKUP\}/g, fl.backup)
           .replace(/\{CONG\}/g, cfg.cong)
           .replace(/\{THU\}/g, cfg.thu)
           .replace(/\{CALL\}/g, c)
@@ -544,10 +678,10 @@
 
       const SCENES = [
         {
-          thu: '“{CAP_CALL}, em vừa chuyển toàn bộ lợi nhuận quý này vào tài khoản của {CALL} rồi. Hôm nay {CALL} có muốn đi đâu chơi hay mua gì không?”',
+          thu: '“{CAP_CALL}, em đã chuẩn bị sẵn {OFFERING}. Hôm nay {CALL} có muốn đi đâu chơi hay cần em làm gì cho {CALL} không?”',
           choices: [
             {
-              label: '🖤 Phũ thẳng mặt: “Tiền thì anh nhận, còn người thì đứng xa ra một chút, anh đang bận.”',
+              label: '🖤 Phũ thẳng mặt: “{OFFERING_SHORT} thì anh nhận, còn người thì đứng xa ra một chút, anh đang bận.”',
               reply: 'Đáy mắt {THU} thoáng đau nhói nhưng vẫn lập tức lùi lại một bước, giọng khàn đặc: “Vâng, miễn {CALL} vui là được... {CALL} cần gì cứ gọi, em đứng ngay ngoài cửa.”',
               dSung: 14, dPhu: 22, dGhen: 10, isTra: true
             },
@@ -564,17 +698,17 @@
           ]
         },
         {
-          narrator: 'Tại buổi tiệc giới giải trí / thượng lưu, một tiểu minh tinh trẻ đẹp tiến tới ghé sát tai {CONG} cười nói thân mật. {THU} đứng cách đó vài bước, ly rượu trong tay suýt vỡ nát.',
-          thu: '{THU} bước nhanh tới, kìm nén cơn ghen tới mức đầu ngón tay run lên, giọng vẫn hạ thấp cầu khẩn: “{CAP_CALL}, về nhà với em được không?”',
+          narrator: 'Chương 2 · Tại {PARTY}, {RIVAL} tiến tới ghé sát tai {CONG} cười nói thân mật. {THU} đứng cách đó vài bước, ly rượu trong tay suýt vỡ nát.',
+          thu: '{THU} bước nhanh tới, kìm nén cơn ghen tới mức đầu ngón tay run lên, giọng vẫn hạ thấp cầu khẩn: “{CAP_CALL}, về với em được không?”',
           choices: [
             {
               label: '🖤 Cố tình phũ: “Em lấy tư cách gì quản anh? Anh thích nói chuyện với ai là việc của anh.”',
-              reply: 'Sắc mặt {THU} tái nhợt, nhưng vẫn không dám nổi giận với {CONG}, chỉ cúi đầu nhận lỗi: “Xin lỗi {CALL}... là em quá phận. Em không quản nữa, em đợi {CALL} ngoài xe nhé.”',
+              reply: 'Sắc mặt {THU} tái nhợt, nhưng vẫn không dám nổi giận với {CONG}, chỉ cúi đầu nhận lỗi: “Xin lỗi {CALL}... là em quá phận. Em không quản nữa, em đợi {CALL} ở ngoài nhé.”',
               dSung: 12, dPhu: 25, dGhen: 26, isTra: true
             },
             {
               label: '🔥 Cười khẽ trêu ghẹo: “Ghen rồi à? Hôn vào mu bàn tay anh trước mặt mọi người đi rồi anh về.”',
-              reply: 'Bất chấp hàng chục ống kính phóng viên, {THU} lập tức quỳ một gối xuống hôn lên mu bàn tay {CONG}: “Bây giờ {CALL} chịu về với em chưa?”',
+              reply: 'Bất chấp ánh mắt ngỡ ngàng của tất cả mọi người, {THU} lập tức quỳ một gối xuống hôn lên mu bàn tay {CONG}: “Bây giờ {CALL} chịu về với em chưa?”',
               dSung: 18, dPhu: 14, dGhen: 18
             },
             {
@@ -585,7 +719,7 @@
           ]
         },
         {
-          narrator: 'Một kẻ to gan tung tin đồn bôi nhọ {CONG} lên hot search. Chỉ trong 15 phút, {THU} tung tiền mua đứt công ty truyền thông kia, phong sát toàn bộ kẻ đứng sau không chừa đường sống.',
+          narrator: 'Chương 3 · Một kẻ to gan {SCANDAL}. Chỉ trong chốc lát, {THU} lập tức ra tay {FIX}.',
           thu: '{THU} vừa xử lý xong liền vội vàng chạy về, quỳ bên chân {CONG} kiểm tra xem anh có bị ảnh hưởng tâm trạng không: “Là em bảo vệ {CALL} chưa tốt...”',
           choices: [
             {
@@ -601,17 +735,17 @@
           ]
         },
         {
-          narrator: 'Chương 4 · Tu la tràng bất ngờ: Một người theo đuổi cũ giàu có không kém tìm tới tận cửa tặng {CONG} chìa khóa siêu xe và bó hồng đỏ rực.',
-          thu: '{THU} đứng ngay phía sau, khí áp quanh người hạ xuống âm độ nhưng vẫn cố nén, đưa tay ôm nhẹ eo {CONG} tuyên bố chủ quyền: “{CAP_CALL}, em mua cả showroom xe đó cho {CALL} rồi, đừng nhận đồ của người ngoài.”',
+          narrator: 'Chương 4 · Tu la tràng bất ngờ: Một người theo đuổi cũ tìm tới tận cửa tặng {CONG} {RIVAL_GIFT}.',
+          thu: '{THU} đứng ngay phía sau, khí áp quanh người hạ xuống âm độ nhưng vẫn cố nén, đưa tay ôm nhẹ eo {CONG} tuyên bố chủ quyền: “{CAP_CALL}, em chuẩn bị sẵn {MY_GIFT} cho {CALL} rồi, đừng nhận đồ của người ngoài.”',
           choices: [
             {
-              label: '🖤 Cười khẩy cầm lấy chìa khóa: “Ai chiều anh hơn thì anh nhận thôi, em ghen à?”',
+              label: '🖤 Cười khẩy cầm lấy món quà: “Ai chiều anh hơn thì anh nhận thôi, em ghen à?”',
               reply: 'Đôi mắt {THU} đỏ hoe vì ghen nhưng vẫn lập tức quỳ xuống ôm chân {CONG}: “Em chiều {CALL} nhất! {CAP_CALL} muốn gì em cũng cho, đừng nhìn người khác...”',
               dSung: 12, dPhu: 22, dGhen: 24, isTra: true
             },
             {
-              label: '😏 Đưa bó hoa cho {THU} cầm hộ: “Thế thì biểu hiện cho tốt vào, đừng để thua người ta.”',
-              reply: '{THU} lập tức ném thẳng bó hoa vào thùng rác rồi bế bổng {CONG} vào trong: “Em sẽ chứng minh cho {CALL} thấy không ai bằng em.”',
+              label: '😏 Đưa món quà cho {THU} cầm hộ: “Thế thì biểu hiện cho tốt vào, đừng để thua người ta.”',
+              reply: '{THU} lập tức ném phăng món quà kia sang một bên rồi bế bổng {CONG} vào trong: “Em sẽ chứng minh cho {CALL} thấy không ai bằng em.”',
               dSung: 16, dPhu: 10, dGhen: 16
             }
           ]
@@ -649,12 +783,12 @@
           ]
         },
         {
-          narrator: 'Chương 7 · Sóng gió lớn nhất: Gia tộc / công ty gây sức ép bắt {THU} phải rời xa {CONG}, nếu không sẽ cắt đứt toàn bộ quyền thừa kế và sự nghiệp.',
-          thu: '{THU} không chớp mắt lấy một cái, thẳng tay ký giấy từ bỏ tất cả rồi quay về quỳ trước mặt {CONG}: “Mất hết cũng không sao, chỉ cần {CALL} vẫn ở đây là em có cả thế giới.”',
+          narrator: 'Chương 7 · Sóng gió lớn nhất: {PRESSURE} gây sức ép bắt {THU} phải rời xa {CONG}, nếu không sẽ tước đoạt toàn bộ địa vị và quyền lực.',
+          thu: '{THU} không chớp mắt lấy một cái, thẳng tay từ bỏ tất cả rồi quay về quỳ trước mặt {CONG}: “Mất hết cũng không sao, chỉ cần {CALL} vẫn ở đây là em có cả thế giới.”',
           choices: [
             {
-              label: '🖤 Hơi nhướng mày: “Mất hết rồi thì lấy gì nuôi anh? Đúng là đồ ngốc.”',
-              reply: '{THU} bật cười đầy tự tin, lấy ra một tấm thẻ khác: “{CAP_CALL} yên tâm, quỹ riêng em giấu bên ngoài đủ nuôi {CALL} tiêu xài mười đời không hết!”',
+              label: '🖤 Hơi nhướng mày: “Mất hết rồi thì lấy gì chiều anh? Đúng là đồ ngốc.”',
+              reply: '{THU} bật cười đầy tự tin, hôn nhẹ lên tay {CONG}: “{CAP_CALL} yên tâm, {BACKUP} đủ để nuôi {CALL} sung sướng mười đời không hết!”',
               dSung: 18, dPhu: 16, dGhen: 8, isTra: true
             },
             {
