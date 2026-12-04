@@ -532,6 +532,10 @@
 
     let currentUser = null;
     let profile = null;
+    const OWNER_EMAIL = 'anhnv.131013@gmail.com';
+    function isOwner() {
+      return !!(currentUser && currentUser.email && currentUser.email.toLowerCase() === OWNER_EMAIL);
+    }
 
     const btnAuth = document.getElementById('btn-auth');
     const greetEl = document.getElementById('user-greeting');
@@ -565,8 +569,10 @@
         return;
       }
       btnAuth.textContent = `👤 ${profile.readerName} (Đăng xuất)`;
-      greetEl.textContent = `Đã đăng nhập: ${currentUser.email} · Đọc thêm truyện để nhận +10 Xu/chương nhé!`;
-      coinsEl.textContent = String(profile.coins || 0);
+      greetEl.textContent = isOwner()
+        ? `👑 Chế độ Chủ nhà (${currentUser.email}) · Ví Xu không giới hạn để test mọi tính năng!`
+        : `Đã đăng nhập: ${currentUser.email} · Đọc thêm truyện để nhận +10 Xu/chương nhé!`;
+      coinsEl.textContent = isOwner() ? '∞ (Chủ nhà)' : String(profile.coins || 0);
       affEl.textContent = String(profile.affection || 0);
       rankEl.textContent = getRank(profile.affection || 0);
       inpReader.value = profile.readerName || '';
@@ -670,14 +676,14 @@
         return;
       }
       const g = GIFTS[Number(btn.dataset.gidx)];
-      if ((profile.coins || 0) < g.price) {
+      if (!isOwner() && (profile.coins || 0) < g.price) {
         statusEl.textContent = `Thiếu Xu rồi! Cần ${g.price} Xu (bạn đang có ${profile.coins || 0} Xu) — quay lại cày thêm vài chương nhé!`;
         return;
       }
 
       btn.disabled = true;
       try {
-        const nextCoins = (profile.coins || 0) - g.price;
+        const nextCoins = isOwner() ? (profile.coins || 0) : (profile.coins || 0) - g.price;
         const nextAff = (profile.affection || 0) + g.aff;
         const nextGifts = (profile.giftsCount || 0) + 1;
         await updateDoc(doc(db, 'users', currentUser.uid), {
