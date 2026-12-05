@@ -1,7 +1,7 @@
 /* =========================================================
-   SỦNG CÔNG ĐẢNG – REAL-TIME CHAPTER REACTIONS & COMMENTS
-   Powered by Google Cloud Firestore (Zero Ads, No Login Required for Readers,
-   Verified Google Auth Badge & Moderation for Owner Nguyễn Anh)
+   SỦNG CÔNG ĐẢNG – REAL-TIME CHAPTER REACTIONS, COMMENTS (+3 XU)
+   & ANTI-SPAM STORY REVIEWS (+100 XU)
+   Powered by Google Cloud Firestore
    ========================================================= */
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
 import {
@@ -28,7 +28,6 @@ import {
   onAuthStateChanged
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
 
-// Firebase Web Config (sung-cong-dang-web, Cloud Firestore asia-southeast1)
 const FIREBASE_CONFIG = window.SCD_FIREBASE_CONFIG || {
   apiKey: 'AIzaSyCPp57c4DvJqmCnJTqHj5a_9xrrjZSVcWI',
   authDomain: 'sung-cong-dang-web.firebaseapp.com',
@@ -37,7 +36,6 @@ const FIREBASE_CONFIG = window.SCD_FIREBASE_CONFIG || {
 };
 
 const OWNER_EMAIL = 'anhnv.131013@gmail.com';
-// Optional Google Apps Script Web App URL to email owner on new reader comments
 const NOTIFY_WEBHOOK_URL = window.SCD_NOTIFY_WEBHOOK_URL || '';
 const PROFILE_KEY = 'scd_commenter_profile_v1';
 const LIKED_CMT_KEY = 'scd_liked_comments_v1';
@@ -52,6 +50,18 @@ const REACTIONS = [
   { key: 'cry', emoji: '😭', label: 'Khóc lụt' },
   { key: 'laugh', emoji: '😂', label: 'Cười xỉu' }
 ];
+
+const REVIEW_TAGS = [
+  '#GuCôngĐỉnhChóp',
+  '#ThụSiTìnhCưngCông',
+  '#BảnEditMượtMà',
+  '#CốtTruyệnCuốn',
+  '#ĐọcQuắnQuéо',
+  '#ĐángCàyĐiCàyLại'
+];
+
+// Prefix marker stored inside chapterTitle so we stay 100% compatible with strict Firestore Comment schema
+const REVIEW_TITLE_PREFIX = '🌟 REVIEW';
 
 let app = null;
 let db = null;
@@ -71,12 +81,16 @@ if (isConfigured) {
 let currentSlug = '';
 let currentChId = 1;
 let currentChTitle = '';
-let activeTab = 'chapter'; // 'chapter' | 'story'
-let replyTarget = null;    // { id, authorName }
+let currentStoryTitle = '';
+let currentTotalChapters = 1;
+let activeTab = 'chapter'; // 'chapter' | 'reviews' | 'story'
+let replyTarget = null;
 let currentUser = null;
 let unsubComments = null;
 let unsubReactions = null;
 let lastPostTs = 0;
+let selectedStars = 5;
+let selectedReviewTags = new Set(['#GuCôngĐỉnhChóp', '#ThụSiTìnhCưngCông']);
 
 let savedProfile = { name: '', avatar: '🌸' };
 try {
@@ -115,6 +129,307 @@ function isVerifiedOwner() {
   return Boolean(currentUser && currentUser.email && currentUser.email.toLowerCase() === OWNER_EMAIL);
 }
 
+function isReviewDoc(docItem) {
+  if (!docItem) return false;
+  const ct = String(docItem.chapterTitle || '');
+  return (Number(docItem.chapterId) === 0 && ct.startsWith('🌟')) || ct.startsWith(REVIEW_TITLE_PREFIX);
+}
+
+/* =========================================================
+   ANTI-SPAM & QUALITY VALIDATORS (Comments +3 Xu & Reviews +100 Xu)
+   ========================================================= */
+const VN_VOWEL_RE = /[aàảãáạăằẳẵắặâầẩẫấậeèẻẽéẹêềểễếệiìỉĩíịoòỏõóọôồổỗốộơờởỡớợuùủũúụưừửữứựyỳỷỹýỵ]/i;
+
+function extractMeaningfulWords(text) {
+  const cleaned = String(text || '')
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .trim();
+  if (!cleaned) return [];
+  return cleaned.split(/\s+/).filter(w => w.length >= 1);
+}
+
+function hasKeyboardSmashOrRepeatChar(text) {
+  // e.g. "aaaaaaaaa", "11111111", "asdfghjkl", "qwertyuiop"
+  if (/(.)\1{5,}/u.test(text)) return true;
+  if (/(asdf|qwer|zxcv|hjkl|jkl;|123456|09876)/i.test(text)) return true;
+  return false;
+}
+
+function validateMeaningfulComment(text) {
+  const raw = String(text || '').trim();
+  if (raw.length < 12) return { ok: false, reason: 'short' };
+  if (hasKeyboardSmashOrRepeatChar(raw)) return { ok: false, reason: 'smash' };
+  const words = extractMeaningfulWords(raw);
+  if (words.length < 4) return { ok: false, reason: 'few_words' };
+  const vowelWords = words.filter(w => VN_VOWEL_RE.test(w));
+  if (vowelWords.length < 3) return { ok: false, reason: 'gibberish' };
+  const unique = new Set(words.map(w => w.toLowerCase()));
+  if (unique.size < 3) return { ok: false, reason: 'repeat' };
+  return { ok: true, wordCount: words.length };
+}
+
+function checkCopiedFromChapter(reviewText) {
+  const chEl = document.getElementById('chapter-content');
+  if (!chEl) return false;
+  const chNorm = (chEl.innerText || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (chNorm.length < 80) return false;
+
+  const revNorm = String(reviewText || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (revNorm.length < 50) return false;
+
+  // Check sliding 55-char chunks from the review against chapter body
+  const step = Math.max(20, Math.floor(revNorm.length / 6));
+  for (let i = 0; i + 55 <= revNorm.length; i += step) {
+    const slice = revNorm.slice(i, i + 55).trim();
+    if (slice.length >= 48 && chNorm.includes(slice)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function evaluateReviewQuality(partChar, partFeel) {
+  const cText = String(partChar || '').trim();
+  const fText = String(partFeel || '').trim();
+  const combined = (cText + ' ' + fText).trim();
+  const words = extractMeaningfulWords(combined);
+  const wordCount = words.length;
+  const minWords = 80;
+
+  const cWords = extractMeaningfulWords(cText).length;
+  const fWords = extractMeaningfulWords(fText).length;
+
+  if (wordCount === 0) {
+    return {
+      ok: false,
+      wordCount: 0,
+      minWords,
+      pct: 0,
+      reason: 'Hãy chia sẻ ấn tượng về nhân vật (Công/Thụ) và cảm nhận bộ truyện (tối thiểu 80 từ) để nhận +100 Xu nhé!'
+    };
+  }
+
+  if (hasKeyboardSmashOrRepeatChar(combined)) {
+    return {
+      ok: false,
+      wordCount,
+      minWords,
+      pct: Math.min(95, Math.round((wordCount / minWords) * 100)),
+      reason: '⚠️ Phát hiện chuỗi ký tự lặp hoặc gõ phím ngẫu nhiên (như "aaaaaa", "asdf..."). Bạn viết câu chữ tự nhiên nhé!'
+    };
+  }
+
+  // Check gibberish / non-Vietnamese consonant mash or excessively long fake tokens
+  const longFakeWord = words.find(w => w.length > 14);
+  const vowelWords = words.filter(w => VN_VOWEL_RE.test(w));
+  if (longFakeWord || (wordCount >= 10 && vowelWords.length / wordCount < 0.72)) {
+    return {
+      ok: false,
+      wordCount,
+      minWords,
+      pct: Math.min(95, Math.round((wordCount / minWords) * 100)),
+      reason: '⚠️ Phát hiện từ ngữ không rõ nghĩa tiếng Việt. Vui lòng viết cảm nhận thật bằng tiếng Việt có dấu nhé!'
+    };
+  }
+
+  if (checkCopiedFromChapter(combined)) {
+    return {
+      ok: false,
+      wordCount,
+      minWords,
+      pct: Math.min(95, Math.round((wordCount / minWords) * 100)),
+      reason: '🚫 Phát hiện đoạn văn chép trực tiếp từ nội dung chương truyện! Hãy viết cảm nhận bằng lời của riêng bạn nhé.'
+    };
+  }
+
+  // Anti copy-paste repeat within the review itself
+  const lowerWords = words.map(w => w.toLowerCase());
+  const uniqueWords = new Set(lowerWords);
+  const uniqueRatio = wordCount > 0 ? uniqueWords.size / wordCount : 1;
+  if (wordCount >= 25 && uniqueRatio < 0.42) {
+    return {
+      ok: false,
+      wordCount,
+      minWords,
+      pct: Math.min(95, Math.round((wordCount / minWords) * 100)),
+      reason: '⚠️ Nội dung bị lặp lại từ ngữ / câu văn quá nhiều. Hãy chia sẻ đa dạng chi tiết hơn nhé!'
+    };
+  }
+
+  if (cWords < 25) {
+    return {
+      ok: false,
+      wordCount,
+      minWords,
+      pct: Math.min(95, Math.round((wordCount / minWords) * 100)),
+      reason: `✍️ Mục 1 (Ấn tượng về Công / Thụ & tình tiết) cần ít nhất 25 từ (hiện có ${cWords} từ).`
+    };
+  }
+
+  if (fWords < 25) {
+    return {
+      ok: false,
+      wordCount,
+      minWords,
+      pct: Math.min(95, Math.round((wordCount / minWords) * 100)),
+      reason: `✍️ Mục 2 (Đánh giá chung & đề cử) cần ít nhất 25 từ (hiện có ${fWords} từ).`
+    };
+  }
+
+  if (wordCount < minWords) {
+    return {
+      ok: false,
+      wordCount,
+      minWords,
+      pct: Math.min(98, Math.round((wordCount / minWords) * 100)),
+      reason: `📝 Cần viết thêm ${minWords - wordCount} từ nữa (hiện đạt ${wordCount}/${minWords} từ) để mở khóa thưởng +100 Xu!`
+    };
+  }
+
+  return {
+    ok: true,
+    wordCount,
+    minWords,
+    pct: 100,
+    reason: `✅ Bài Review đạt chuẩn chất lượng (${wordCount} từ, từ vựng phong phú) — sẵn sàng đăng & nhận +100 Xu!`
+  };
+}
+
+function updateCommentRewardHint() {
+  const hintEl = document.getElementById('cmt-coin-hint');
+  const submitBtn = document.getElementById('btn-submit-cmt');
+  const revOpenBtn = document.getElementById('btn-open-review-modal');
+  const topRevBtn = document.getElementById('btn-header-review');
+
+  const coinsApi = window.SCDCoins;
+  const summary = coinsApi ? coinsApi.getProfileSummary() : { loggedIn: false };
+  const claimedCmt = coinsApi ? coinsApi.hasClaimedComment(currentSlug, currentChId) : false;
+  const revElig = coinsApi ? coinsApi.getReviewEligibility(currentSlug, currentTotalChapters) : { alreadyReviewed: false };
+
+  if (submitBtn) {
+    submitBtn.textContent = (!summary.loggedIn || !claimedCmt)
+      ? 'Gửi bình luận (+3 Xu) ✨'
+      : 'Gửi bình luận ✨';
+  }
+
+  if (hintEl) {
+    if (!summary.loggedIn) {
+      hintEl.innerHTML = '🪙 <em>Mẹo: Đăng nhập Gmail ở thanh Tích Xu phía trên để nhận <strong>+3 Xu</strong> khi bình luận chương và <strong>+100 Xu</strong> khi viết Review bộ truyện!</em>';
+    } else if (claimedCmt) {
+      hintEl.innerHTML = '✅ <em>Bạn đã nhận +3 Xu bình luận ở chương này rồi — vẫn thoải mái tám chuyện tiếp nhé!</em>';
+    } else {
+      hintEl.innerHTML = '🪙 <em>Bình luận cảm nhận tử tế (từ 4 từ trở lên) nhận ngay <strong>+3 Xu</strong> cho chương này!</em>';
+    }
+  }
+
+  const revBtnLabel = revElig.alreadyReviewed
+    ? '🌟 Viết thêm Review (Đã nhận +100 Xu)'
+    : '🌟 Viết Review (+100 Xu)';
+  if (revOpenBtn) revOpenBtn.textContent = revBtnLabel;
+  if (topRevBtn) topRevBtn.textContent = revBtnLabel;
+}
+
+window.addEventListener('scd-wallet-updated', () => {
+  updateCommentRewardHint();
+  syncReviewModalEligibility();
+});
+
+function syncReviewModalEligibility() {
+  const box = document.getElementById('rev-elig-banner');
+  const submitBtn = document.getElementById('btn-submit-review');
+  if (!box) return;
+
+  const coinsApi = window.SCDCoins;
+  const elig = coinsApi
+    ? coinsApi.getReviewEligibility(currentSlug, currentTotalChapters)
+    : { loggedIn: false, alreadyReviewed: false, effectiveRead: 0, requiredChapters: 1, canClaimReward: false };
+
+  if (!elig.loggedIn) {
+    box.className = 'rev-elig-banner warn';
+    box.innerHTML = `
+      <div>🔑 <strong>Chưa đăng nhập Gmail:</strong> Bạn hãy đăng nhập để hệ thống cộng thẳng <strong>+100 Xu</strong> vào ví Nuôi Công sau khi đăng Review nhé!</div>
+      <button type="button" class="btn-read" id="btn-rev-login" style="padding:6px 13px;font-size:0.82rem;margin-top:6px;">🔑 Đăng nhập Gmail ngay</button>
+    `;
+    const lBtn = document.getElementById('btn-rev-login');
+    if (lBtn && coinsApi) lBtn.addEventListener('click', () => coinsApi.promptLogin());
+  } else if (elig.alreadyReviewed) {
+    box.className = 'rev-elig-banner ok';
+    box.innerHTML = `✅ Bạn đã nhận <strong>+100 Xu</strong> thưởng Review cho bộ truyện này rồi! Nếu muốn chia sẻ thêm cảm nhận mới, bạn vẫn có thể đăng tiếp nhé.`;
+  } else if (!elig.canClaimReward) {
+    box.className = 'rev-elig-banner warn';
+    box.innerHTML = `
+      📚 <strong>Điều kiện chống spam Review:</strong> Bạn cần đọc hoàn thành (nhận Xu đọc) ít nhất <strong>${elig.requiredChapters} chương</strong> của bộ này mới mở khóa thưởng <strong>+100 Xu</strong> (hiện bạn đã hoàn thành <strong>${elig.effectiveRead}/${elig.requiredChapters} chương</strong>). Hãy đọc đủ chương rồi quay lại gửi Review ẵm trọn 100 Xu nhé!
+    `;
+  } else {
+    box.className = 'rev-elig-banner ok';
+    box.innerHTML = `🎉 <strong>Đủ điều kiện nhận +100 Xu!</strong> Bạn đã đọc ${elig.effectiveRead} chương bộ này — hãy viết bài Review thật tâm huyết (≥ 80 từ) để rinh ngay <strong>+100 Xu</strong> mua quà VIP tặng Công Bảo nhé!`;
+  }
+
+  if (submitBtn) {
+    submitBtn.dataset.canReward = elig.canClaimReward ? '1' : '0';
+  }
+  refreshReviewQualityUI();
+}
+
+function refreshReviewQualityUI() {
+  const cEl = document.getElementById('rev-part-char');
+  const fEl = document.getElementById('rev-part-feel');
+  const barFill = document.getElementById('rev-meter-fill');
+  const meterText = document.getElementById('rev-meter-text');
+  const submitBtn = document.getElementById('btn-submit-review');
+  if (!cEl || !fEl || !barFill || !meterText || !submitBtn) return;
+
+  const q = evaluateReviewQuality(cEl.value, fEl.value);
+  barFill.style.width = q.pct + '%';
+  barFill.style.background = q.ok
+    ? 'linear-gradient(90deg, #16a34a, #10b981)'
+    : 'linear-gradient(90deg, #ec4899, #a855f7)';
+  meterText.textContent = q.reason;
+  meterText.style.color = q.ok ? '#15803d' : '#9333ea';
+
+  const coinsApi = window.SCDCoins;
+  const elig = coinsApi ? coinsApi.getReviewEligibility(currentSlug, currentTotalChapters) : { loggedIn: false, alreadyReviewed: false, canClaimReward: false };
+
+  if (!q.ok) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = `🔒 Viết đủ chuẩn để đăng Review (${q.wordCount}/80 từ)`;
+  } else if (elig.canClaimReward) {
+    submitBtn.disabled = false;
+    submitBtn.textContent = '🌟 Đăng Review & Nhận ngay +100 Xu!';
+  } else if (elig.alreadyReviewed) {
+    submitBtn.disabled = false;
+    submitBtn.textContent = '🌟 Đăng thêm Review lên Thư viện';
+  } else {
+    // Not logged in or hasn't read enough chapters: block reward-hunting spam
+    submitBtn.disabled = true;
+    submitBtn.textContent = !elig.loggedIn
+      ? '🔑 Đăng nhập Gmail ở trên để gửi Review (+100 Xu)'
+      : `📚 Đọc đủ ${elig.requiredChapters} chương bộ này để mở khóa (+100 Xu)`;
+  }
+}
+
+function openReviewModal() {
+  const modal = document.getElementById('scd-review-modal');
+  if (!modal) return;
+  const titleSpan = document.getElementById('rev-modal-story-title');
+  if (titleSpan) titleSpan.textContent = currentStoryTitle || currentSlug;
+
+  const revName = document.getElementById('rev-author-name');
+  if (revName && !revName.value.trim()) {
+    const summary = window.SCDCoins ? window.SCDCoins.getProfileSummary() : null;
+    revName.value = savedProfile.name || (summary && summary.readerName) || '';
+  }
+
+  syncReviewModalEligibility();
+  modal.classList.add('open');
+}
+
+function closeReviewModal() {
+  const modal = document.getElementById('scd-review-modal');
+  if (modal) modal.classList.remove('open');
+}
+
 function mountContainers() {
   const host = document.getElementById('scd-social-root');
   if (!host || host.dataset.mounted === '1') return;
@@ -134,13 +449,17 @@ function mountContainers() {
       </div>
     </section>
 
-    <section class="comments-section" id="comments-section" aria-label="Bình luận độc giả">
+    <section class="comments-section" id="comments-section" aria-label="Bình luận & Review độc giả">
       <div class="comments-head">
-        <h3 class="comments-heading">💬 Góc bình luận <span id="cmt-count-badge" class="badge badge-local">0</span></h3>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 class="comments-heading" style="margin:0;">💬 Bình luận &amp; Review <span id="cmt-count-badge" class="badge badge-local">0</span></h3>
+          <button type="button" class="btn-review-cta" id="btn-open-review-modal">🌟 Viết Review (+100 Xu)</button>
+        </div>
         <div class="comments-tabs">
           <button type="button" class="cmt-tab active" data-cmt-tab="chapter" id="tab-cmt-chapter">Chương này</button>
+          <button type="button" class="cmt-tab" data-cmt-tab="reviews" id="tab-cmt-reviews">🌟 Review truyện</button>
           <button type="button" class="cmt-tab" data-cmt-tab="story" id="tab-cmt-story">Toàn bộ truyện</button>
-          <button type="button" class="cmt-owner-btn" id="btn-owner-auth" title="Đăng nhập Google dành cho Chủ nhà Nguyễn Anh">🔑 Chủ nhà</button>
+          <button type="button" class="cmt-owner-btn" id="btn-owner-auth" title="Dành cho Chủ nhà quản trị bình luận">🔑 Chủ nhà</button>
         </div>
       </div>
 
@@ -155,12 +474,16 @@ function mountContainers() {
             ${AVATARS.map(a => `<button type="button" class="cmt-ava-btn ${a === savedProfile.avatar ? 'active' : ''}" data-ava="${a}">${a}</button>`).join('')}
           </div>
         </div>
-        <textarea class="cmt-textarea" id="cmt-input" maxlength="1500" placeholder="Chia sẻ cảm nhận, quắn quéo hay tám chuyện cùng nhà edit về chương này nhé..."></textarea>
+        <textarea class="cmt-textarea" id="cmt-input" maxlength="1500" placeholder="Chia sẻ cảm nhận, quắn quéo hay tám chuyện cùng nhà edit về chương này nhé (+3 Xu)..."></textarea>
+        <div id="cmt-coin-hint" style="font-size:0.79rem;color:#7e22ce;margin-top:5px;"></div>
         <div class="cmt-form-foot">
           <div class="cmt-quick-emojis" id="cmt-quick-emojis">
             ${QUICK_EMOJIS.map(e => `<button type="button" class="cmt-emo-chip" data-emo="${e}">${e}</button>`).join('')}
           </div>
-          <button type="submit" class="btn-read" id="btn-submit-cmt">Gửi bình luận ✨</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn-wp-secondary" id="btn-foot-review" style="padding:8px 13px;font-size:0.83rem;">✍️ Review bộ này (+100 Xu)</button>
+            <button type="submit" class="btn-read" id="btn-submit-cmt">Gửi bình luận (+3 Xu) ✨</button>
+          </div>
         </div>
         <div class="cmt-status-msg" id="cmt-status-msg"></div>
       </form>
@@ -169,11 +492,224 @@ function mountContainers() {
         <div class="cmt-empty">Đang tải bình luận...</div>
       </div>
     </section>
+
+    <!-- Structured Anti-Spam Story Review Modal (+100 Xu) -->
+    <div class="rev-modal-backdrop" id="scd-review-modal">
+      <div class="rev-modal-box">
+        <button type="button" class="rev-close-btn" id="btn-close-review-modal" title="Đóng">✕</button>
+        <div class="rev-modal-head">
+          <span class="rev-badge-pill">🌟 GÓC REVIEW ĐỀ CỬ · THƯỞNG NÓNG +100 XU</span>
+          <h3 style="margin:6px 0 4px;font-size:1.18rem;color:#3b0764;">✍️ Viết Review: <span id="rev-modal-story-title">Bộ truyện</span></h3>
+          <p style="margin:0;font-size:0.83rem;color:#6b21a8;line-height:1.5;">
+            Bài Review có tâm giúp các đồng đạo Sủng Công tìm được truyện hợp gu và nhận ngay <strong>+100 Xu</strong> sắm quà VIP cho Công Bảo!
+          </p>
+        </div>
+
+        <div id="rev-elig-banner" class="rev-elig-banner warn"></div>
+
+        <form id="rev-form" style="display:flex;flex-direction:column;gap:11px;margin-top:10px;">
+          <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;">
+            <input type="text" class="cmt-name-input" id="rev-author-name" maxlength="40" placeholder="Bút danh người viết Review...">
+            <div class="rev-stars" id="rev-stars" title="Chấm điểm độ ưng ý">
+              ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="rev-star-btn ${n <= 5 ? 'active' : ''}" data-star="${n}">★</button>`).join('')}
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.8rem;font-weight:800;color:#4c1d95;margin-bottom:5px;">🏷️ Điểm cộng nổi bật (chọn 1–4 tag):</div>
+            <div class="rev-tag-list" id="rev-tag-list">
+              ${REVIEW_TAGS.map(t => `<button type="button" class="rev-tag-chip ${selectedReviewTags.has(t) ? 'active' : ''}" data-rtag="${t}">${t}</button>`).join('')}
+            </div>
+          </div>
+
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:800;color:#4c1d95;margin-bottom:4px;" for="rev-part-char">
+              1️⃣ Ấn tượng về hình tượng Công / Thụ &amp; tình tiết đắt giá (tối thiểu 25 từ):
+            </label>
+            <textarea id="rev-part-char" class="cmt-textarea" style="min-height:84px;" maxlength="700" placeholder="VD: Tính cách anh Công ở bộ này đúng chuẩn mỹ cường / lạnh lùng nhưng cực kỳ cuốn ở điểm... Em Thụ si tình và chiều Công ra sao..."></textarea>
+          </div>
+
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:800;color:#4c1d95;margin-bottom:4px;" for="rev-part-feel">
+              2️⃣ Cảm nhận chung về văn phong &amp; lời nhắn đề cử cho người đọc sau (tối thiểu 25 từ):
+            </label>
+            <textarea id="rev-part-feel" class="cmt-textarea" style="min-height:84px;" maxlength="700" placeholder="VD: Nhịp truyện mượt, độ ngọt / ngược vừa vặn ra sao, hợp với những ai mê gu nào, có lưu ý gì khi nhảy hố không..."></textarea>
+          </div>
+
+          <div class="rev-quality-box">
+            <div class="rev-meter-track"><div class="rev-meter-fill" id="rev-meter-fill" style="width:0%;"></div></div>
+            <div id="rev-meter-text" style="font-size:0.79rem;font-weight:700;margin-top:5px;color:#9333ea;"></div>
+            <div style="font-size:0.73rem;color:#7e22ce;margin-top:4px;opacity:0.9;">
+              🛡️ Hệ thống tự động lọc gõ phím vô nghĩa, lặp câu &amp; chép đoạn văn trong truyện. Review rác cố tình lách luật sẽ bị xóa!
+            </div>
+          </div>
+
+          <div id="rev-status-msg" style="font-size:0.83rem;font-weight:700;color:#c23b6e;"></div>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-wp-secondary" id="btn-cancel-review">Đóng</button>
+            <button type="submit" class="btn-read" id="btn-submit-review" disabled>🔒 Viết đủ 80 từ để đăng Review</button>
+          </div>
+        </form>
+      </div>
+    </div>
   `;
 
   const nameInput = document.getElementById('cmt-name');
   const textInput = document.getElementById('cmt-input');
   nameInput.value = savedProfile.name || '';
+
+  // Open/close review modal
+  document.getElementById('btn-open-review-modal').addEventListener('click', openReviewModal);
+  document.getElementById('btn-foot-review').addEventListener('click', openReviewModal);
+  document.getElementById('btn-close-review-modal').addEventListener('click', closeReviewModal);
+  document.getElementById('btn-cancel-review').addEventListener('click', closeReviewModal);
+  document.getElementById('scd-review-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'scd-review-modal') closeReviewModal();
+  });
+
+  // Review stars & tags
+  document.getElementById('rev-stars').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-star]');
+    if (!btn) return;
+    selectedStars = Number(btn.dataset.star) || 5;
+    document.querySelectorAll('#rev-stars .rev-star-btn').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.star) <= selectedStars);
+    });
+  });
+
+  document.getElementById('rev-tag-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-rtag]');
+    if (!btn) return;
+    const tag = btn.dataset.rtag;
+    if (selectedReviewTags.has(tag)) {
+      if (selectedReviewTags.size > 1) selectedReviewTags.delete(tag);
+    } else if (selectedReviewTags.size < 4) {
+      selectedReviewTags.add(tag);
+    }
+    document.querySelectorAll('#rev-tag-list .rev-tag-chip').forEach(b => {
+      b.classList.toggle('active', selectedReviewTags.has(b.dataset.rtag));
+    });
+  });
+
+  document.getElementById('rev-part-char').addEventListener('input', refreshReviewQualityUI);
+  document.getElementById('rev-part-feel').addEventListener('input', refreshReviewQualityUI);
+
+  // Submit Structured Review (+100 Xu)
+  document.getElementById('rev-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const statusEl = document.getElementById('rev-status-msg');
+    const cEl = document.getElementById('rev-part-char');
+    const fEl = document.getElementById('rev-part-feel');
+    const revNameEl = document.getElementById('rev-author-name');
+    const submitBtn = document.getElementById('btn-submit-review');
+
+    const quality = evaluateReviewQuality(cEl.value, fEl.value);
+    if (!quality.ok) {
+      statusEl.textContent = quality.reason;
+      return;
+    }
+
+    const coinsApi = window.SCDCoins;
+    const elig = coinsApi ? coinsApi.getReviewEligibility(currentSlug, currentTotalChapters) : { loggedIn: false, alreadyReviewed: false, canClaimReward: false };
+    if (!elig.loggedIn) {
+      statusEl.textContent = '🔑 Bạn vui lòng đăng nhập Gmail trước khi gửi Review nhé!';
+      return;
+    }
+    if (!elig.alreadyReviewed && !elig.canClaimReward) {
+      statusEl.textContent = `📚 Bạn cần đọc xong ít nhất ${elig.requiredChapters} chương bộ này trước khi gửi Review nhận +100 Xu nhé!`;
+      return;
+    }
+
+    const ownerActive = isVerifiedOwner();
+    let authorName = (revNameEl.value || '').trim();
+    if (ownerActive && !authorName) authorName = 'Công Khống Đảng – Sủng Công Đảng';
+    if (!authorName) {
+      const sum = coinsApi ? coinsApi.getProfileSummary() : null;
+      authorName = (sum && sum.readerName) || 'Độc giả Sủng Công';
+    }
+    authorName = authorName.slice(0, 40);
+    savedProfile.name = authorName;
+    setLocalMap(PROFILE_KEY, savedProfile);
+    if (nameInput && !nameInput.value.trim()) nameInput.value = authorName;
+
+    const starStr = '⭐'.repeat(selectedStars);
+    const tagsArr = Array.from(selectedReviewTags);
+    const formattedBody = [
+      `${starStr} (${selectedStars}/5) · ${tagsArr.join(' ')}`,
+      `👑 Nhân vật & Tình tiết: ${cEl.value.trim()}`,
+      `💖 Cảm nhận & Đề cử: ${fEl.value.trim()}`
+    ].join('\n\n').slice(0, 1500);
+
+    const reviewChapterTitle = `${REVIEW_TITLE_PREFIX} (${selectedStars}★) · ${currentStoryTitle || currentSlug}`.slice(0, 160);
+
+    submitBtn.disabled = true;
+    statusEl.textContent = '⏳ Đang đăng bài Review & cộng thưởng Xu...';
+
+    try {
+      await addDoc(collection(db, 'comments'), {
+        storySlug: currentSlug,
+        chapterId: 0,
+        chapterTitle: reviewChapterTitle,
+        parentId: '',
+        authorName: authorName,
+        avatar: ownerActive ? '🌸' : '🌟',
+        content: formattedBody,
+        isOwner: ownerActive,
+        likes: 0,
+        createdAt: serverTimestamp()
+      });
+
+      let rewardMsg = '🌟 Đã đăng bài Review thành công!';
+      if (coinsApi && elig.canClaimReward) {
+        const res = await coinsApi.awardStoryReviewBonus(currentSlug, currentTotalChapters);
+        if (res && res.awarded) {
+          rewardMsg = `🎉 Tuyệt đỉnh! Đã đăng Review & cộng nóng +100 Xu vào ví của bạn (Ví hiện có: ${res.totalCoins} Xu)!`;
+        }
+      }
+
+      if (!ownerActive && NOTIFY_WEBHOOK_URL) {
+        fetch(NOTIFY_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            storySlug: currentSlug,
+            storyTitle: currentStoryTitle || currentSlug,
+            chapterId: 0,
+            chapterTitle: reviewChapterTitle,
+            authorName: authorName,
+            content: formattedBody,
+            url: location.href
+          })
+        }).catch(() => {});
+      }
+
+      cEl.value = '';
+      fEl.value = '';
+      statusEl.textContent = '';
+      closeReviewModal();
+
+      // Switch to Reviews tab so reader immediately sees their golden review card!
+      activeTab = 'reviews';
+      document.querySelectorAll('[data-cmt-tab]').forEach(b => {
+        b.classList.toggle('active', b.dataset.cmtTab === 'reviews');
+      });
+      subscribeComments();
+      updateCommentRewardHint();
+
+      const mainMsg = document.getElementById('cmt-status-msg');
+      if (mainMsg) {
+        mainMsg.style.color = '#15803d';
+        mainMsg.textContent = rewardMsg;
+      }
+    } catch (err) {
+      console.error('[SCDComments] Review submit error:', err);
+      statusEl.textContent = 'Không gửi được Review lúc này, bạn kiểm tra kết nối mạng rồi thử lại nhé!';
+    } finally {
+      refreshReviewQualityUI();
+    }
+  });
 
   // Avatar selector
   document.getElementById('cmt-avatars').addEventListener('click', (e) => {
@@ -218,7 +754,7 @@ function mountContainers() {
     const targetDocId = `${currentSlug}__${currentChId}`;
     const reactedMap = getLocalMap(REACTED_CH_KEY);
     const localKey = `${targetDocId}::${rKey}`;
-    if (reactedMap[localKey]) return; // 1 reaction per type per chapter per browser
+    if (reactedMap[localKey]) return;
 
     reactedMap[localKey] = 1;
     setLocalMap(REACTED_CH_KEY, reactedMap);
@@ -237,6 +773,7 @@ function mountContainers() {
   document.getElementById('btn-owner-auth').addEventListener('click', async () => {
     if (!isConfigured || !app) return;
     const msgEl = document.getElementById('cmt-status-msg');
+    msgEl.style.color = '';
     try {
       if (!auth) {
         auth = getAuth(app);
@@ -273,10 +810,11 @@ function mountContainers() {
     }
   });
 
-  // Submit comment
+  // Submit chapter comment (+3 Xu if meaningful & logged in)
   document.getElementById('cmt-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const msgEl = document.getElementById('cmt-status-msg');
+    msgEl.style.color = '';
     if (!isConfigured) {
       msgEl.textContent = 'Hệ thống bình luận đang kết nối máy chủ, bạn thử lại sau ít phút nhé!';
       return;
@@ -320,16 +858,31 @@ function mountContainers() {
         createdAt: serverTimestamp()
       });
       lastPostTs = Date.now();
+
+      // Award +3 Xu if logged in and comment is meaningful (>= 4 words, non-spam)
+      let bonusNote = '✨ Đã đăng bình luận thành công!';
+      const cmtCheck = validateMeaningfulComment(content);
+      if (window.SCDCoins && window.SCDCoins.isLoggedIn()) {
+        if (cmtCheck.ok) {
+          const res = await window.SCDCoins.awardCommentBonus(currentSlug, currentChId);
+          if (res && res.awarded) {
+            bonusNote = `🎉 Đã đăng bình luận & cộng +3 Xu vào ví (Ví hiện có: ${res.totalCoins} Xu)!`;
+            msgEl.style.color = '#15803d';
+          }
+        } else if (!window.SCDCoins.hasClaimedComment(currentSlug, currentChId)) {
+          bonusNote = '✨ Đã đăng bình luận! (Bình luận từ 4 chữ có nghĩa trở lên sẽ được cộng +3 Xu nhé!)';
+        }
+      }
+
       if (!ownerActive && NOTIFY_WEBHOOK_URL) {
         try {
-          const stObj = window.SCD_STORIES && window.SCD_STORIES[currentSlug];
           fetch(NOTIFY_WEBHOOK_URL, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               storySlug: currentSlug,
-              storyTitle: (stObj && stObj.title) || currentSlug,
+              storyTitle: currentStoryTitle || currentSlug,
               chapterId: Number(currentChId) || 0,
               chapterTitle: String(currentChTitle || ''),
               authorName: authorName,
@@ -341,8 +894,9 @@ function mountContainers() {
       }
       textInput.value = '';
       clearReplyTarget();
-      msgEl.textContent = '✨ Đã đăng bình luận thành công!';
-      setTimeout(() => { if (msgEl.textContent.includes('thành công')) msgEl.textContent = ''; }, 3000);
+      updateCommentRewardHint();
+      msgEl.textContent = bonusNote;
+      setTimeout(() => { if (msgEl.textContent === bonusNote) msgEl.textContent = ''; }, 5000);
     } catch (err) {
       console.error('[SCDComments] Submit error:', err);
       msgEl.textContent = 'Không gửi được bình luận lúc này, bạn kiểm tra mạng rồi thử lại nhé!';
@@ -350,6 +904,8 @@ function mountContainers() {
       submitBtn.disabled = false;
     }
   });
+
+  updateCommentRewardHint();
 }
 
 function clearReplyTarget() {
@@ -401,14 +957,25 @@ function renderCommentsList(docs) {
   const badgeEl = document.getElementById('cmt-count-badge');
   if (!listEl) return;
 
-  if (badgeEl) badgeEl.textContent = String(docs.length);
+  // Filter for 'reviews' tab if active
+  const filteredDocs = activeTab === 'reviews'
+    ? docs.filter(d => isReviewDoc(d) || (d.parentId && docs.some(p => p.id === d.parentId && isReviewDoc(p))))
+    : docs;
 
-  if (docs.length === 0) {
-    listEl.innerHTML = `
-      <div class="cmt-empty">
-        🌸 Chưa có bình luận nào ở mục này — bạn hãy là người đầu tiên mở bát tám chuyện cùng nhà edit nhé!
-      </div>
-    `;
+  if (badgeEl) badgeEl.textContent = String(filteredDocs.length);
+
+  if (filteredDocs.length === 0) {
+    listEl.innerHTML = activeTab === 'reviews'
+      ? `
+        <div class="cmt-empty">
+          🌟 Bộ truyện này chưa có bài Review nào — bạn hãy bấm nút <strong>“🌟 Viết Review (+100 Xu)”</strong> ở trên để mở bát nhận nóng <strong>100 Xu</strong> nhé!
+        </div>
+      `
+      : `
+        <div class="cmt-empty">
+          🌸 Chưa có bình luận nào ở mục này — bạn hãy là người đầu tiên mở bát tám chuyện (+3 Xu) cùng nhà edit nhé!
+        </div>
+      `;
     return;
   }
 
@@ -417,9 +984,9 @@ function renderCommentsList(docs) {
 
   const topLevel = [];
   const repliesByParent = new Map();
-  const byId = new Set(docs.map(d => d.id));
+  const byId = new Set(filteredDocs.map(d => d.id));
 
-  docs.forEach(d => {
+  filteredDocs.forEach(d => {
     if (d.parentId && byId.has(d.parentId)) {
       if (!repliesByParent.has(d.parentId)) repliesByParent.set(d.parentId, []);
       repliesByParent.get(d.parentId).push(d);
@@ -428,8 +995,13 @@ function renderCommentsList(docs) {
     }
   });
 
-  // Show newest top-level comments first, while replies inside each thread stay chronological
+  // Sort reviews/comments: newest first (or reviews pinned slightly higher in story tab)
   topLevel.sort((a, b) => {
+    if (activeTab === 'story') {
+      const ar = isReviewDoc(a) ? 1 : 0;
+      const br = isReviewDoc(b) ? 1 : 0;
+      if (ar !== br) return br - ar;
+    }
     const ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : Number.MAX_SAFE_INTEGER;
     const tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : Number.MAX_SAFE_INTEGER;
     return tb - ta;
@@ -437,8 +1009,10 @@ function renderCommentsList(docs) {
 
   function renderOne(item, isReply) {
     const liked = Boolean(likedMap[item.id]);
+    const isRev = !isReply && isReviewDoc(item);
     const ownerBadge = item.isOwner ? '<span class="cmt-owner-badge">🌸 Chủ nhà</span>' : '';
-    const chTag = (activeTab === 'story' && item.chapterId > 0)
+    const revBadge = isRev ? '<span class="cmt-review-badge">🌟 REVIEW ĐỀ CỬ (+100 XU)</span>' : '';
+    const chTag = (!isRev && activeTab === 'story' && item.chapterId > 0)
       ? `<button type="button" class="cmt-ch-tag" data-jump-ch="${item.chapterId}">Chương ${item.chapterId}</button>`
       : '';
     const delBtn = ownerMode
@@ -459,18 +1033,19 @@ function renderCommentsList(docs) {
       : '';
 
     return `
-      <div class="cmt-item ${item.isOwner ? 'owner-cmt' : ''}">
-        <div class="cmt-ava">${esc(item.avatar || '🌸')}</div>
+      <div class="cmt-item ${item.isOwner ? 'owner-cmt' : ''} ${isRev ? 'review-cmt' : ''}">
+        <div class="cmt-ava">${esc(item.avatar || (isRev ? '🌟' : '🌸'))}</div>
         <div class="cmt-main">
           <div class="cmt-meta">
             <span class="cmt-author">${esc(item.authorName)}</span>
+            ${revBadge}
             ${ownerBadge}
             ${chTag}
             <span class="cmt-time">· ${esc(formatRelTime(item.createdAt))}</span>
           </div>
           <div class="cmt-text">${esc(item.content)}</div>
           <div class="cmt-actions">
-            <button type="button" class="cmt-act-btn ${liked ? 'liked' : ''}" data-like-cmt="${esc(item.id)}">❤️ Thích (${Number(item.likes) || 0})</button>
+            <button type="button" class="cmt-act-btn ${liked ? 'liked' : ''}" data-like-cmt="${esc(item.id)}">❤️ Hữu ích (${Number(item.likes) || 0})</button>
             ${replyBtn}
             ${delBtn}
           </div>
@@ -482,7 +1057,6 @@ function renderCommentsList(docs) {
 
   listEl.innerHTML = topLevel.map(item => renderOne(item, false)).join('');
 
-  // Bind actions
   listEl.querySelectorAll('[data-like-cmt]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const cid = btn.dataset.likeCmt;
@@ -509,7 +1083,7 @@ function renderCommentsList(docs) {
     btn.addEventListener('click', async () => {
       const cid = btn.dataset.delCmt;
       if (!isVerifiedOwner()) return;
-      if (!confirm('Xóa bình luận này vĩnh viễn?')) return;
+      if (!confirm('Xóa bình luận / review này vĩnh viễn?')) return;
       try {
         await deleteDoc(doc(db, 'comments', cid));
       } catch (err) {
@@ -552,26 +1126,30 @@ function subscribeComments() {
 }
 
 window.SCDComments = {
-  setContext: function (slug, chId, chTitle) {
+  setContext: function (slug, chId, chTitle, storyTitle, totalChapters) {
     mountContainers();
     const changed = (currentSlug !== slug || Number(currentChId) !== Number(chId));
     currentSlug = String(slug || '');
     currentChId = Number(chId) || 1;
     currentChTitle = String(chTitle || '');
+    if (storyTitle) currentStoryTitle = String(storyTitle);
+    if (totalChapters) currentTotalChapters = Number(totalChapters) || 1;
 
     const tabCh = document.getElementById('tab-cmt-chapter');
     if (tabCh) tabCh.textContent = `Chương ${currentChId}`;
+
+    updateCommentRewardHint();
 
     if (changed) {
       clearReplyTarget();
       subscribeReactions();
       subscribeComments();
     }
-  }
+  },
+  openReviewModal
 };
 
-// Auto-sync if read.html already set pending context before module finished loading
 if (window.__scdPendingCommentCtx) {
   const ctx = window.__scdPendingCommentCtx;
-  window.SCDComments.setContext(ctx.slug, ctx.chId, ctx.chTitle);
+  window.SCDComments.setContext(ctx.slug, ctx.chId, ctx.chTitle, ctx.storyTitle, ctx.totalChapters);
 }

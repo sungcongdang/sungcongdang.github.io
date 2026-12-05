@@ -162,6 +162,7 @@
       </div>
       <div class="inbox-tabs" id="inbox-tabs">
         <button type="button" class="filter-tab active" data-mode="unreplied">🔔 Chưa trả lời</button>
+        <button type="button" class="filter-tab" data-mode="reviews">🌟 Bài Review (+100 Xu)</button>
         <button type="button" class="filter-tab" data-mode="all">💬 Tất cả bình luận</button>
         <button type="button" class="filter-tab" data-mode="owner">🌸 Bình luận của Chủ nhà</button>
       </div>
@@ -317,7 +318,9 @@
 
       const qNorm = stripVN(searchQuery);
       const visible = enriched.filter(({ item, replies, hasOwnerReply }) => {
+        const isRev = String(item.chapterTitle || '').startsWith('🌟');
         if (filterMode === 'unreplied' && hasOwnerReply) return false;
+        if (filterMode === 'reviews' && !isRev) return false;
         if (filterMode === 'owner' && !item.isOwner) return false;
         if (qNorm) {
           const sTitle = storyMap[item.storySlug] || item.storySlug;
@@ -419,7 +422,7 @@
             chapterId: Number(sendBtn.dataset.chid) || 0,
             chapterTitle: String(sendBtn.dataset.chtitle || '').slice(0, 160),
             parentId: String(parentId),
-            authorName: 'Nguyễn Anh',
+            authorName: 'Công Khống Đảng – Sủng Công Đảng',
             avatar: '🌸',
             content: content.slice(0, 1500),
             isOwner: true,

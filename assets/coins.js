@@ -374,7 +374,36 @@ onAuthStateChanged(auth, async (user) => {
     currentProfile = null;
   }
   renderClaimBar();
+  window.dispatchEvent(new CustomEvent('scd-wallet-updated', {
+    detail: { loggedIn: Boolean(currentUser), coins: currentProfile ? (currentProfile.coins || 0) : 0 }
+  }));
 });
+
+function countClaimedChaptersForStory(list, slug) {
+  if (!slug || !Array.isArray(list)) return 0;
+  const prefix = `${slug}::`;
+  let count = 0;
+  for (const item of list) {
+    if (typeof item === 'string' && item.startsWith(prefix)) count++;
+  }
+  return count;
+}
+
+function getLocalVisitedCount(slug) {
+  try {
+    const all = JSON.parse(localStorage.getItem('scd_visited_chapters') || '{}');
+    return Array.isArray(all[slug]) ? all[slug].length : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function getRequiredChaptersForReview(totalChapters) {
+  const total = Math.max(1, Number(totalChapters) || 1);
+  if (total <= 3) return 1;
+  if (total <= 8) return 2;
+  return 3;
+}
 
 window.SCDCoins = {
   setChapter(slug, chId, unlocked = true) {
@@ -395,6 +424,131 @@ window.SCDCoins = {
       updateScrollProgress();
     }
     renderClaimBar();
+  },
+
+  isLoggedIn() {
+    return Boolean(currentUser && currentProfile);
+  },
+
+  getProfileSummary() {
+    return {
+      loggedIn: Boolean(currentUser && currentProfile),
+      readerName: currentProfile ? (currentProfile.readerName || '') : '',
+      coins: currentProfile ? (Number(currentProfile.coins) || 0) : 0
+    };
+  },
+
+  promptLogin() {
+    return triggerGoogleSignIn();
+  },
+
+  hasClaimedComment(slug, chId) {
+    if (!currentProfile || !Array.isArray(currentProfile.claimedChapters)) return false;
+    return currentProfile.claimedChapters.includes(`cmt::${slug}::${Number(chId) || 0}`);
+  },
+
+  getReviewEligibility(slug, totalChapters = 1) {
+    const reqCh = getRequiredChaptersForReview(totalChapters);
+    if (!currentUser || !currentProfile) {
+      return {
+        loggedIn: false,
+        alreadyReviewed: false,
+        readCount: getLocalVisitedCount(slug),
+        requiredChapters: reqCh,
+        canClaimReward: false
+      };
+    }
+    const list = Array.isArray(currentProfile.claimedChapters) ? currentProfile.claimedChapters : [];
+    const alreadyReviewed = list.includes(`rev::${slug}`);
+    const claimedRead = countClaimedChaptersForStory(list, slug);
+    const visitedRead = getLocalVisitedCount(slug);
+    const readCount = Math.max(claimedRead, isReadingVerified() && slug === activeSlug ? 1 : 0, Math.min(visitedRead, claimedRead + 1));
+    return {
+      loggedIn: true,
+      alreadyReviewed,
+      readCount: claimedRead,
+      visitedCount: visitedRead,
+      effectiveRead: Math.max(claimedRead, (slug === activeSlug && isReadingVerified()) ? 1 : 0),
+      requiredChapters: reqCh,
+      canClaimReward: !alreadyReviewed && Math.max(claimedRead, (slug === activeSlug && isReadingVerified()) ? 1 : 0) >= reqCh
+    };
+  },
+
+  async awardCommentBonus(slug, chId) {
+    if (!currentUser || !currentProfile || !slug) {
+      return { awarded: false, reason: 'not_logged_in' };
+    }
+    const token = `cmt::${slug}::${Number(chId) || 0}`;
+    const todayPrefix = 'cmtd::' + new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10) + '::';
+    try {
+      const userRef = doc(db, 'users', currentUser.uid);
+      const snap = await getDoc(userRef);
+      const base = snap.exists() ? snap.data() : currentProfile;
+      const list = Array.isArray(base.claimedChapters) ? base.claimedChapters : [];
+      if (list.includes(token)) {
+        currentProfile = base;
+        renderClaimBar();
+        return { awarded: false, reason: 'already_claimed_chapter' };
+      }
+      const todayCount = list.filter(x => typeof x === 'string' && x.startsWith(todayPrefix)).length;
+      if (todayCount >= 15) {
+        return { awarded: false, reason: 'daily_cap_reached' };
+      }
+      const cleaned = list.filter(k => k && !String(k).startsWith('::'));
+      const nextList = [...cleaned, token, `${todayPrefix}${todayCount + 1}`].slice(-2000);
+      const nextCoins = (Number(base.coins) || 0) + 3;
+      await updateDoc(userRef, {
+        coins: nextCoins,
+        claimedChapters: nextList,
+        updatedAt: serverTimestamp()
+      });
+      currentProfile = { ...base, coins: nextCoins, claimedChapters: nextList };
+      renderClaimBar();
+      window.dispatchEvent(new CustomEvent('scd-wallet-updated', { detail: { loggedIn: true, coins: nextCoins } }));
+      return { awarded: true, coinsAdded: 3, totalCoins: nextCoins };
+    } catch (err) {
+      console.error('[SCDCoins] Comment bonus error:', err);
+      return { awarded: false, reason: 'error', message: err.code || err.message };
+    }
+  },
+
+  async awardStoryReviewBonus(slug, totalChapters = 1) {
+    if (!currentUser || !currentProfile || !slug) {
+      return { awarded: false, reason: 'not_logged_in' };
+    }
+    const token = `rev::${slug}`;
+    const reqCh = getRequiredChaptersForReview(totalChapters);
+    try {
+      const userRef = doc(db, 'users', currentUser.uid);
+      const snap = await getDoc(userRef);
+      const base = snap.exists() ? snap.data() : currentProfile;
+      const list = Array.isArray(base.claimedChapters) ? base.claimedChapters : [];
+      if (list.includes(token)) {
+        currentProfile = base;
+        renderClaimBar();
+        return { awarded: false, reason: 'already_reviewed' };
+      }
+      const claimedRead = countClaimedChaptersForStory(list, slug);
+      const effRead = Math.max(claimedRead, (slug === activeSlug && isReadingVerified()) ? 1 : 0);
+      if (effRead < reqCh) {
+        return { awarded: false, reason: 'insufficient_chapters', readCount: effRead, requiredChapters: reqCh };
+      }
+      const cleaned = list.filter(k => k && !String(k).startsWith('::'));
+      const nextList = [...cleaned, token].slice(-2000);
+      const nextCoins = (Number(base.coins) || 0) + 100;
+      await updateDoc(userRef, {
+        coins: nextCoins,
+        claimedChapters: nextList,
+        updatedAt: serverTimestamp()
+      });
+      currentProfile = { ...base, coins: nextCoins, claimedChapters: nextList };
+      renderClaimBar();
+      window.dispatchEvent(new CustomEvent('scd-wallet-updated', { detail: { loggedIn: true, coins: nextCoins } }));
+      return { awarded: true, coinsAdded: 100, totalCoins: nextCoins };
+    } catch (err) {
+      console.error('[SCDCoins] Review bonus error:', err);
+      return { awarded: false, reason: 'error', message: err.code || err.message };
+    }
   }
 };
 

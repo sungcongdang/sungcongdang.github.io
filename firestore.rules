@@ -37,9 +37,9 @@ rules_version = '2';
 //   - readerName:      string    (required, 1..40 chars) - reader display name
 //   - congName:        string    (required, 1..40 chars) - favorite gong character name
 //   - congType:        string    (required, enum: tra-cong | my-cong | ma-mi | phe-vat | vuong-gia | nhuoc-cong; locked once 'lock::cong' in claimedChapters, giftsCount > 0, or affection > 0 until reset at >= 2500) - gong archetype
-//   - coins:           int       (required, 0..1000000, == 20 on create, <= old + 10 on non-owner update, exact -cost on gift purchase) - reader coin balance
+//   - coins:           int       (required, 0..1000000, == 20 on create; on non-owner update: +0 profile/reset, +3 comment, +10 chapter/daily, +100 story review, or exact -cost on gift purchase) - reader coin balance
 //   - affection:       int       (required, 0..1000000, == 0 on create, exact +affGain on gift purchase, reset to 0 only when >= 2500) - affection points
-//   - claimedChapters: list      (required, max 2000 items) - claimed chapters, daily check-in tokens, lock::cong, and gift::<id>::<n> entries
+//   - claimedChapters: list      (required, max 2000 items) - claimed chapters, daily::, cmt::/cmtd::, rev::, lock::cong, and gift::<id>::<n> entries
 //   - giftsCount:      int       (required, 0..100000, == 0 on create, +1 per gift purchase, reset to 0 with affection at >= 2500) - total gifts sent
 //   - updatedAt:       timestamp (required, == request.time on create & update) - server update timestamp
 //
@@ -303,18 +303,38 @@ service cloud.firestore {
       return !isLocked || data.congType == old.congType;
     }
 
+    function isValidNonGiftCoinChange(old, data) {
+      return (
+               // 1. Profile save (+0 coins)
+               data.coins == old.coins
+             ) ||
+             (
+               // 2. Comment bonus (+3 coins) or 3. Chapter read / Daily check-in (+10 coins)
+               (data.coins == old.coins + 3 || data.coins == old.coins + 10) &&
+               data.claimedChapters.size() >= 1 &&
+               data.claimedChapters != old.claimedChapters
+             ) ||
+             (
+               // 4. Story Review bonus (+100 coins, must record new rev::<slug> token in claimedChapters)
+               data.coins == old.coins + 100 &&
+               data.claimedChapters.size() >= 1 &&
+               data.claimedChapters != old.claimedChapters
+             );
+    }
+
     function isValidRegularUserTransition(data) {
       let old = resource.data;
       return old.coins is int &&
              old.affection is int &&
              old.giftsCount is int &&
              old.claimedChapters is list &&
-             data.coins <= old.coins + 10 &&
+             data.coins <= old.coins + 100 &&
              isCongTypeRespectingLock(data) &&
              (
-               // Case B: No gift purchased (chapter/daily +10 Xu claim or saving profile)
+               // Case B: No gift purchased (profile save +0, comment +3, chapter/daily +10, or story review +100)
                (data.affection == old.affection &&
-                data.giftsCount == old.giftsCount) ||
+                data.giftsCount == old.giftsCount &&
+                isValidNonGiftCoinChange(old, data)) ||
                // Case A: Reset after beating 2500 affection (coins unchanged)
                (data.affection == 0 &&
                 data.giftsCount == 0 &&

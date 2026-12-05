@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Comfortaa:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=3">
+  <link rel="stylesheet" href="assets/styles.css?v=4">
 </head>
 <body class="theme-cream">
   <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
@@ -179,8 +179,8 @@
   </div>
 
   <script src="assets/views.js?v=4"></script>
-  <script type="module" src="assets/comments.js?v=2"></script>
-  <script type="module" src="assets/coins.js?v=2"></script>
+  <script type="module" src="assets/comments.js?v=3"></script>
+  <script type="module" src="assets/coins.js?v=3"></script>
   <script>
     (function () {
       const PREF_KEY = 'scd_reader_prefs';
@@ -425,8 +425,9 @@
             <div class="story-tags">${tagsHtml}</div>
             <div class="story-note">${esc(story.synopsis)}</div>
             ${warnHtml}
-            <div class="story-actions" style="margin-top:6px;">
+            <div class="story-actions" style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button type="button" class="btn-read" id="btn-start-read">${startLabel}</button>
+              <button type="button" class="btn-review-cta" id="btn-header-review">🌟 Viết Review (+100 Xu)</button>
               <a class="btn-wp-secondary" href="${esc(story.wpUrl || 'https://rockefeller1310.wordpress.com/')}" target="_blank" rel="noopener">💬 Mục lục WordPress ↗</a>
             </div>
           </div>
@@ -434,6 +435,13 @@
 
         document.getElementById('btn-start-read').addEventListener('click', () => {
           document.getElementById('chapter-top').scrollIntoView({ behavior: 'smooth' });
+        });
+        document.getElementById('btn-header-review').addEventListener('click', () => {
+          if (window.SCDComments && window.SCDComments.openReviewModal) {
+            window.SCDComments.openReviewModal();
+          } else {
+            document.getElementById('scd-social-root').scrollIntoView({ behavior: 'smooth' });
+          }
         });
 
         if (window.SCDViews) {
@@ -644,9 +652,9 @@
         renderTocGrid(storyData);
 
         if (window.SCDComments) {
-          window.SCDComments.setContext(storyData.slug, chId, ch.title);
+          window.SCDComments.setContext(storyData.slug, chId, ch.title, storyData.title, total);
         } else {
-          window.__scdPendingCommentCtx = { slug: storyData.slug, chId: chId, chTitle: ch.title };
+          window.__scdPendingCommentCtx = { slug: storyData.slug, chId: chId, chTitle: ch.title, storyTitle: storyData.title, totalChapters: total };
         }
         if (window.SCDCoins) {
           window.SCDCoins.setChapter(storyData.slug, chId, isChapterUnlocked);
