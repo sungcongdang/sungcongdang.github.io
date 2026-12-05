@@ -1725,6 +1725,188 @@ button, input, select, textarea {
   transition: width 0.25s ease;
 }
 
+/* ---------- WATTPAD-STYLE INLINE PARAGRAPH COMMENTS ---------- */
+.chapter-content p.reader-para {
+  position: relative;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chapter-content p.reader-para.para-active,
+.chapter-content p.reader-para.para-flash {
+  background: rgba(236, 72, 153, 0.1);
+  box-shadow: -4px 0 0 var(--rose);
+  padding-left: 8px;
+}
+
+.theme-dark .chapter-content p.reader-para.para-active,
+.theme-dark .chapter-content p.reader-para.para-flash {
+  background: rgba(236, 72, 153, 0.16);
+}
+
+.para-cmt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  font-family: var(--font-ui, 'Nunito', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.45;
+  vertical-align: middle;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.92);
+  transition: opacity 0.16s ease, transform 0.16s ease, background 0.16s ease;
+  text-indent: 0;
+  user-select: none;
+}
+
+/* Show "+💬" gently on hover (desktop) or tap (mobile) */
+.chapter-content p.reader-para:hover .para-cmt-btn,
+.chapter-content p.reader-para.para-tapped .para-cmt-btn,
+.chapter-content p.reader-para.para-active .para-cmt-btn {
+  opacity: 0.88;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+/* Always show cute pastel pill when paragraph already has comments! */
+.para-cmt-btn.has-cmts {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+  background: linear-gradient(135deg, #fdf2f8, #f3e8ff);
+  border-color: #f0abfc;
+  color: #a21caf;
+  box-shadow: 0 2px 7px rgba(168, 85, 247, 0.14);
+}
+
+.theme-dark .para-cmt-btn.has-cmts {
+  background: linear-gradient(135deg, #3b1d36, #2d1b46);
+  border-color: #a855f7;
+  color: #f5d0fe;
+}
+
+.para-cmt-btn:hover {
+  opacity: 1 !important;
+  transform: scale(1.06) !important;
+  border-color: var(--rose);
+  color: var(--rose);
+}
+
+/* Clean quiet mode when reader toggles off inline comments */
+body.hide-inline-cmt .para-cmt-btn {
+  display: none !important;
+}
+
+/* Slide-over Drawer (Right Panel on PC, Bottom Sheet on Mobile) */
+.para-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 12, 46, 0.42);
+  backdrop-filter: blur(2px);
+  z-index: 990;
+  display: none;
+  justify-content: flex-end;
+  align-items: stretch;
+}
+
+.para-drawer-backdrop.open {
+  display: flex;
+}
+
+.para-drawer-panel {
+  width: min(420px, 100vw);
+  height: 100%;
+  background: var(--bg-card);
+  border-left: 2px solid var(--rose-border);
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  animation: slideInRightDrawer 0.22s cubic-bezier(.22,.61,.36,1);
+}
+
+@keyframes slideInRightDrawer {
+  from { transform: translateX(100%); opacity: 0.6; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.para-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--border-soft);
+}
+
+.para-drawer-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ec4899, #9333ea);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.para-quote-box {
+  margin: 10px 0;
+  padding: 9px 12px;
+  border-left: 3.5px solid var(--rose);
+  background: var(--bg-soft);
+  border-radius: 0 11px 11px 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  font-style: italic;
+  max-height: 92px;
+  overflow-y: auto;
+}
+
+.para-cmt-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-right: 3px;
+  margin-bottom: 10px;
+}
+
+.para-cmt-form {
+  border-top: 1.5px solid var(--border-soft);
+  padding-top: 10px;
+}
+
+@media (max-width: 680px) {
+  .para-drawer-backdrop {
+    align-items: flex-end;
+  }
+  .para-drawer-panel {
+    width: 100%;
+    height: 78vh;
+    border-left: none;
+    border-top: 2px solid var(--rose-border);
+    border-radius: 22px 22px 0 0;
+    animation: slideUpBottomDrawer 0.22s cubic-bezier(.22,.61,.36,1);
+  }
+}
+
+@keyframes slideUpBottomDrawer {
+  from { transform: translateY(100%); opacity: 0.7; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
 .cmt-ava {
   width: 38px;
   height: 38px;

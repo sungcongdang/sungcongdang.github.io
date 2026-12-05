@@ -339,7 +339,11 @@
       listEl.innerHTML = visible.map(({ item, replies, hasOwnerReply }) => {
         const sTitle = storyMap[item.storySlug] || item.storySlug;
         const chHref = `read.html#${encodeURIComponent(item.storySlug)}/${item.chapterId || 1}`;
-        const chLabel = item.chapterTitle || (item.chapterId ? `Chương ${item.chapterId}` : 'Toàn bộ truyện');
+        const rawCt = String(item.chapterTitle || '');
+        const pMatch = rawCt.match(/^¶(\d+)\|\s*(.*)$/);
+        const chLabel = pMatch
+          ? `${pMatch[2] || ('Chương ' + (item.chapterId || 1))} · 💬 Đoạn #${Number(pMatch[1]) + 1}`
+          : (rawCt || (item.chapterId ? `Chương ${item.chapterId}` : 'Toàn bộ truyện'));
         const statusBadge = item.isOwner
           ? '<span class="cmt-owner-badge">🌸 Chủ nhà</span>'
           : (hasOwnerReply

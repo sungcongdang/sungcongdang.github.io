@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Comfortaa:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=4">
+  <link rel="stylesheet" href="assets/styles.css?v=5">
 </head>
 <body class="theme-cream">
   <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
@@ -74,6 +74,10 @@
             <option value="1.25">1.25x</option>
             <option value="1.5">1.5x</option>
           </select>
+        </div>
+
+        <div class="tool-group">
+          <button type="button" class="size-btn" id="btn-inline-cmt-toggle" style="width:auto;padding:0 12px;" title="Bật / Tắt bong bóng bình luận từng đoạn kiểu Wattpad">💬 Bình luận đoạn: Bật</button>
         </div>
       </section>
 
@@ -171,6 +175,10 @@
         <button type="button" class="swatch swatch-dark" data-theme="theme-dark" title="Ban đêm"></button>
       </div>
     </div>
+    <div class="pop-row">
+      <span>Bình luận đoạn</span>
+      <button type="button" class="size-btn" id="pop-inline-cmt-toggle" style="width:auto;padding:0 11px;">💬 Đang bật</button>
+    </div>
   </div>
 
   <div class="fab-stack">
@@ -179,7 +187,7 @@
   </div>
 
   <script src="assets/views.js?v=4"></script>
-  <script type="module" src="assets/comments.js?v=3"></script>
+  <script type="module" src="assets/comments.js?v=4"></script>
   <script type="module" src="assets/coins.js?v=3"></script>
   <script>
     (function () {
@@ -199,7 +207,8 @@
         size: 19,
         font: "'Nunito', sans-serif",
         lh: '1.8',
-        theme: 'theme-cream'
+        theme: 'theme-cream',
+        inlineCmt: true
       };
 
       let prefs = Object.assign({}, defaultPrefs);
@@ -228,7 +237,13 @@
         document.documentElement.style.setProperty('--reader-size', prefs.size + 'px');
         document.documentElement.style.setProperty('--reader-font', prefs.font);
         document.documentElement.style.setProperty('--reader-lh', prefs.lh);
-        document.body.className = prefs.theme || 'theme-cream';
+        const inlineOn = prefs.inlineCmt !== false;
+        document.body.className = (prefs.theme || 'theme-cream') + (inlineOn ? '' : ' hide-inline-cmt');
+
+        const btnInl = document.getElementById('btn-inline-cmt-toggle');
+        const popInl = document.getElementById('pop-inline-cmt-toggle');
+        if (btnInl) btnInl.textContent = inlineOn ? '💬 Bình luận đoạn: Bật' : '💬 Bình luận đoạn: Tắt';
+        if (popInl) popInl.textContent = inlineOn ? '💬 Đang bật' : '🚫 Đang tắt';
 
         document.getElementById('size-val').textContent = prefs.size + 'px';
         document.getElementById('pop-size-val').textContent = prefs.size + 'px';
@@ -639,10 +654,10 @@
             ? '✦ Hết chương hiện có · Cảm ơn bạn đã ủng hộ Công Khống Đảng – Sủng Công Đảng ✦'
             : `✦ Hết ${ch.title} ✦`;
 
-          contentEl.innerHTML = paras.map(p => {
+          contentEl.innerHTML = paras.map((p, pIdx) => {
             const trimmed = String(p).trim();
             const noIndent = /^([“"'\-–—•*✦❖]|Lời tác giả|Tác giả có lời|Editor|Chú thích)/i.test(trimmed);
-            return `<p class="${noIndent ? 'no-indent' : ''}">${esc(trimmed)}</p>`;
+            return `<p class="reader-para ${noIndent ? 'no-indent' : ''}" data-pidx="${pIdx}">${esc(trimmed)}</p>`;
           }).join('');
         }
 
@@ -696,9 +711,9 @@
           endMark.textContent = (currentIndex === total - 1)
             ? '✦ Hết chương hiện có · Cảm ơn bạn đã ủng hộ Công Khống Đảng – Sủng Công Đảng ✦'
             : `✦ Hết ${ch.title} ✦`;
-          contentEl.innerHTML = paras.map(p => {
+          contentEl.innerHTML = paras.map((p, pIdx) => {
             const noIndent = /^([“"'\-–—•*✦❖]|Lời tác giả|Tác giả có lời|Editor|Chú thích)/i.test(p);
-            return `<p class="${noIndent ? 'no-indent' : ''}">${esc(p)}</p>`;
+            return `<p class="reader-para ${noIndent ? 'no-indent' : ''}" data-pidx="${pIdx}">${esc(p)}</p>`;
           }).join('');
           return true;
         }
@@ -737,6 +752,9 @@
             } else {
               window.__scdPendingCoinCtx = { slug: storyData.slug, chId: chId, unlocked: nowUnlocked };
             }
+            if (window.SCDComments && window.SCDComments.refreshInlineParagraphs) {
+              window.SCDComments.refreshInlineParagraphs();
+            }
           } else {
             document.getElementById('pass-err').textContent = 'Mật khẩu chưa đúng rồi, bạn kiểm tra lại tại trang PASSWORD trên WordPress nhé!';
           }
@@ -769,6 +787,15 @@
           prefs.theme = btn.dataset.theme;
           applyPrefs();
         });
+      });
+      ['btn-inline-cmt-toggle', 'pop-inline-cmt-toggle'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', () => {
+            prefs.inlineCmt = prefs.inlineCmt === false;
+            applyPrefs();
+          });
+        }
       });
 
       // Popover & Scroll controls

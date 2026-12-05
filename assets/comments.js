@@ -87,10 +87,17 @@ let activeTab = 'chapter'; // 'chapter' | 'reviews' | 'story'
 let replyTarget = null;
 let currentUser = null;
 let unsubComments = null;
+let unsubInlineComments = null;
 let unsubReactions = null;
 let lastPostTs = 0;
 let selectedStars = 5;
 let selectedReviewTags = new Set(['#GuCôngĐỉnhChóp', '#ThụSiTìnhCưngCông']);
+
+// Wattpad-style Inline Paragraph Comments state
+let currentChapterDocs = [];
+let activeParaIndex = null;
+let inlineReplyTarget = null;
+let chapterClickBound = false;
 
 let savedProfile = { name: '', avatar: '🌸' };
 try {
@@ -133,6 +140,32 @@ function isReviewDoc(docItem) {
   if (!docItem) return false;
   const ct = String(docItem.chapterTitle || '');
   return (Number(docItem.chapterId) === 0 && ct.startsWith('🌟')) || ct.startsWith(REVIEW_TITLE_PREFIX);
+}
+
+function getParagraphIndex(docItem) {
+  if (!docItem) return null;
+  const ct = String(docItem.chapterTitle || '');
+  const m = ct.match(/^¶(\d+)\|/);
+  return m ? parseInt(m[1], 10) : null;
+}
+
+function getCleanChapterTitle(docItem) {
+  if (!docItem) return '';
+  return String(docItem.chapterTitle || '').replace(/^¶\d+\|\s*/, '');
+}
+
+function getParagraphEl(pIdx) {
+  const contentEl = document.getElementById('chapter-content');
+  if (!contentEl) return null;
+  return contentEl.querySelector(`p[data-pidx="${pIdx}"]`);
+}
+
+function getParagraphRawText(pIdx) {
+  const pEl = getParagraphEl(pIdx);
+  if (!pEl) return '';
+  const clone = pEl.cloneNode(true);
+  clone.querySelectorAll('.para-cmt-btn').forEach(b => b.remove());
+  return (clone.textContent || '').trim();
 }
 
 /* =========================================================
@@ -553,6 +586,45 @@ function mountContainers() {
         </form>
       </div>
     </div>
+
+    <!-- Wattpad-style Inline Paragraph Comments Drawer -->
+    <div class="para-drawer-backdrop" id="scd-para-drawer">
+      <aside class="para-drawer-panel" aria-label="Bình luận đoạn văn">
+        <div class="para-drawer-head">
+          <div>
+            <span class="para-drawer-badge" id="para-drawer-badge">💬 Đoạn #1</span>
+            <span style="font-size:0.78rem;color:#7e22ce;font-weight:700;margin-left:6px;" id="para-drawer-count">0 bình luận</span>
+          </div>
+          <button type="button" class="rev-close-btn" id="btn-close-para-drawer" style="position:static;" title="Đóng ngăn bình luận">✕</button>
+        </div>
+
+        <blockquote class="para-quote-box" id="para-drawer-quote"></blockquote>
+
+        <div class="para-cmt-list" id="para-drawer-list">
+          <div class="cmt-empty">Chưa có ai bình luận ở câu này — mở bát hú hét ngay thôi! 🌸</div>
+        </div>
+
+        <form class="para-cmt-form" id="para-cmt-form">
+          <div class="cmt-reply-banner" id="para-reply-banner">
+            <span id="para-reply-text">Đang trả lời...</span>
+            <button type="button" class="cmt-act-btn" id="btn-cancel-para-reply">✕ Hủy</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" class="cmt-name-input" id="para-cmt-name" maxlength="40" placeholder="Biệt danh của bạn..." style="flex:1;padding:7px 11px;font-size:0.84rem;">
+          </div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <textarea id="para-cmt-input" class="cmt-textarea" style="min-height:60px;flex:1;font-size:0.88rem;padding:8px 11px;" maxlength="1000" placeholder="Gào thét / thả cảm nhận ngay tại đoạn này (+3 Xu)..."></textarea>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap;">
+            <div class="cmt-quick-emojis" id="para-quick-emojis">
+              ${['❤️', '🥰', '😭', '🔥', '😂', '👑'].map(e => `<button type="button" class="cmt-emo-chip" data-pemo="${e}">${e}</button>`).join('')}
+            </div>
+            <button type="submit" class="btn-read" id="btn-submit-para-cmt" style="padding:7px 14px;font-size:0.84rem;">Gửi (+3 Xu) ✨</button>
+          </div>
+          <div id="para-cmt-status" style="font-size:0.78rem;font-weight:700;color:#c23b6e;margin-top:5px;"></div>
+        </form>
+      </aside>
+    </div>
   `;
 
   const nameInput = document.getElementById('cmt-name');
@@ -905,6 +977,122 @@ function mountContainers() {
     }
   });
 
+  // Bind Inline Paragraph Drawer events
+  document.getElementById('btn-close-para-drawer').addEventListener('click', closeParaDrawer);
+  document.getElementById('scd-para-drawer').addEventListener('click', (e) => {
+    if (e.target.id === 'scd-para-drawer') closeParaDrawer();
+  });
+  document.getElementById('btn-cancel-para-reply').addEventListener('click', clearInlineReplyTarget);
+
+  document.getElementById('para-quick-emojis').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pemo]');
+    if (!btn) return;
+    const pInput = document.getElementById('para-cmt-input');
+    if (!pInput) return;
+    const emo = btn.dataset.pemo;
+    const start = pInput.selectionStart || pInput.value.length;
+    const end = pInput.selectionEnd || pInput.value.length;
+    pInput.value = pInput.value.slice(0, start) + emo + pInput.value.slice(end);
+    pInput.focus();
+    pInput.selectionStart = pInput.selectionEnd = start + emo.length;
+  });
+
+  document.getElementById('para-cmt-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (activeParaIndex === null) return;
+    const pInput = document.getElementById('para-cmt-input');
+    const pName = document.getElementById('para-cmt-name');
+    const pStatus = document.getElementById('para-cmt-status');
+    const pSubmit = document.getElementById('btn-submit-para-cmt');
+    pStatus.style.color = '#c23b6e';
+
+    const content = (pInput.value || '').trim();
+    if (!content) {
+      pStatus.textContent = 'Bạn chưa nhập bình luận kìa!';
+      pInput.focus();
+      return;
+    }
+    if (Date.now() - lastPostTs < 3500) {
+      pStatus.textContent = 'Bạn gửi hơi nhanh tay rồi, chờ 3 giây rồi gửi tiếp nhé!';
+      return;
+    }
+
+    const ownerActive = isVerifiedOwner();
+    let authorName = (pName.value || '').trim();
+    if (ownerActive && !authorName) authorName = 'Công Khống Đảng – Sủng Công Đảng';
+    if (!authorName) {
+      const sum = window.SCDCoins ? window.SCDCoins.getProfileSummary() : null;
+      authorName = savedProfile.name || (sum && sum.readerName) || 'Độc giả Sủng Công';
+    }
+    authorName = authorName.slice(0, 40);
+    savedProfile.name = authorName;
+    setLocalMap(PROFILE_KEY, savedProfile);
+    if (nameInput && !nameInput.value.trim()) nameInput.value = authorName;
+
+    const taggedChapterTitle = `¶${activeParaIndex}| ${currentChTitle || ('Chương ' + currentChId)}`.slice(0, 160);
+    pSubmit.disabled = true;
+    pStatus.textContent = 'Đang gửi...';
+
+    try {
+      await addDoc(collection(db, 'comments'), {
+        storySlug: currentSlug,
+        chapterId: Number(currentChId) || 0,
+        chapterTitle: taggedChapterTitle,
+        parentId: inlineReplyTarget ? String(inlineReplyTarget.id) : '',
+        authorName: authorName,
+        avatar: ownerActive ? '🌸' : (savedProfile.avatar || '🌸'),
+        content: content.slice(0, 1500),
+        isOwner: ownerActive,
+        likes: 0,
+        createdAt: serverTimestamp()
+      });
+      lastPostTs = Date.now();
+
+      let msg = '✨ Đã gắn bình luận vào đoạn văn!';
+      const cmtCheck = validateMeaningfulComment(content);
+      if (window.SCDCoins && window.SCDCoins.isLoggedIn()) {
+        if (cmtCheck.ok) {
+          const res = await window.SCDCoins.awardCommentBonus(currentSlug, currentChId);
+          if (res && res.awarded) {
+            msg = `🎉 Đã bình luận đoạn & cộng +3 Xu vào ví (${res.totalCoins} Xu)!`;
+            pStatus.style.color = '#15803d';
+          }
+        } else if (!window.SCDCoins.hasClaimedComment(currentSlug, currentChId)) {
+          msg = '✨ Đã đăng! (Bình luận từ 4 chữ có nghĩa trở lên sẽ nhận +3 Xu nhé!)';
+        }
+      }
+
+      if (!ownerActive && NOTIFY_WEBHOOK_URL) {
+        fetch(NOTIFY_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            storySlug: currentSlug,
+            storyTitle: currentStoryTitle || currentSlug,
+            chapterId: Number(currentChId) || 0,
+            chapterTitle: taggedChapterTitle,
+            authorName: authorName,
+            content: content.slice(0, 1500),
+            url: location.href
+          })
+        }).catch(() => {});
+      }
+
+      pInput.value = '';
+      clearInlineReplyTarget();
+      updateCommentRewardHint();
+      pStatus.textContent = msg;
+      setTimeout(() => { if (pStatus.textContent === msg) pStatus.textContent = ''; }, 4500);
+    } catch (err) {
+      console.error('[SCDComments] Para comment error:', err);
+      pStatus.textContent = 'Không gửi được lúc này, bạn thử lại nhé!';
+    } finally {
+      pSubmit.disabled = false;
+    }
+  });
+
+  bindChapterParagraphInteractions();
   updateCommentRewardHint();
 }
 
@@ -1010,8 +1198,14 @@ function renderCommentsList(docs) {
   function renderOne(item, isReply) {
     const liked = Boolean(likedMap[item.id]);
     const isRev = !isReply && isReviewDoc(item);
+    const pIdx = !isReply ? getParagraphIndex(item) : null;
     const ownerBadge = item.isOwner ? '<span class="cmt-owner-badge">🌸 Chủ nhà</span>' : '';
     const revBadge = isRev ? '<span class="cmt-review-badge">🌟 REVIEW ĐỀ CỬ (+100 XU)</span>' : '';
+    const paraBadge = (pIdx !== null && activeTab === 'chapter')
+      ? `<button type="button" class="cmt-ch-tag" data-jump-para="${pIdx}" title="Nhảy tới đoạn #${pIdx + 1}">💬 Đoạn #${pIdx + 1}</button>`
+      : (pIdx !== null && activeTab === 'story'
+          ? `<span class="cmt-ch-tag" style="cursor:default;">Đoạn #${pIdx + 1}</span>`
+          : '');
     const chTag = (!isRev && activeTab === 'story' && item.chapterId > 0)
       ? `<button type="button" class="cmt-ch-tag" data-jump-ch="${item.chapterId}">Chương ${item.chapterId}</button>`
       : '';
@@ -1041,6 +1235,7 @@ function renderCommentsList(docs) {
             ${revBadge}
             ${ownerBadge}
             ${chTag}
+            ${paraBadge}
             <span class="cmt-time">· ${esc(formatRelTime(item.createdAt))}</span>
           </div>
           <div class="cmt-text">${esc(item.content)}</div>
@@ -1098,6 +1293,311 @@ function renderCommentsList(docs) {
       if (chNum > 0) location.hash = `#${encodeURIComponent(currentSlug)}/${chNum}`;
     });
   });
+
+  listEl.querySelectorAll('[data-jump-para]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pIdx = parseInt(btn.dataset.jumpPara, 10);
+      const pEl = getParagraphEl(pIdx);
+      if (pEl) {
+        pEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        pEl.classList.add('para-flash');
+        setTimeout(() => pEl.classList.remove('para-flash'), 1800);
+        openParaDrawer(pIdx);
+      }
+    });
+  });
+}
+
+/* =========================================================
+   WATTPAD-STYLE INLINE PARAGRAPH BUBBLES & DRAWER LOGIC
+   ========================================================= */
+function clearInlineReplyTarget() {
+  inlineReplyTarget = null;
+  const banner = document.getElementById('para-reply-banner');
+  if (banner) banner.classList.remove('visible');
+}
+
+function setInlineReplyTarget(id, authorName) {
+  inlineReplyTarget = { id, authorName };
+  const banner = document.getElementById('para-reply-banner');
+  const txt = document.getElementById('para-reply-text');
+  if (banner && txt) {
+    txt.textContent = `↩ Trả lời ${authorName}`;
+    banner.classList.add('visible');
+  }
+  const inp = document.getElementById('para-cmt-input');
+  if (inp) inp.focus();
+}
+
+function getThreadsForParagraph(pIdx) {
+  const byId = new Map();
+  currentChapterDocs.forEach(d => byId.set(d.id, d));
+
+  // Find root comments belonging to paragraph pIdx
+  const roots = currentChapterDocs.filter(d => !d.parentId && getParagraphIndex(d) === pIdx);
+  const rootIds = new Set(roots.map(r => r.id));
+
+  // Include replies whose parent is one of those roots (or explicitly tagged to pIdx)
+  const repliesByParent = new Map();
+  currentChapterDocs.forEach(d => {
+    if (d.parentId && rootIds.has(d.parentId)) {
+      if (!repliesByParent.has(d.parentId)) repliesByParent.set(d.parentId, []);
+      repliesByParent.get(d.parentId).push(d);
+    }
+  });
+
+  let totalCount = roots.length;
+  repliesByParent.forEach(arr => { totalCount += arr.length; });
+  return { roots, repliesByParent, totalCount };
+}
+
+function refreshInlineParagraphBubbles() {
+  const contentEl = document.getElementById('chapter-content');
+  if (!contentEl) return;
+
+  // Count comments per paragraph (root + replies under that root)
+  const counts = new Map();
+  const rootParaMap = new Map();
+
+  currentChapterDocs.forEach(d => {
+    if (!d.parentId) {
+      const pIdx = getParagraphIndex(d);
+      if (pIdx !== null) {
+        rootParaMap.set(d.id, pIdx);
+        counts.set(pIdx, (counts.get(pIdx) || 0) + 1);
+      }
+    }
+  });
+
+  currentChapterDocs.forEach(d => {
+    if (d.parentId && rootParaMap.has(d.parentId)) {
+      const pIdx = rootParaMap.get(d.parentId);
+      counts.set(pIdx, (counts.get(pIdx) || 0) + 1);
+    }
+  });
+
+  contentEl.querySelectorAll('p[data-pidx]').forEach(pEl => {
+    const pIdx = parseInt(pEl.dataset.pidx, 10);
+    const cnt = counts.get(pIdx) || 0;
+    let btn = pEl.querySelector('.para-cmt-btn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'para-cmt-btn';
+      btn.dataset.openPara = String(pIdx);
+      pEl.appendChild(btn);
+    }
+    if (cnt > 0) {
+      btn.classList.add('has-cmts');
+      btn.innerHTML = `💬 <span>${cnt}</span>`;
+      btn.title = `Xem ${cnt} bình luận ở đoạn này`;
+      pEl.classList.add('has-inline-cmts');
+    } else {
+      btn.classList.remove('has-cmts');
+      btn.innerHTML = '💬+';
+      btn.title = 'Thả bình luận cho đoạn này (+3 Xu)';
+      pEl.classList.remove('has-inline-cmts');
+    }
+  });
+
+  if (activeParaIndex !== null) {
+    renderParaDrawerList(activeParaIndex);
+  }
+}
+
+function bindChapterParagraphInteractions() {
+  if (chapterClickBound) return;
+  const contentEl = document.getElementById('chapter-content');
+  if (!contentEl) return;
+  chapterClickBound = true;
+
+  contentEl.addEventListener('click', (e) => {
+    if (document.body.classList.contains('hide-inline-cmt')) return;
+
+    const btn = e.target.closest('.para-cmt-btn');
+    if (btn) {
+      e.stopPropagation();
+      const pIdx = parseInt(btn.dataset.openPara, 10);
+      if (!Number.isNaN(pIdx)) openParaDrawer(pIdx);
+      return;
+    }
+
+    // Mobile / tablet convenience: tapping a paragraph gently reveals its "+💬" bubble
+    const pEl = e.target.closest('p[data-pidx]');
+    if (pEl) {
+      const sel = window.getSelection ? String(window.getSelection()) : '';
+      if (sel && sel.length > 0) return; // Don't interfere with text selection
+      contentEl.querySelectorAll('p.para-tapped').forEach(el => {
+        if (el !== pEl) el.classList.remove('para-tapped');
+      });
+      pEl.classList.toggle('para-tapped');
+    }
+  });
+}
+
+function openParaDrawer(pIdx) {
+  const drawer = document.getElementById('scd-para-drawer');
+  if (!drawer) return;
+  activeParaIndex = pIdx;
+  clearInlineReplyTarget();
+
+  // Highlight active paragraph in reader
+  document.querySelectorAll('#chapter-content p.para-active').forEach(el => el.classList.remove('para-active'));
+  const pEl = getParagraphEl(pIdx);
+  if (pEl) pEl.classList.add('para-active');
+
+  const badge = document.getElementById('para-drawer-badge');
+  const quote = document.getElementById('para-drawer-quote');
+  const nameInp = document.getElementById('para-cmt-name');
+  const submitBtn = document.getElementById('btn-submit-para-cmt');
+
+  if (badge) badge.textContent = `💬 Đoạn #${pIdx + 1}`;
+  if (quote) {
+    const raw = getParagraphRawText(pIdx);
+    quote.textContent = raw.length > 220 ? raw.slice(0, 220) + '…' : raw;
+  }
+  if (nameInp && !nameInp.value.trim()) {
+    const sum = window.SCDCoins ? window.SCDCoins.getProfileSummary() : null;
+    nameInp.value = savedProfile.name || (sum && sum.readerName) || '';
+  }
+  if (submitBtn) {
+    const claimed = window.SCDCoins ? window.SCDCoins.hasClaimedComment(currentSlug, currentChId) : false;
+    submitBtn.textContent = claimed ? 'Gửi bình luận ✨' : 'Gửi (+3 Xu) ✨';
+  }
+
+  renderParaDrawerList(pIdx);
+  drawer.classList.add('open');
+}
+
+function closeParaDrawer() {
+  const drawer = document.getElementById('scd-para-drawer');
+  if (drawer) drawer.classList.remove('open');
+  activeParaIndex = null;
+  document.querySelectorAll('#chapter-content p.para-active').forEach(el => el.classList.remove('para-active'));
+}
+
+function renderParaDrawerList(pIdx) {
+  const listEl = document.getElementById('para-drawer-list');
+  const countEl = document.getElementById('para-drawer-count');
+  if (!listEl) return;
+
+  const { roots, repliesByParent, totalCount } = getThreadsForParagraph(pIdx);
+  if (countEl) countEl.textContent = `${totalCount} bình luận`;
+
+  if (roots.length === 0) {
+    listEl.innerHTML = `
+      <div class="cmt-empty" style="padding:18px 12px;">
+        🌸 Đoạn này chưa có ai bình luận — mở bát gào thét nhận <strong>+3 Xu</strong> ngay thôi!
+      </div>
+    `;
+    return;
+  }
+
+  const likedMap = getLocalMap(LIKED_CMT_KEY);
+  const ownerMode = isVerifiedOwner();
+
+  roots.sort((a, b) => {
+    const ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : Number.MAX_SAFE_INTEGER;
+    const tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : Number.MAX_SAFE_INTEGER;
+    return ta - tb;
+  });
+
+  function renderParaItem(item, isReply) {
+    const liked = Boolean(likedMap[item.id]);
+    const ownerBadge = item.isOwner ? '<span class="cmt-owner-badge">🌸 Chủ nhà</span>' : '';
+    const replyBtn = !isReply
+      ? `<button type="button" class="cmt-act-btn" data-preply-id="${esc(item.id)}" data-preply-name="${esc(item.authorName)}">↩ Trả lời</button>`
+      : '';
+    const delBtn = ownerMode
+      ? `<button type="button" class="cmt-act-btn" data-pdel-id="${esc(item.id)}" style="color:#c93b5b;">🗑️ Xóa</button>`
+      : '';
+    const children = !isReply ? (repliesByParent.get(item.id) || []) : [];
+    children.sort((a, b) => ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
+    const repliesHtml = children.length > 0
+      ? `<div class="cmt-replies">${children.map(c => renderParaItem(c, true)).join('')}</div>`
+      : '';
+
+    return `
+      <div class="cmt-item ${item.isOwner ? 'owner-cmt' : ''}" style="padding:10px 12px;">
+        <div class="cmt-ava" style="width:32px;height:32px;font-size:1rem;">${esc(item.avatar || '🌸')}</div>
+        <div class="cmt-main">
+          <div class="cmt-meta">
+            <span class="cmt-author">${esc(item.authorName)}</span>
+            ${ownerBadge}
+            <span class="cmt-time">· ${esc(formatRelTime(item.createdAt))}</span>
+          </div>
+          <div class="cmt-text" style="font-size:0.88rem;">${esc(item.content)}</div>
+          <div class="cmt-actions">
+            <button type="button" class="cmt-act-btn ${liked ? 'liked' : ''}" data-plike-id="${esc(item.id)}">❤️ (${Number(item.likes) || 0})</button>
+            ${replyBtn}
+            ${delBtn}
+          </div>
+          ${repliesHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  listEl.innerHTML = roots.map(r => renderParaItem(r, false)).join('');
+
+  listEl.querySelectorAll('[data-plike-id]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const cid = btn.dataset.plikeId;
+      const lMap = getLocalMap(LIKED_CMT_KEY);
+      if (lMap[cid]) return;
+      lMap[cid] = 1;
+      setLocalMap(LIKED_CMT_KEY, lMap);
+      btn.classList.add('liked');
+      try {
+        await updateDoc(doc(db, 'comments', cid), { likes: increment(1) });
+      } catch (err) {}
+    });
+  });
+
+  listEl.querySelectorAll('[data-preply-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setInlineReplyTarget(btn.dataset.preplyId, btn.dataset.preplyName);
+    });
+  });
+
+  listEl.querySelectorAll('[data-pdel-id]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const cid = btn.dataset.pdelId;
+      if (!isVerifiedOwner()) return;
+      if (!confirm('Xóa bình luận đoạn này?')) return;
+      try {
+        await deleteDoc(doc(db, 'comments', cid));
+      } catch (err) {
+        alert('Không xóa được: ' + err.message);
+      }
+    });
+  });
+}
+
+function subscribeInlineChapterComments() {
+  if (unsubInlineComments) { unsubInlineComments(); unsubInlineComments = null; }
+  if (!isConfigured || !db || !currentSlug) return;
+
+  const colRef = collection(db, 'comments');
+  const q = query(
+    colRef,
+    where('storySlug', '==', currentSlug),
+    where('chapterId', '==', Number(currentChId) || 0),
+    orderBy('createdAt', 'asc'),
+    limit(200)
+  );
+
+  unsubInlineComments = onSnapshot(q, (snap) => {
+    const items = [];
+    snap.forEach(d => items.push(Object.assign({ id: d.id }, d.data())));
+    currentChapterDocs = items;
+    refreshInlineParagraphBubbles();
+    if (activeTab === 'chapter') {
+      renderCommentsList(items);
+    }
+  }, (err) => {
+    console.error('[SCDComments] Inline chapter query error:', err);
+  });
 }
 
 function subscribeComments() {
@@ -1110,10 +1610,14 @@ function subscribeComments() {
     return;
   }
 
+  // When activeTab is 'chapter', subscribeInlineChapterComments already feeds renderCommentsList!
+  if (activeTab === 'chapter') {
+    renderCommentsList(currentChapterDocs);
+    return;
+  }
+
   const colRef = collection(db, 'comments');
-  const q = activeTab === 'chapter'
-    ? query(colRef, where('storySlug', '==', currentSlug), where('chapterId', '==', Number(currentChId) || 0), orderBy('createdAt', 'asc'), limit(200))
-    : query(colRef, where('storySlug', '==', currentSlug), orderBy('createdAt', 'desc'), limit(200));
+  const q = query(colRef, where('storySlug', '==', currentSlug), orderBy('createdAt', 'desc'), limit(200));
 
   unsubComments = onSnapshot(q, (snap) => {
     const items = [];
@@ -1128,6 +1632,7 @@ function subscribeComments() {
 window.SCDComments = {
   setContext: function (slug, chId, chTitle, storyTitle, totalChapters) {
     mountContainers();
+    bindChapterParagraphInteractions();
     const changed = (currentSlug !== slug || Number(currentChId) !== Number(chId));
     currentSlug = String(slug || '');
     currentChId = Number(chId) || 1;
@@ -1139,14 +1644,20 @@ window.SCDComments = {
     if (tabCh) tabCh.textContent = `Chương ${currentChId}`;
 
     updateCommentRewardHint();
+    closeParaDrawer();
 
     if (changed) {
+      currentChapterDocs = [];
       clearReplyTarget();
       subscribeReactions();
-      subscribeComments();
+      subscribeInlineChapterComments();
+      if (activeTab !== 'chapter') subscribeComments();
+    } else {
+      refreshInlineParagraphBubbles();
     }
   },
-  openReviewModal
+  openReviewModal,
+  refreshInlineParagraphs: refreshInlineParagraphBubbles
 };
 
 if (window.__scdPendingCommentCtx) {
