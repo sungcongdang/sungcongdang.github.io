@@ -32,6 +32,35 @@
       padding: 14px 16px;
       margin-bottom: 16px;
     }
+    .wallet-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-checkin {
+      background: linear-gradient(135deg, #ec4899, #9333ea);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.28);
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    .btn-checkin:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .btn-checkin:disabled {
+      background: #f3e8ff;
+      color: #6b21a8;
+      box-shadow: none;
+      cursor: default;
+      border: 1px solid #d8b4fe;
+    }
     .profile-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -212,16 +241,18 @@
       background: linear-gradient(180deg, #ffffff 0%, #faf5ff 100%);
       border: 2px solid #d8b4fe;
       border-radius: 24px;
-      max-width: 420px;
+      max-width: 460px;
       width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
       padding: 22px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(76, 29, 149, 0.28);
       position: relative;
     }
     .cong-modal-img {
-      width: 150px;
-      height: 150px;
+      width: 145px;
+      height: 145px;
       border-radius: 50%;
       object-fit: cover;
       border: 4px solid #a855f7;
@@ -240,13 +271,6 @@
       background: linear-gradient(90deg, #c084fc, #ec4899);
       border-radius: 999px;
       transition: width 0.35s ease;
-    }
-    .chibi-player .chibi-avatar {
-      width: 48px;
-      height: 48px;
-      font-size: 1.65rem;
-      border-color: #ec4899;
-      background: linear-gradient(135deg, #fff1f2, #ffe4e6);
     }
     .float-heart {
       position: absolute;
@@ -278,10 +302,23 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 8px;
+      position: relative;
     }
     .gift-item.vip-gift {
       border-color: #c084fc;
       background: linear-gradient(180deg, #ffffff, #faf5ff);
+    }
+    .gift-owned-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fdf2f8;
+      color: #be185d;
+      border: 1px solid #fbcfe8;
     }
     .gift-emoji { font-size: 2rem; }
     .gift-name { font-weight: 800; color: #3b0764; font-size: 0.98rem; }
@@ -295,6 +332,65 @@
       background: #f3e8ff;
       color: #7e22ce;
     }
+    /* Gift Showcase Cabinet */
+    .cabinet-box {
+      background: linear-gradient(135deg, #fdfaff 0%, #fff7fb 100%);
+      border: 1.5px solid #e9d5ff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .cabinet-title {
+      font-weight: 800;
+      color: #4c1d95;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cabinet-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cabinet-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #fff;
+      border: 1.5px solid #e9d5ff;
+      color: #3b0764;
+    }
+    .cabinet-chip.vip {
+      background: linear-gradient(135deg, #fff0f7, #f5f3ff);
+      border-color: #d946ef;
+      color: #701a75;
+    }
+    .cabinet-empty {
+      font-size: 0.84rem;
+      color: #7e22ce;
+      font-style: italic;
+    }
+    .victory-banner {
+      display: none;
+      background: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 100%);
+      border: 2px solid #d946ef;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      color: #4c1d95;
+      text-align: center;
+    }
+    .victory-banner.show {
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -303,7 +399,7 @@
       <div class="hero-badge">✦ Công Khống Đảng ♥ Sủng Công Đảng ✦</div>
       <h1 class="hero-title" style="font-size:1.58rem;">🎁 Nuôi & Tặng Quà Công Bảo Của Riêng Bạn</h1>
       <p class="hero-sub">
-        Đăng nhập Gmail để cày truyện tích <strong>Xu 🪙</strong> (+10 Xu/chương), tự tạo <strong>bé Công theo đúng gu</strong> và dâng quà lấy lòng anh ấy. <em>Bật mí: Bé Công chỉ chịu mỉm cười yêu thích từ <strong>Thẻ đen</strong> trở lên, còn lại đều hờ hững nhé!</em> 😏
+        Đăng nhập Gmail để cày truyện tích <strong>Xu 🪙</strong> (+10 Xu/chương + điểm danh mỗi ngày), tự tạo <strong>bé Công theo đúng gu</strong> và dâng quà lấy lòng anh ấy. <em>Bật mí: Bé Công chỉ chịu mỉm cười yêu thích từ <strong>Thẻ đen</strong> trở lên, còn lại đều hờ hững nhé!</em> 😏
       </p>
     </header>
 
@@ -314,14 +410,22 @@
     </nav>
 
     <section class="shop-card" id="main-shop">
+      <div class="victory-banner" id="victory-banner">
+        <div style="font-size:1.1rem;font-weight:800;color:#a21caf;">👑 CHÚC MỪNG PHÚ BÀ ĐÃ CHINH PHỤC ĐỦ 2.500 ĐỘ SỦNG! 🎉</div>
+        <div style="font-size:0.86rem;margin-top:4px;">Bạn đã trở thành <strong>Người Được Công Ban Ân</strong>! Có thể tiếp tục cưng chiều anh ấy hoặc mở <strong>⚙️ Thiết lập Công</strong> để Reset chọn chinh phục hình mẫu Công mới nhé!</div>
+      </div>
+
       <div class="wallet-bar">
         <div>
           <div style="font-size:0.86rem;color:#6b21a8;" id="user-greeting">Chưa đăng nhập Gmail (vui lòng đăng nhập để lưu Xu & bé Công trên mây)</div>
           <div style="font-size:1.15rem;font-weight:800;color:#3b0764;margin-top:3px;">
-            🪙 Ví Xu: <span id="val-coins">0</span> Xu · ❤️ Độ Sủng: <span id="val-aff">0</span> (<span id="val-rank">Người qua đường</span>)
+            🪙 Ví Xu: <span id="val-coins">0</span> Xu · ❤️ Độ Sủng: <span id="val-aff">0</span> (<span id="val-rank">Người Qua Đường</span>)
           </div>
+          <div id="save-status" style="font-size:0.83rem;color:#9333ea;font-weight:700;margin-top:4px;"></div>
         </div>
-        <div id="save-status" style="font-size:0.84rem;color:#9333ea;font-weight:700;"></div>
+        <div class="wallet-actions">
+          <button type="button" class="btn-checkin" id="btn-daily-checkin">📅 Điểm danh ngày (+10 Xu)</button>
+        </div>
       </div>
 
       <div class="pet-room-wrap">
@@ -356,6 +460,17 @@
           “Cày truyện tích Xu rồi bấm vào 🛒 Quầy Quà Tặng để mua quà dâng anh. Nhắc trước nhé, đồ tầm thường anh chẳng buồn liếc đâu.”
         </div>
       </div>
+
+      <!-- Gift Showcase Cabinet -->
+      <div class="cabinet-box">
+        <div class="cabinet-title">
+          <span>🏛️ Tủ Trưng Bày Quà Đã Dâng Công Bảo</span>
+          <span style="font-size:0.8rem;color:#7e22ce;" id="cabinet-summary">Tổng: 0 món</span>
+        </div>
+        <div class="cabinet-chips" id="cabinet-chips">
+          <span class="cabinet-empty">Chưa có món quà nào trong tủ — hãy ghé 🛍️ Quầy Quà sắm đồ dâng anh ấy nhé!</span>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -367,6 +482,7 @@
       <div style="font-size:0.86rem;color:#7e22ce;margin-bottom:8px;">
         🪙 Ví Xu hiện tại: <strong id="shop-modal-coins">0</strong> · Chọn món quà để mang tới dâng cho Công Bảo ngay trong phòng!
       </div>
+      <div id="shop-modal-msg" style="font-size:0.83rem;font-weight:700;color:#c23b6e;margin-bottom:6px;"></div>
       <div class="gift-grid" id="gift-grid"></div>
     </div>
   </div>
@@ -413,9 +529,10 @@
       <div style="font-size:1.25rem;font-weight:800;color:#3b0764;" id="modal-cong-name">👑 Công Bảo</div>
       <div style="font-size:0.86rem;font-weight:700;color:#9333ea;margin:4px 0 10px;" id="modal-cong-type">🖤 Tra công vô tâm, phũ phàng</div>
       <div style="background:#fff;border:1px solid #ede9fe;border-radius:14px;padding:12px;text-align:left;font-size:0.88rem;color:#4c1d95;line-height:1.55;">
-        <div><strong>❤️ Mức độ Hảo Cảm:</strong> <span id="modal-aff">0</span> điểm (<strong id="modal-rank">Người qua đường</strong>)</div>
+        <div><strong>❤️ Mức độ Hảo Cảm:</strong> <span id="modal-aff">0</span> / 2.500 điểm (<strong id="modal-rank">Người Qua Đường</strong>)</div>
         <div class="cong-aff-bar"><div class="cong-aff-fill" id="modal-aff-fill" style="width:5%;"></div></div>
         <div><strong>🎁 Tổng quà đã nhận:</strong> <span id="modal-gifts">0</span> món</div>
+        <div style="margin-top:6px;"><strong>🏛️ Bộ sưu tập:</strong> <span id="modal-cabinet-inline" style="color:#6b21a8;">Chưa có quà</span></div>
         <div style="margin-top:6px;"><strong>💎 Sở thích đặc biệt:</strong> <span style="color:#c23b6e;">Chỉ mỉm cười yêu thích từ <strong>Thẻ đen</strong> trở lên, đồ thường đều hờ hững!</span></div>
       </div>
       <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;">
@@ -430,7 +547,7 @@
       getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
     import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
 
     const FIREBASE_CONFIG = {
@@ -539,12 +656,51 @@
       }
     };
 
+    // Stored inside claimedChapters using reserved prefixes so strict 8-field Firestore schema stays 100% compatible!
+    // - Daily check-in token:  daily::YYYY-MM-DD
+    // - Cloud archetype lock:  lock::cong
+    // - Gift inventory entry:  gift::<giftId>::<n>
+    function getTodayVNKey() {
+      const now = new Date(Date.now() + 7 * 3600 * 1000);
+      return 'daily::' + now.toISOString().slice(0, 10);
+    }
+
+    function getClaimedList() {
+      return (profile && Array.isArray(profile.claimedChapters)) ? profile.claimedChapters : [];
+    }
+
+    function getGiftInventoryCounts() {
+      const counts = {};
+      GIFTS.forEach(g => { counts[g.id] = 0; });
+      getClaimedList().forEach(item => {
+        const s = String(item || '');
+        if (s.startsWith('gift::')) {
+          const parts = s.split('::');
+          const gid = parts[1];
+          if (gid && gid in counts) counts[gid]++;
+        }
+      });
+      return counts;
+    }
+
+    function hasCheckedInToday() {
+      return getClaimedList().includes(getTodayVNKey());
+    }
+
     function getRank(aff) {
       if (aff >= 2500) return '👑 Người Được Công Ban Ân (Chinh Phục)';
       if (aff >= 1000) return '💎 Ngoại Lệ Duy Nhất';
       if (aff >= 400) return '🐕 Chó Trung Thành';
       if (aff >= 100) return '🌸 Kẻ Theo Đuổi';
       return '🚶 Người Qua Đường';
+    }
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     let currentUser = null;
@@ -555,6 +711,7 @@
     }
 
     const btnAuth = document.getElementById('btn-auth');
+    const btnCheckin = document.getElementById('btn-daily-checkin');
     const greetEl = document.getElementById('user-greeting');
     const coinsEl = document.getElementById('val-coins');
     const affEl = document.getElementById('val-aff');
@@ -563,6 +720,7 @@
     const inpReader = document.getElementById('inp-reader');
     const inpCong = document.getElementById('inp-cong');
     const selType = document.getElementById('sel-type');
+    const grid = document.getElementById('gift-grid');
 
     function updateCongPortrait(type) {
       const src = CONG_IMAGES[type] || CONG_IMAGES['tra-cong'];
@@ -578,29 +736,82 @@
     function isCongLocked() {
       if (!currentUser || !profile) return false;
       if (isOwner()) return false; // Chủ nhà được tự do đổi để test
+      const cloudLock = getClaimedList().includes('lock::cong');
       const localLock = localStorage.getItem('scd_locked_cong_' + currentUser.uid) === '1';
-      return localLock || (profile.giftsCount || 0) > 0 || (profile.affection || 0) > 0;
+      return cloudLock || localLock || (profile.giftsCount || 0) > 0 || (profile.affection || 0) > 0;
+    }
+
+    function renderGiftGrid() {
+      const inv = getGiftInventoryCounts();
+      grid.innerHTML = GIFTS.map((g, idx) => {
+        const cnt = inv[g.id] || 0;
+        const ownedBadge = cnt > 0 ? `<span class="gift-owned-pill">Đã tặng ×${cnt}</span>` : '';
+        return `
+          <div class="gift-item ${g.vip ? 'vip-gift' : ''}">
+            ${ownedBadge}
+            <div>
+              <div class="gift-emoji">${g.emoji}</div>
+              <div class="gift-name">${g.name}</div>
+              <div class="gift-price">🪙 ${g.price} Xu · +${g.aff} Độ Sủng</div>
+              <div style="margin-top:4px;"><span class="gift-tag">${g.tag}</span></div>
+            </div>
+            <button type="button" class="${g.vip ? 'btn-read' : 'btn-wp-secondary'}" data-gidx="${idx}" style="width:100%;justify-content:center;">Tặng ngay</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCabinet() {
+      const chipsEl = document.getElementById('cabinet-chips');
+      const sumEl = document.getElementById('cabinet-summary');
+      const modalCab = document.getElementById('modal-cabinet-inline');
+      if (!chipsEl || !sumEl) return;
+
+      const inv = getGiftInventoryCounts();
+      const totalGifts = (profile && Number(profile.giftsCount)) || 0;
+      const ownedItems = GIFTS.filter(g => (inv[g.id] || 0) > 0);
+
+      sumEl.textContent = `Tổng đã dâng: ${totalGifts} món`;
+
+      if (ownedItems.length === 0) {
+        chipsEl.innerHTML = totalGifts > 0
+          ? `<span class="cabinet-empty">Đã tặng ${totalGifts} món quà từ trước — những món tặng mới sẽ hiện chi tiết từng loại tại đây nhé!</span>`
+          : `<span class="cabinet-empty">Chưa có món quà nào trong tủ — hãy ghé 🛍️ Quầy Quà sắm đồ dâng anh ấy nhé!</span>`;
+        if (modalCab) modalCab.textContent = totalGifts > 0 ? `${totalGifts} món quà` : 'Chưa có quà';
+        return;
+      }
+
+      chipsEl.innerHTML = ownedItems.map(g => `
+        <span class="cabinet-chip ${g.vip ? 'vip' : ''}">${g.emoji} ${esc(g.name)} <strong>×${inv[g.id]}</strong></span>
+      `).join('');
+
+      if (modalCab) {
+        modalCab.textContent = ownedItems.map(g => `${g.emoji}×${inv[g.id]}`).join(' · ');
+      }
     }
 
     function syncLockUI() {
       const lockNote = document.getElementById('cong-lock-note');
       const resetBtn = document.getElementById('btn-reset-game');
+      const victoryEl = document.getElementById('victory-banner');
       const aff = (profile && profile.affection) || 0;
       const beaten = aff >= 2500;
       const locked = isCongLocked();
       selType.disabled = locked;
+      if (victoryEl) victoryEl.classList.toggle('show', beaten);
+
       if (lockNote) {
         if (isOwner()) {
           lockNote.textContent = '👑 Chủ nhà được tự do đổi hình mẫu & reset để test.';
           lockNote.style.color = '#7e22ce';
         } else if (beaten) {
-          lockNote.textContent = '🎉 Bạn đã tán đổ & phá đảo bé Công này! Có thể bấm Reset để chọn bé Công mới.';
+          lockNote.textContent = '🎉 Bạn đã tán đổ & phá đảo bé Công này! Có thể bấm Reset bên dưới để chọn bé Công mới.';
           lockNote.style.color = '#15803d';
         } else if (locked) {
-          lockNote.textContent = `🔒 Đã chốt hình mẫu Công! Phải cày đủ 2.500 Độ Sủng (${aff}/2500) để phá đảo mới được reset chọn Công mới.`;
+          lockNote.textContent = `🔒 Đã chốt hình mẫu Công trên mây! Phải cày đủ 2.500 Độ Sủng (${aff}/2500) để phá đảo mới được reset chọn Công mới.`;
           lockNote.style.color = '#c23b6e';
         } else {
-          lockNote.textContent = '⚠️ Chọn thật kỹ nhé! Sau khi bấm Lưu, hình mẫu Công sẽ bị khóa cho tới khi bạn tán đổ (2.500 Độ Sủng).';
+          lockNote.textContent = '⚠️ Chọn thật kỹ nhé! Sau khi bấm Lưu hoặc tặng quà, hình mẫu Công sẽ khóa cho tới khi tán đổ (2.500 Độ Sủng).';
           lockNote.style.color = '#9333ea';
         }
       }
@@ -609,13 +820,33 @@
       }
     }
 
+    function syncCheckinButton() {
+      if (!btnCheckin) return;
+      if (!currentUser || !profile) {
+        btnCheckin.disabled = false;
+        btnCheckin.textContent = '📅 Điểm danh ngày (+10 Xu)';
+        return;
+      }
+      if (hasCheckedInToday()) {
+        btnCheckin.disabled = true;
+        btnCheckin.textContent = '✅ Đã điểm danh hôm nay (+10 Xu)';
+      } else {
+        btnCheckin.disabled = false;
+        btnCheckin.textContent = '📅 Điểm danh hôm nay (+10 Xu)';
+      }
+    }
+
     function syncUI() {
+      renderGiftGrid();
+      renderCabinet();
+      syncCheckinButton();
+
       if (!currentUser || !profile) {
         btnAuth.textContent = '🔑 Đăng nhập Gmail (+20 Xu)';
         greetEl.textContent = 'Chưa đăng nhập Gmail — bấm nút Đăng nhập ở trên để nhận 20 Xu khởi nghiệp & lưu tài khoản!';
         coinsEl.textContent = '0';
         affEl.textContent = '0';
-        rankEl.textContent = 'Người qua đường';
+        rankEl.textContent = 'Người Qua Đường';
         updateCongPortrait(selType.value || 'tra-cong');
         syncLockUI();
         return;
@@ -623,7 +854,7 @@
       btnAuth.textContent = `👤 ${profile.readerName} (Đăng xuất)`;
       greetEl.textContent = isOwner()
         ? `👑 Chế độ Chủ nhà (${currentUser.email}) · Ví Xu không giới hạn để test mọi tính năng!`
-        : `Đã đăng nhập: ${currentUser.email} · Đọc thêm truyện để nhận +10 Xu/chương nhé!`;
+        : `Đã đăng nhập: ${currentUser.email} · Đọc truyện nhận +10 Xu/chương & điểm danh mỗi ngày nhé!`;
       coinsEl.textContent = isOwner() ? '∞ (Chủ nhà)' : String(profile.coins || 0);
       const smCoins = document.getElementById('shop-modal-coins');
       if (smCoins) smCoins.textContent = isOwner() ? '∞ (Chủ nhà)' : `${profile.coins || 0} Xu`;
@@ -646,7 +877,7 @@
       if (snap.exists()) {
         profile = snap.data();
       } else {
-        profile = {
+        const initProfile = {
           readerName: (user.displayName || 'Độc giả Sủng Công').slice(0, 40),
           congName: 'Công Bảo',
           congType: 'tra-cong',
@@ -656,9 +887,23 @@
           giftsCount: 0,
           updatedAt: serverTimestamp()
         };
-        await setDoc(ref, profile);
+        await setDoc(ref, initProfile);
+        profile = { ...initProfile, claimedChapters: [] };
       }
       syncUI();
+    }
+
+    async function triggerSignIn() {
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request')) {
+          await signInWithRedirect(auth, provider);
+          return;
+        }
+        statusEl.textContent = 'Lỗi đăng nhập: ' + (err.code || err.message);
+      }
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -678,12 +923,50 @@
         if (confirm('Bạn muốn đăng xuất tài khoản Gmail?')) await signOut(auth);
         return;
       }
-      try {
-        await signInWithPopup(auth, new GoogleAuthProvider());
-      } catch (err) {
-        statusEl.textContent = 'Lỗi đăng nhập: ' + (err.code || err.message);
-      }
+      await triggerSignIn();
     });
+
+    if (btnCheckin) {
+      btnCheckin.addEventListener('click', async () => {
+        if (!currentUser || !profile) {
+          statusEl.textContent = '🔑 Bạn đăng nhập Gmail trước để điểm danh nhận +10 Xu nhé!';
+          await triggerSignIn();
+          return;
+        }
+        const todayKey = getTodayVNKey();
+        if (hasCheckedInToday()) {
+          syncCheckinButton();
+          return;
+        }
+        btnCheckin.disabled = true;
+        btnCheckin.textContent = '⏳ Đang điểm danh...';
+        try {
+          const userRef = doc(db, 'users', currentUser.uid);
+          const freshSnap = await getDoc(userRef);
+          const base = freshSnap.exists() ? freshSnap.data() : profile;
+          const curList = Array.isArray(base.claimedChapters) ? base.claimedChapters : [];
+          if (curList.includes(todayKey)) {
+            profile = base;
+            syncUI();
+            return;
+          }
+          const nextList = [...curList, todayKey].slice(-2000);
+          const nextCoins = (Number(base.coins) || 0) + 10;
+          await updateDoc(userRef, {
+            coins: nextCoins,
+            claimedChapters: nextList,
+            updatedAt: serverTimestamp()
+          });
+          profile = { ...base, coins: nextCoins, claimedChapters: nextList };
+          syncUI();
+          statusEl.textContent = '🎉 Điểm danh thành công! Đã cộng +10 Xu vào ví hôm nay!';
+        } catch (err) {
+          btnCheckin.disabled = false;
+          syncCheckinButton();
+          statusEl.textContent = 'Không điểm danh được: ' + (err.code || err.message);
+        }
+      });
+    }
 
     document.getElementById('btn-save-profile').addEventListener('click', async () => {
       if (!currentUser || !profile) {
@@ -693,16 +976,23 @@
       const rName = inpReader.value.trim().slice(0, 40) || 'Độc giả Sủng Công';
       const cName = inpCong.value.trim().slice(0, 40) || 'Công Bảo';
       const cType = isCongLocked() ? (profile.congType || 'tra-cong') : (selType.value || 'tra-cong');
+      const curList = getClaimedList();
+      const nextList = (!isOwner() && !curList.includes('lock::cong'))
+        ? [...curList, 'lock::cong'].slice(-2000)
+        : curList;
+
       try {
         await updateDoc(doc(db, 'users', currentUser.uid), {
           readerName: rName,
           congName: cName,
           congType: cType,
+          claimedChapters: nextList,
           updatedAt: serverTimestamp()
         });
         profile.readerName = rName;
         profile.congName = cName;
         profile.congType = cType;
+        profile.claimedChapters = nextList;
         if (!isOwner()) localStorage.setItem('scd_locked_cong_' + currentUser.uid, '1');
         syncUI();
         statusEl.textContent = `✨ Đã lưu & chốt bé Công "${cName}"!`;
@@ -721,64 +1011,88 @@
           statusEl.textContent = 'Bạn cần đạt 2.500 Độ Sủng (Phá đảo) mới được reset chọn bé Công mới!';
           return;
         }
-        if (!confirm('Xác nhận Reset game? Độ Sủng & số quà sẽ về 0 để bạn chọn lại Hình mẫu Công mới (Ví Xu vẫn giữ nguyên).')) return;
+        if (!confirm('Xác nhận Reset hành trình chinh phục? Độ Sủng & Tủ quà của bé Công hiện tại sẽ về 0 để bạn chọn Hình mẫu Công mới (Ví Xu và tiến độ đọc chương vẫn giữ nguyên 100%).')) return;
         try {
+          const nextList = getClaimedList().filter(item => {
+            const s = String(item || '');
+            return s !== 'lock::cong' && !s.startsWith('gift::');
+          });
           await updateDoc(doc(db, 'users', currentUser.uid), {
             affection: 0,
             giftsCount: 0,
+            claimedChapters: nextList,
             updatedAt: serverTimestamp()
           });
           profile.affection = 0;
           profile.giftsCount = 0;
+          profile.claimedChapters = nextList;
           localStorage.removeItem('scd_locked_cong_' + currentUser.uid);
           syncUI();
-          statusEl.textContent = '🔄 Đã Reset game thành công! Bạn có thể chọn Hình mẫu Công mới ngay bây giờ.';
+          statusEl.textContent = '🔄 Đã Reset thành công! Hãy chọn Hình mẫu Công mới rồi bấm Lưu thiết lập nhé.';
         } catch (err) {
           statusEl.textContent = 'Không reset được: ' + (err.code || err.message);
         }
       });
     }
 
-    const grid = document.getElementById('gift-grid');
-    grid.innerHTML = GIFTS.map((g, idx) => `
-      <div class="gift-item ${g.vip ? 'vip-gift' : ''}">
-        <div>
-          <div class="gift-emoji">${g.emoji}</div>
-          <div class="gift-name">${g.name}</div>
-          <div class="gift-price">🪙 ${g.price} Xu · +${g.aff} Độ Sủng</div>
-          <div style="margin-top:4px;"><span class="gift-tag">${g.tag}</span></div>
-        </div>
-        <button type="button" class="${g.vip ? 'btn-read' : 'btn-wp-secondary'}" data-gidx="${idx}" style="width:100%;justify-content:center;">Tặng ngay</button>
-      </div>
-    `).join('');
-
     grid.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-gidx]');
       if (!btn) return;
+      const modalMsg = document.getElementById('shop-modal-msg');
       if (!currentUser || !profile) {
-        statusEl.textContent = 'Bạn bấm "🔑 Đăng nhập Gmail" ở trên trước để tặng quà nhé!';
+        const msg = '🔑 Bạn bấm "Đăng nhập Gmail" ở ngoài trước để tặng quà nhé!';
+        statusEl.textContent = msg;
+        if (modalMsg) modalMsg.textContent = msg;
         return;
       }
       const g = GIFTS[Number(btn.dataset.gidx)];
+      if (!g) return;
       if (!isOwner() && (profile.coins || 0) < g.price) {
-        statusEl.textContent = `Thiếu Xu rồi! Cần ${g.price} Xu (bạn đang có ${profile.coins || 0} Xu) — quay lại cày thêm vài chương nhé!`;
+        const msg = `⚠️ Thiếu Xu rồi! Món "${g.name}" cần ${g.price} Xu (ví bạn đang có ${profile.coins || 0} Xu) — cày thêm chương hoặc Điểm danh nhận Xu nhé!`;
+        statusEl.textContent = msg;
+        if (modalMsg) modalMsg.textContent = msg;
         return;
       }
 
       btn.disabled = true;
+      if (modalMsg) modalMsg.textContent = '';
       try {
-        const nextCoins = isOwner() ? (profile.coins || 0) : (profile.coins || 0) - g.price;
-        const nextAff = (profile.affection || 0) + g.aff;
-        const nextGifts = (profile.giftsCount || 0) + 1;
-        await updateDoc(doc(db, 'users', currentUser.uid), {
+        const userRef = doc(db, 'users', currentUser.uid);
+        const freshSnap = await getDoc(userRef);
+        const base = freshSnap.exists() ? freshSnap.data() : profile;
+
+        if (!isOwner() && (Number(base.coins) || 0) < g.price) {
+          profile = base;
+          syncUI();
+          const msg = `⚠️ Ví hiện có ${base.coins || 0} Xu, chưa đủ ${g.price} Xu để mua ${g.name}!`;
+          statusEl.textContent = msg;
+          if (modalMsg) modalMsg.textContent = msg;
+          return;
+        }
+
+        const prevAff = Number(base.affection) || 0;
+        const nextCoins = isOwner() ? (Number(base.coins) || 0) : (Number(base.coins) || 0) - g.price;
+        const nextAff = prevAff + g.aff;
+        const nextGifts = (Number(base.giftsCount) || 0) + 1;
+        const baseList = Array.isArray(base.claimedChapters) ? base.claimedChapters : [];
+        const giftEntry = `gift::${g.id}::${nextGifts}`;
+        const withLock = (!isOwner() && !baseList.includes('lock::cong')) ? [...baseList, 'lock::cong'] : baseList;
+        const nextList = [...withLock, giftEntry].slice(-2000);
+
+        await updateDoc(userRef, {
           coins: nextCoins,
           affection: nextAff,
           giftsCount: nextGifts,
+          claimedChapters: nextList,
           updatedAt: serverTimestamp()
         });
-        profile.coins = nextCoins;
-        profile.affection = nextAff;
-        profile.giftsCount = nextGifts;
+        profile = {
+          ...base,
+          coins: nextCoins,
+          affection: nextAff,
+          giftsCount: nextGifts,
+          claimedChapters: nextList
+        };
         syncUI();
 
         const rPack = REACTIONS[profile.congType] || REACTIONS['tra-cong'];
@@ -797,7 +1111,7 @@
               ? `🧐 ${profile.congName} tạm liếc qua ${g.emoji} ${g.name}...`
               : `😒 ${profile.congName} chê thẳng mặt ${g.emoji} ${g.name}!`);
         document.getElementById('react-text').textContent = line;
-        statusEl.textContent = `Đã tặng ${g.emoji} ${g.name} (-${g.price} Xu, +${g.aff} Độ Sủng)!`;
+        statusEl.textContent = `🎁 Đã tặng ${g.emoji} ${g.name} (${isOwner() ? 'Chủ nhà 0 Xu' : '-' + g.price + ' Xu'}, +${g.aff} Độ Sủng)!`;
 
         // Close shop modal & walk Chibi Thụ to Công Bảo to deliver gift!
         const shopModalEl = document.getElementById('shop-modal');
@@ -806,8 +1120,12 @@
 
         // Update 3D Room chibi reaction + hearts burst!
         const rBubble = document.getElementById('room-cong-bubble');
-        if (rBubble) rBubble.textContent = g.tier === 'vip' ? `💖 “${g.name} này anh rất thích!”` : (g.tier === 'mild' ? `🧐 ${line}` : `😒 ${line}`);
-        if (g.tier === 'vip' && window.spawnRoomHearts) window.spawnRoomHearts();
+        if (rBubble) {
+          rBubble.textContent = (prevAff < 2500 && nextAff >= 2500)
+            ? `👑 “Em đã chinh phục được trái tim anh rồi, ${profile.readerName}!”`
+            : (g.tier === 'vip' ? `💖 “${g.name} này anh rất thích!”` : (g.tier === 'mild' ? `🧐 ${line}` : `😒 ${line}`));
+        }
+        if ((g.tier === 'vip' || nextAff >= 2500) && window.spawnRoomHearts) window.spawnRoomHearts();
       } catch (err) {
         statusEl.textContent = 'Lỗi khi tặng quà: ' + (err.code || err.message);
       } finally {
@@ -819,7 +1137,6 @@
     (function initPetRoom() {
       const room = document.getElementById('pet-room');
       const player = document.getElementById('actor-player');
-      const cong = document.getElementById('actor-cong');
       const bubble = document.getElementById('room-cong-bubble');
       if (!room || !player) return;
 
@@ -839,7 +1156,10 @@
         const distCong = Math.hypot(px - 50, py - 37);
         if (distCong < 20 && bubble) {
           const cName = (profile && profile.congName) || 'Công Bảo';
-          bubble.textContent = `“Lại gần ${cName} thế, có mang Thẻ đen không?”`;
+          const aff = (profile && profile.affection) || 0;
+          bubble.textContent = aff >= 1000
+            ? `“Lại đây ngồi cạnh ${cName} nào, bé ngoan~”`
+            : `“Lại gần ${cName} thế, có mang Thẻ đen không?”`;
         }
       }
 
@@ -849,9 +1169,13 @@
       function openShopModal() {
         const smCoins = document.getElementById('shop-modal-coins');
         if (smCoins) smCoins.textContent = isOwner() ? '∞ (Chủ nhà)' : `${(profile && profile.coins) || 0} Xu`;
+        const modalMsg = document.getElementById('shop-modal-msg');
+        if (modalMsg) modalMsg.textContent = '';
+        renderGiftGrid();
         if (shopModal) shopModal.classList.add('open');
       }
       function openSetupModal() {
+        syncLockUI();
         if (setupModal) setupModal.classList.add('open');
       }
       const closeShopBtn = document.getElementById('btn-close-shop');
@@ -917,6 +1241,7 @@
         document.getElementById('modal-rank').textContent = getRank(aff);
         document.getElementById('modal-gifts').textContent = String(gifts);
         document.getElementById('modal-aff-fill').style.width = Math.min(100, Math.max(4, Math.round((aff / 2500) * 100))) + '%';
+        renderCabinet();
         if (modal) modal.classList.add('open');
       }
       const closeBtn = document.getElementById('btn-close-modal');

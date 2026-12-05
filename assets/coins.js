@@ -7,7 +7,7 @@ import {
   getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 import {
-  getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
 
 const FIREBASE_CONFIG = window.SCD_FIREBASE_CONFIG || {
@@ -25,43 +25,102 @@ let currentUser = null;
 let currentProfile = null;
 let activeSlug = '';
 let activeChId = 0;
+let activeUnlocked = true;
 
-// Anti-cheat reading verification state
-let requiredSeconds = 30;
+// Fair & reader-friendly reading verification state
+let requiredSeconds = 25;
 let activeReadSeconds = 0;
-let maxScrollRatio = 0;
-let scrollSteps = 0;
+let maxChapterRatio = 0;
+let reachedChapterEnd = false;
 let readTimer = null;
 
+function esc(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function isChapterCurrentlyUnlocked() {
+  if (!activeUnlocked) return false;
+  const contentEl = document.getElementById('chapter-content');
+  if (!contentEl) return false;
+  if (contentEl.querySelector('.lock-card')) return false;
+  return true;
+}
+
 function computeRequiredSeconds() {
-  const body = document.getElementById('chapter-body') || document.querySelector('.reader-content') || document.body;
-  const text = (body && body.innerText) ? body.innerText.trim() : '';
-  const words = text ? text.split(/\s+/).length : 800;
-  // Strict real reading pace: ~12 words/sec, minimum 45s, up to 180s for long chapters
-  return Math.min(180, Math.max(45, Math.round(words / 12)));
+  const contentEl = document.getElementById('chapter-content');
+  const text = (contentEl && contentEl.innerText) ? contentEl.innerText.trim() : '';
+  const words = text ? text.split(/\s+/).filter(Boolean).length : 400;
+  if (words < 80) return 12;
+  // Comfortable fast-reader pace (~22 words/sec): min 18s, max 75s even for very long chapters
+  return Math.min(75, Math.max(18, Math.round(words / 22)));
+}
+
+function measureChapterProgress() {
+  if (!isChapterCurrentlyUnlocked()) return 0;
+
+  const contentEl = document.getElementById('chapter-content');
+  const endEl = document.getElementById('chapter-end-mark');
+  const coinBar = document.getElementById('scd-coin-bar');
+  const winH = window.innerHeight || document.documentElement.clientHeight || 800;
+  const scrollY = window.scrollY || window.pageYOffset || 0;
+
+  // If the "Hết chương" marker or coin bar has entered (or passed) the viewport, count as 100%!
+  if (endEl && endEl.offsetParent !== null) {
+    const endRect = endEl.getBoundingClientRect();
+    if (endRect.top <= winH + 80) {
+      reachedChapterEnd = true;
+      return 1;
+    }
+  }
+  if (coinBar && coinBar.offsetParent !== null) {
+    const barRect = coinBar.getBoundingClientRect();
+    if (barRect.top <= winH + 60) {
+      reachedChapterEnd = true;
+      return 1;
+    }
+  }
+
+  if (!contentEl) return 0;
+  const rect = contentEl.getBoundingClientRect();
+  const contentTopDoc = rect.top + scrollY;
+  const contentHeight = Math.max(1, rect.height);
+
+  // Short chapter that fits nearly inside one screen
+  if (contentHeight <= winH * 0.95) {
+    reachedChapterEnd = true;
+    return 1;
+  }
+
+  // Progress based strictly on #chapter-content (ignoring comments/footer below!)
+  const viewedBottomDoc = scrollY + winH;
+  const ratio = (viewedBottomDoc - contentTopDoc) / contentHeight;
+  const clamped = Math.max(0, Math.min(1, ratio));
+  if (clamped >= 0.88) {
+    reachedChapterEnd = true;
+    return 1;
+  }
+  return clamped;
 }
 
 function isScrollVerified() {
-  const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-  const winH = window.innerHeight || 800;
-  if (docH <= winH + 120) return true;
-  return maxScrollRatio >= 0.94 && scrollSteps >= 6;
+  return reachedChapterEnd || maxChapterRatio >= 0.88;
 }
 
 function isReadingVerified() {
-  return activeReadSeconds >= requiredSeconds && isScrollVerified();
+  return Boolean(activeSlug && activeChId > 0) &&
+         isChapterCurrentlyUnlocked() &&
+         activeReadSeconds >= requiredSeconds &&
+         isScrollVerified();
 }
 
 function updateScrollProgress() {
-  const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-  const winH = window.innerHeight || 800;
-  const denom = Math.max(1, docH - winH);
-  const ratio = Math.min(1, (window.scrollY || 0) / denom);
-  if (ratio > maxScrollRatio + 0.03) {
-    scrollSteps++;
-    maxScrollRatio = ratio;
-  } else if (ratio > maxScrollRatio) {
-    maxScrollRatio = ratio;
+  const ratio = measureChapterProgress();
+  if (ratio > maxChapterRatio) {
+    maxChapterRatio = ratio;
   }
   updateClaimButtonState();
 }
@@ -70,44 +129,66 @@ function updateClaimButtonState() {
   const btn = document.getElementById('btn-claim-chapter');
   const hint = document.getElementById('scd-read-hint');
   if (!btn || !hint) return;
+
+  if (!isChapterCurrentlyUnlocked()) {
+    btn.disabled = true;
+    btn.textContent = '🔒 Mở khóa mật khẩu chương để tích Xu';
+    hint.textContent = '🔑 Hãy nhập mật khẩu mở khóa chương ở trên để bắt đầu tính Xu nhé!';
+    hint.style.color = '#c23b6e';
+    return;
+  }
+
   const timeOk = activeReadSeconds >= requiredSeconds;
   const scrollOk = isScrollVerified();
+
   if (timeOk && scrollOk) {
     btn.disabled = false;
-    btn.textContent = '✨ Hoàn thành chương (+10 Xu)';
-    hint.textContent = '✅ Đã xác nhận đọc xong chương!';
+    btn.textContent = '✨ Nhận ngay +10 Xu chương này!';
+    hint.textContent = '✅ Đã đọc xong chương — bấm nút bên cạnh để bỏ túi +10 Xu nhé!';
     hint.style.color = '#15803d';
   } else {
     btn.disabled = true;
     const rem = Math.max(0, requiredSeconds - activeReadSeconds);
+    const pct = Math.min(99, Math.round(maxChapterRatio * 100));
     const parts = [];
     if (!timeOk) parts.push(`⏱️ Đọc thêm ${rem}s`);
-    if (!scrollOk) parts.push(`📜 Lướt tới cuối chương (${Math.round(maxScrollRatio * 100)}%)`);
-    btn.textContent = '🔒 Đọc xong mới nhận +10 Xu';
+    if (!scrollOk) parts.push(`📜 Đọc tới cuối chương (${pct}%)`);
+    btn.textContent = '🔒 Đọc hết chương nhận +10 Xu';
     hint.textContent = parts.join(' · ');
     hint.style.color = '#9333ea';
   }
 }
 
-function startAntiCheatTracker() {
+function startReadingTracker() {
   if (readTimer) clearInterval(readTimer);
   activeReadSeconds = 0;
-  maxScrollRatio = 0;
-  scrollSteps = 0;
-  // Delay slightly so chapter text finishes rendering
+  maxChapterRatio = 0;
+  reachedChapterEnd = false;
+
   setTimeout(() => {
     requiredSeconds = computeRequiredSeconds();
     updateScrollProgress();
-  }, 300);
+  }, 150);
+
+  // Re-check once layout/fonts settle
+  setTimeout(() => {
+    requiredSeconds = computeRequiredSeconds();
+    updateScrollProgress();
+  }, 600);
+
   readTimer = setInterval(() => {
-    if (document.visibilityState === 'visible') {
+    // Count time whenever tab is not hidden and chapter is unlocked
+    if (document.visibilityState !== 'hidden' && isChapterCurrentlyUnlocked()) {
       activeReadSeconds++;
+      updateScrollProgress();
+    } else {
       updateClaimButtonState();
     }
   }, 1000);
 }
 
 window.addEventListener('scroll', updateScrollProgress, { passive: true });
+window.addEventListener('resize', updateScrollProgress, { passive: true });
 
 function defaultProfile(user) {
   return {
@@ -135,78 +216,151 @@ async function loadOrCreateProfile(user) {
   return currentProfile;
 }
 
+async function triggerGoogleSignIn() {
+  const provider = new GoogleAuthProvider();
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (err) {
+    if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request')) {
+      await signInWithRedirect(auth, provider);
+      return;
+    }
+    alert('Không mở được đăng nhập Google: ' + (err.code || err.message));
+  }
+}
+
 function renderClaimBar() {
   const box = document.getElementById('scd-coin-bar');
   if (!box) return;
+
   if (!currentUser) {
     box.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
         <span>🪙 <strong>Tích Xu cày truyện:</strong> Đăng nhập Gmail để nhận <strong>+10 Xu</strong> mỗi chương và mua quà tặng bé Công của riêng bạn!</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-read" id="btn-coin-login" style="padding:7px 14px;font-size:0.85rem;">🔑 Đăng nhập Gmail (+20 Xu)</button>
-          <a class="btn-wp-secondary" href="cua-hang-sung-cong.html" style="padding:7px 12px;font-size:0.84rem;">🎁 Cửa hàng tặng Công</a>
+          <a class="btn-wp-secondary" href="cua-hang-sung-cong.html" style="padding:7px 12px;font-size:0.84rem;">🎁 Phòng Nuôi Công 3D</a>
         </div>
       </div>
     `;
     const loginBtn = document.getElementById('btn-coin-login');
     if (loginBtn) {
-      loginBtn.addEventListener('click', async () => {
-        try {
-          await signInWithPopup(auth, new GoogleAuthProvider());
-        } catch (err) {
-          alert('Không mở được đăng nhập Google: ' + (err.code || err.message));
-        }
-      });
+      loginBtn.addEventListener('click', triggerGoogleSignIn);
     }
     return;
   }
 
-  const key = `${activeSlug}::${activeChId}`;
-  const claimed = currentProfile && Array.isArray(currentProfile.claimedChapters) && currentProfile.claimedChapters.includes(key);
+  const validChapter = Boolean(activeSlug && activeChId > 0);
+  const key = validChapter ? `${activeSlug}::${activeChId}` : '';
+  const todayKey = 'daily::' + new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+  const claimedList = (currentProfile && Array.isArray(currentProfile.claimedChapters))
+    ? currentProfile.claimedChapters
+    : [];
+  const claimed = Boolean(validChapter && claimedList.includes(key));
+  const checkedInToday = claimedList.includes(todayKey);
   const coins = currentProfile ? (currentProfile.coins || 0) : 0;
+  const rName = esc(currentProfile ? currentProfile.readerName : 'Bạn');
 
   box.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
       <div>
-        <div>🪙 <strong>${currentProfile ? currentProfile.readerName : 'Bạn'}</strong> · Ví hiện có: <strong style="color:#c23b6e;">${coins} Xu</strong></div>
-        ${claimed ? '' : '<div id="scd-read-hint" style="font-size:0.78rem;color:#9333ea;margin-top:3px;font-weight:700;">⏱️ Đang kiểm tra tốc độ đọc & lướt trang...</div>'}
+        <div>🪙 <strong>${rName}</strong> · Ví hiện có: <strong style="color:#c23b6e;">${coins} Xu</strong></div>
+        ${claimed
+          ? '<div style="font-size:0.78rem;color:#15803d;margin-top:3px;font-weight:700;">🎉 Chuyển sang chương tiếp theo để cày thêm +10 Xu nhé!</div>'
+          : '<div id="scd-read-hint" style="font-size:0.78rem;color:#9333ea;margin-top:3px;font-weight:700;">⏱️ Đang kiểm tra tiến độ đọc chương...</div>'}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         ${claimed
           ? '<span class="badge badge-done">✅ Đã nhận +10 Xu chương này</span>'
-          : '<button type="button" class="btn-read" id="btn-claim-chapter" disabled style="padding:7px 14px;font-size:0.85rem;">🔒 Đọc xong mới nhận +10 Xu</button>'}
+          : '<button type="button" class="btn-read" id="btn-claim-chapter" disabled style="padding:7px 14px;font-size:0.85rem;">🔒 Đọc hết chương nhận +10 Xu</button>'}
+        ${checkedInToday
+          ? '<span class="badge" style="background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe;">📅 Đã điểm danh</span>'
+          : '<button type="button" class="btn-wp-secondary" id="btn-reader-checkin" style="padding:7px 12px;font-size:0.84rem;">📅 Điểm danh (+10 Xu)</button>'}
         <a class="btn-wp-secondary" href="cua-hang-sung-cong.html" style="padding:7px 12px;font-size:0.84rem;">🎁 Phòng Nuôi Công 3D</a>
       </div>
     </div>
   `;
 
-  updateClaimButtonState();
+  updateScrollProgress();
+
+  const checkinBtn = document.getElementById('btn-reader-checkin');
+  if (checkinBtn) {
+    checkinBtn.addEventListener('click', async () => {
+      if (!currentUser || !currentProfile) return;
+      checkinBtn.disabled = true;
+      checkinBtn.textContent = '⏳ Đang điểm danh...';
+      try {
+        const userRef = doc(db, 'users', currentUser.uid);
+        const freshSnap = await getDoc(userRef);
+        const base = freshSnap.exists() ? freshSnap.data() : currentProfile;
+        const prevClaimed = Array.isArray(base.claimedChapters) ? base.claimedChapters : [];
+        if (prevClaimed.includes(todayKey)) {
+          currentProfile = base;
+          renderClaimBar();
+          return;
+        }
+        const cleaned = prevClaimed.filter(k => k && !String(k).startsWith('::'));
+        const nextClaimed = [...cleaned, todayKey].slice(-2000);
+        const nextCoins = (Number(base.coins) || 0) + 10;
+        await updateDoc(userRef, {
+          coins: nextCoins,
+          claimedChapters: nextClaimed,
+          updatedAt: serverTimestamp()
+        });
+        currentProfile = { ...base, coins: nextCoins, claimedChapters: nextClaimed };
+        renderClaimBar();
+      } catch (err) {
+        checkinBtn.disabled = false;
+        checkinBtn.textContent = '📅 Điểm danh (+10 Xu)';
+        alert('Không điểm danh được: ' + (err.code || err.message));
+      }
+    });
+  }
 
   const claimBtn = document.getElementById('btn-claim-chapter');
   if (claimBtn) {
     claimBtn.addEventListener('click', async () => {
-      if (!currentUser || !currentProfile) return;
+      if (!currentUser || !currentProfile || !validChapter) return;
+      updateScrollProgress();
       if (!isReadingVerified()) {
         updateClaimButtonState();
         return;
       }
       claimBtn.disabled = true;
-      claimBtn.textContent = 'Đang cộng Xu...';
+      claimBtn.textContent = '⏳ Đang cộng +10 Xu...';
       try {
-        const nextClaimed = [...(currentProfile.claimedChapters || []), key].slice(-2000);
-        const nextCoins = (currentProfile.coins || 0) + 10;
-        await updateDoc(doc(db, 'users', currentUser.uid), {
+        // Re-fetch fresh profile to avoid overwriting coins spent/claimed in another tab
+        const userRef = doc(db, 'users', currentUser.uid);
+        const freshSnap = await getDoc(userRef);
+        const base = freshSnap.exists() ? freshSnap.data() : currentProfile;
+        const prevClaimed = Array.isArray(base.claimedChapters) ? base.claimedChapters : [];
+
+        if (prevClaimed.includes(key)) {
+          currentProfile = base;
+          renderClaimBar();
+          return;
+        }
+
+        // Remove any legacy ":0" bug entry while keeping up to 2000 chapters
+        const cleaned = prevClaimed.filter(k => k && !String(k).startsWith('::'));
+        const nextClaimed = [...cleaned, key].slice(-2000);
+        const nextCoins = (Number(base.coins) || 0) + 10;
+
+        await updateDoc(userRef, {
           coins: nextCoins,
           claimedChapters: nextClaimed,
           updatedAt: serverTimestamp()
         });
-        currentProfile.coins = nextCoins;
-        currentProfile.claimedChapters = nextClaimed;
+        currentProfile = {
+          ...base,
+          coins: nextCoins,
+          claimedChapters: nextClaimed
+        };
         renderClaimBar();
       } catch (err) {
         claimBtn.disabled = false;
-        claimBtn.textContent = '✨ Hoàn thành chương (+10 Xu)';
-        alert('Chưa cộng được Xu (có thể chưa bật Rules /users trên Firebase): ' + (err.code || err.message));
+        claimBtn.textContent = '✨ Nhận ngay +10 Xu chương này!';
+        alert('Chưa cộng được Xu, vui lòng tải lại trang hoặc thử lại: ' + (err.code || err.message));
       }
     });
   }
@@ -223,10 +377,29 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 window.SCDCoins = {
-  setChapter(slug, chId) {
-    activeSlug = String(slug || '');
-    activeChId = Number(chId) || 0;
-    startAntiCheatTracker();
+  setChapter(slug, chId, unlocked = true) {
+    const nextSlug = String(slug || '');
+    const nextChId = Number(chId) || 0;
+    const nextUnlocked = Boolean(unlocked);
+    const sameChapter = (nextSlug === activeSlug && nextChId === activeChId);
+    const wasLocked = !activeUnlocked;
+
+    activeSlug = nextSlug;
+    activeChId = nextChId;
+    activeUnlocked = nextUnlocked;
+
+    if (!sameChapter || (wasLocked && nextUnlocked)) {
+      startReadingTracker();
+    } else {
+      requiredSeconds = computeRequiredSeconds();
+      updateScrollProgress();
+    }
     renderClaimBar();
   }
 };
+
+// Auto-sync if read.html already rendered the initial chapter before this module finished loading!
+if (window.__scdPendingCoinCtx) {
+  const ctx = window.__scdPendingCoinCtx;
+  window.SCDCoins.setChapter(ctx.slug, ctx.chId, ctx.unlocked);
+}

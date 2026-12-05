@@ -3,7 +3,7 @@
    Powered by Google Cloud Firestore (Zero Ads, No Login Required for Readers,
    Verified Google Auth Badge & Moderation for Owner Nguyễn Anh)
    ========================================================= */
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
 import {
   getFirestore,
   collection,
@@ -60,7 +60,7 @@ let isConfigured = Boolean(FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.sta
 
 if (isConfigured) {
   try {
-    app = initializeApp(FIREBASE_CONFIG);
+    app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
     db = getFirestore(app);
   } catch (err) {
     console.error('[SCDComments] Firebase init error:', err);
@@ -246,8 +246,8 @@ function mountContainers() {
           if (!ownerBtn) return;
           if (isVerifiedOwner()) {
             ownerBtn.classList.add('active');
-            ownerBtn.textContent = '🌸 Chủ nhà Nguyễn Anh';
-            if (!nameInput.value.trim()) nameInput.value = 'Nguyễn Anh';
+            ownerBtn.textContent = '🌸 Chủ nhà Sủng Công Đảng';
+            if (!nameInput.value.trim()) nameInput.value = 'Công Khống Đảng – Sủng Công Đảng';
           } else {
             ownerBtn.classList.remove('active');
             ownerBtn.textContent = '🔑 Chủ nhà';
@@ -256,7 +256,7 @@ function mountContainers() {
         });
       }
       if (isVerifiedOwner()) {
-        if (confirm('Chị Nguyễn Anh muốn đăng xuất chế độ Chủ nhà trên trình duyệt này?')) {
+        if (confirm('Bạn muốn đăng xuất tài khoản Google hiện tại?')) {
           await signOut(auth);
         }
         return;
@@ -264,13 +264,12 @@ function mountContainers() {
       const provider = new GoogleAuthProvider();
       const cred = await signInWithPopup(auth, provider);
       if (!cred.user || cred.user.email.toLowerCase() !== OWNER_EMAIL) {
-        await signOut(auth);
-        msgEl.textContent = 'Tài khoản này không phải tài khoản Chủ nhà Nguyễn Anh — bạn vẫn bình luận tự do không cần đăng nhập nhé!';
+        msgEl.textContent = 'Tài khoản này là tài khoản Độc giả (vẫn giữ đăng nhập để tích Xu nhé!) — bạn bình luận tự do bên dưới nha!';
       } else {
-        msgEl.textContent = '🌸 Đã bật chế độ Chủ nhà Nguyễn Anh! Mọi bình luận của chị sẽ gắn huy hiệu Chủ nhà.';
+        msgEl.textContent = '🌸 Đã bật chế độ Chủ nhà! Mọi bình luận của chị sẽ gắn huy hiệu Chủ nhà.';
       }
     } catch (err) {
-      msgEl.textContent = 'Để dùng nút đăng nhập Chủ nhà bằng Google lần đầu, chị bật Google Sign-In trong Firebase Console > Authentication nhé!';
+      msgEl.textContent = 'Không mở được cửa sổ đăng nhập Google: ' + (err.code || err.message);
     }
   });
 
@@ -296,7 +295,7 @@ function mountContainers() {
 
     const ownerActive = isVerifiedOwner();
     let authorName = nameInput.value.trim();
-    if (ownerActive && !authorName) authorName = 'Nguyễn Anh';
+    if (ownerActive && !authorName) authorName = 'Công Khống Đảng – Sủng Công Đảng';
     if (!authorName) authorName = 'Độc giả Sủng Công';
     authorName = authorName.slice(0, 40);
 

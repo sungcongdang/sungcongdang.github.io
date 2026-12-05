@@ -179,8 +179,8 @@
   </div>
 
   <script src="assets/views.js?v=4"></script>
-  <script type="module" src="assets/comments.js?v=1"></script>
-  <script type="module" src="assets/coins.js?v=1"></script>
+  <script type="module" src="assets/comments.js?v=2"></script>
+  <script type="module" src="assets/coins.js?v=2"></script>
   <script>
     (function () {
       const PREF_KEY = 'scd_reader_prefs';
@@ -421,7 +421,7 @@
           <div class="story-body">
             <div class="badge-row">${chBadge}${stViewsBadge}${statusBadge}${lenBadge}</div>
             <h1 class="reader-h1">${esc(story.title)}</h1>
-            <div class="story-author">Tác giả: ${esc(story.author)} · Edit: Nguyễn Anh</div>
+            <div class="story-author">Tác giả: ${esc(story.author)} · Edit: Công Khống Đảng – Sủng Công Đảng</div>
             <div class="story-tags">${tagsHtml}</div>
             <div class="story-note">${esc(story.synopsis)}</div>
             ${warnHtml}
@@ -592,9 +592,11 @@
         const cachedChV = window.SCDViews ? SCDViews.getCachedChapter(storyData.slug, chId) : null;
         const initPill = `<span class="ch-meta-views" id="chapter-views-pill">👁️ ${cachedChV !== null ? SCDViews.format(cachedChV) : '...'} lượt xem</span>`;
 
+        let isChapterUnlocked = true;
         if (ch.locked && ch.cipher) {
-          renderClientLock(ch, contentEl, metaEl, endMark, chId);
+          isChapterUnlocked = renderClientLock(ch, contentEl, metaEl, endMark, chId);
         } else if (ch.locked && !hasParas) {
+          isChapterUnlocked = false;
           metaEl.innerHTML = `Chương ${chNum} / ${total} · Có mật khẩu ${initPill}`;
           if (window.SCDViews) {
             SCDViews.fetchChapterViews(storyData.slug, chId, 'high', 'lock').then(v => applyViewBadges(chId, v));
@@ -643,11 +645,13 @@
 
         if (window.SCDComments) {
           window.SCDComments.setContext(storyData.slug, chId, ch.title);
-        }
-        if (window.SCDCoins) {
-          window.SCDCoins.setChapter(storyData.slug, chId);
         } else {
           window.__scdPendingCommentCtx = { slug: storyData.slug, chId: chId, chTitle: ch.title };
+        }
+        if (window.SCDCoins) {
+          window.SCDCoins.setChapter(storyData.slug, chId, isChapterUnlocked);
+        } else {
+          window.__scdPendingCoinCtx = { slug: storyData.slug, chId: chId, unlocked: isChapterUnlocked };
         }
 
         const newHash = `#${encodeURIComponent(storyData.slug)}/${chNum}`;
@@ -688,7 +692,7 @@
             const noIndent = /^([“"'\-–—•*✦❖]|Lời tác giả|Tác giả có lời|Editor|Chú thích)/i.test(p);
             return `<p class="${noIndent ? 'no-indent' : ''}">${esc(p)}</p>`;
           }).join('');
-          return;
+          return true;
         }
         metaEl.innerHTML = `🔒 Chương khóa mật khẩu ${initPill}`;
         if (window.SCDViews) {
@@ -719,11 +723,17 @@
           if (decoded !== null) {
             rememberPass(val);
             renderTocGrid(storyData);
-            renderClientLock(ch, contentEl, metaEl, endMark, chId);
+            const nowUnlocked = renderClientLock(ch, contentEl, metaEl, endMark, chId);
+            if (window.SCDCoins) {
+              window.SCDCoins.setChapter(storyData.slug, chId, nowUnlocked);
+            } else {
+              window.__scdPendingCoinCtx = { slug: storyData.slug, chId: chId, unlocked: nowUnlocked };
+            }
           } else {
             document.getElementById('pass-err').textContent = 'Mật khẩu chưa đúng rồi, bạn kiểm tra lại tại trang PASSWORD trên WordPress nhé!';
           }
         });
+        return false;
       }
 
       // Bind Preferences Controls

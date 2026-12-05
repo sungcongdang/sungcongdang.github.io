@@ -36,11 +36,11 @@ rules_version = '2';
 // Fields (all required, strict schema — no extraneous fields allowed):
 //   - readerName:      string    (required, 1..40 chars) - reader display name
 //   - congName:        string    (required, 1..40 chars) - favorite gong character name
-//   - congType:        string    (required, enum: tra-cong | my-cong | ma-mi | phe-vat | vuong-gia | nhuoc-cong) - gong archetype
-//   - coins:           int       (required, 0..1000000, == 20 on create, <= old + 20 on update) - reader coin balance
-//   - affection:       int       (required, 0..1000000, == 0 on create) - affection points
-//   - claimedChapters: list      (required, max 2000 items) - chapters already claimed for coin rewards
-//   - giftsCount:      int       (required, 0..100000, == 0 on create) - total gifts sent
+//   - congType:        string    (required, enum: tra-cong | my-cong | ma-mi | phe-vat | vuong-gia | nhuoc-cong; locked once 'lock::cong' in claimedChapters, giftsCount > 0, or affection > 0 until reset at >= 2500) - gong archetype
+//   - coins:           int       (required, 0..1000000, == 20 on create, <= old + 10 on non-owner update, exact -cost on gift purchase) - reader coin balance
+//   - affection:       int       (required, 0..1000000, == 0 on create, exact +affGain on gift purchase, reset to 0 only when >= 2500) - affection points
+//   - claimedChapters: list      (required, max 2000 items) - claimed chapters, daily check-in tokens, lock::cong, and gift::<id>::<n> entries
+//   - giftsCount:      int       (required, 0..100000, == 0 on create, +1 per gift purchase, reset to 0 with affection at >= 2500) - total gifts sent
 //   - updatedAt:       timestamp (required, == request.time on create & update) - server update timestamp
 //
 // Note on Anonymous Counters:
@@ -285,11 +285,51 @@ service cloud.firestore {
              data.giftsCount == 0;
     }
 
+    function isValidGiftPurchase(oldCoins, newCoins, oldAff, newAff) {
+      return (newCoins == oldCoins - 20 && newAff == oldAff + 2) ||
+             (newCoins == oldCoins - 30 && newAff == oldAff + 3) ||
+             (newCoins == oldCoins - 100 && newAff == oldAff + 25) ||
+             (newCoins == oldCoins - 250 && newAff == oldAff + 120) ||
+             (newCoins == oldCoins - 500 && newAff == oldAff + 300) ||
+             (newCoins == oldCoins - 1000 && newAff == oldAff + 700) ||
+             (newCoins == oldCoins - 2000 && newAff == oldAff + 1600);
+    }
+
+    function isCongTypeRespectingLock(data) {
+      let old = resource.data;
+      let isLocked = ('lock::cong' in old.claimedChapters) ||
+                     old.giftsCount > 0 ||
+                     old.affection > 0;
+      return !isLocked || data.congType == old.congType;
+    }
+
+    function isValidRegularUserTransition(data) {
+      let old = resource.data;
+      return old.coins is int &&
+             old.affection is int &&
+             old.giftsCount is int &&
+             old.claimedChapters is list &&
+             data.coins <= old.coins + 10 &&
+             isCongTypeRespectingLock(data) &&
+             (
+               // Case B: No gift purchased (chapter/daily +10 Xu claim or saving profile)
+               (data.affection == old.affection &&
+                data.giftsCount == old.giftsCount) ||
+               // Case A: Reset after beating 2500 affection (coins unchanged)
+               (data.affection == 0 &&
+                data.giftsCount == 0 &&
+                old.affection >= 2500 &&
+                data.coins == old.coins) ||
+               // Case C: Purchasing exactly 1 shop gift
+               (data.giftsCount == old.giftsCount + 1 &&
+                isValidGiftPurchase(old.coins, data.coins, old.affection, data.affection))
+             );
+    }
+
     function isValidUserProfileUpdate() {
       let data = request.resource.data;
       return isValidUserProfile(data) &&
-             resource.data.coins is int &&
-             data.coins <= resource.data.coins + 20;
+             (isOwner() || isValidRegularUserTransition(data));
     }
 
     // ===============================================================
