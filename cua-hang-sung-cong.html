@@ -628,6 +628,59 @@
       object-fit: contain;
       flex-shrink: 0;
     }
+    .guide-earn-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 14px;
+      display: grid;
+      gap: 8px;
+    }
+    .guide-earn-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: #fff;
+      border: 1.5px solid #e9d5ff;
+      border-radius: 13px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      color: #3b0764;
+      line-height: 1.45;
+    }
+    .guide-earn-badge {
+      background: linear-gradient(135deg, #ec4899, #9333ea);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .guide-chill-box {
+      background: linear-gradient(135deg, #fff1f7 0%, #faf5ff 100%);
+      border: 1.5px dashed #d946ef;
+      border-radius: 16px;
+      padding: 13px 15px;
+      font-size: 0.85rem;
+      color: #4c1d95;
+      line-height: 1.62;
+    }
+    .guide-chill-box p {
+      margin: 0 0 8px;
+    }
+    .guide-chill-box p:last-child {
+      margin-bottom: 0;
+    }
+    .hud-pill.highlight-guide {
+      background: rgba(254, 243, 199, 0.22);
+      border-color: rgba(253, 230, 138, 0.65);
+      color: #fef3c7;
+    }
+    .hud-pill.highlight-guide:hover {
+      background: rgba(254, 243, 199, 0.36);
+    }
   </style>
 </head>
 <body>
@@ -677,6 +730,7 @@
           <button type="button" class="hud-pill" id="hud-setup">⚙️ Thiết lập Công</button>
           <button type="button" class="hud-pill" id="hud-card" title="Xuất ảnh Thẻ Kim Chủ Sủng Công">📸 Xuất Card</button>
           <a class="hud-pill" href="index.html">📚 Ra Cày Xu</a>
+          <button type="button" class="hud-pill highlight-guide" id="hud-guide">💡 Hướng dẫn tích Xu</button>
           <span class="room-hint-inline">Chạm sàn gỗ / WASD để dạo phòng · Bấm Công Bảo xem hồ sơ</span>
         </div>
         <div class="pet-room" id="pet-room">
@@ -826,6 +880,52 @@
       <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
         <button type="button" class="btn-read" id="btn-modal-gift">🎁 Tặng quà lấy lòng ngay</button>
         <button type="button" class="btn-wp-secondary" id="btn-modal-card">📸 Xuất Card Kim Chủ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coin Earning Guide & Chill Note Modal -->
+  <div class="cong-modal-backdrop" id="guide-modal">
+    <div class="cong-modal-box" style="max-width:560px;text-align:left;">
+      <button type="button" id="btn-close-guide" style="position:absolute;top:12px;right:14px;border:none;background:none;font-size:1.3rem;cursor:pointer;color:#7e22ce;">✕</button>
+      <h2 style="margin:0 0 6px;font-size:1.15rem;color:#3b0764;">💡 Hướng dẫn tích Xu & Đôi lời nhắn nhủ</h2>
+      <div style="font-size:0.84rem;color:#6b21a8;margin-bottom:8px;">
+        Khi đăng nhập Gmail và đọc truyện trên web, các cô sẽ hóa thân thành tiểu thụ / Kim Chủ đi gom góp từng đồng Xu dỗ dành Công Bảo với 5 cách hoàn toàn miễn phí:
+      </div>
+
+      <ul class="guide-earn-list">
+        <li class="guide-earn-item">
+          <span>🔑 <strong>Đăng nhập Gmail lần đầu:</strong> Vốn khởi nghiệp làm quen</span>
+          <span class="guide-earn-badge">+20 Xu</span>
+        </li>
+        <li class="guide-earn-item">
+          <span>📅 <strong>Điểm danh hằng ngày:</strong> Ghé phòng hoặc khung đọc truyện điểm danh</span>
+          <span class="guide-earn-badge">+10 Xu/ngày</span>
+        </li>
+        <li class="guide-earn-item">
+          <span>📖 <strong>Đọc hết 1 chương truyện:</strong> Đọc trọn tới cuối chương rồi bấm nhận thưởng</span>
+          <span class="guide-earn-badge">+10 Xu/chương</span>
+        </li>
+        <li class="guide-earn-item">
+          <span>💬 <strong>Bình luận dưới chương:</strong> Để lại cảm nghĩ dưới mỗi chương (tối đa 15 lần/ngày)</span>
+          <span class="guide-earn-badge">+3 Xu/chương</span>
+        </li>
+        <li class="guide-earn-item">
+          <span>✍️ <strong>Viết Review bộ truyện:</strong> Sau khi đọc đủ số chương quy định của bộ đó</span>
+          <span class="guide-earn-badge">+100 Xu/bộ</span>
+        </li>
+      </ul>
+
+      <div class="guide-chill-box">
+        <p style="font-weight:800;color:#a21caf;font-size:0.9rem;">⚠️ Lưu ý nhỏ từ Công Khống Đảng – Sủng Công Đảng: Đọc chill chill thôi, đừng cố “try hard” nha!</p>
+        <p>Tính năng đọc truyện tích Xu này tụi mình làm ra cốt để các cô có thêm niềm vui nho nhỏ và cảm giác thành tựu sau khi đọc hết một chương truyện thôi. Về cơ bản, mức tán đổ hoàn toàn Công Bảo (<strong>2.500 Độ Sủng</strong>) được chỉnh ở ngưỡng <strong>CỰC KHÓ</strong>: phải dâng rất nhiều Thẻ đen, Siêu xe, Biệt thự ven hồ hay Đảo riêng. Để gom đủ ngần ấy sính lễ thì phải đọc đến bắn máu mắt mới ra vấn đề, nên thôi đừng áp lực cày cuốc quá nha, mình đọc truyện để vui mà!</p>
+        <p>Mà nói là để vui chứ nếu chỉ gom tiền lẻ mua mấy món lom dom như <strong>hoa tươi</strong> và <strong>trà sữa</strong> đem tặng, chưa chắc Công Bảo đã cho các cô một cái sắc mặt tốt đâu nhé: nhẹ thì khinh không thèm nói lời nào, gắt thì quát <em>“Lấy mà ăn dọng đi, cút!”</em>, chọn trúng Vương giả cao lãnh còn bị đòi lôi xuống đày vào lãnh cung. Thậm chí bé <strong>Nhược công</strong> dịu tính, mềm mại nhất nhà cũng sẽ phũ nhẹ nhàng: <em>“Em cảm ơn caca, anh thật tốt nhưng em không yêu anh đâu, vì anh là đồ nghèo khổ giữa trời đông buốt giá.”</em></p>
+        <p>Vậy nên với tính năng này, các cô cứ <strong>đọc chill chill đến đâu hưởng đến đó</strong> thôi nhé! Ai hệ “máu M” thì thong thả đọc truyện nhặt tiền lẻ, rồi ghé quầy mua hoa với trà sữa dâng lên nghe Công Bảo mắng vài câu cho vui cửa vui nhà. Chúc các cục vàng của tụi mình đọc truyện thật vui nha! 💖</p>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button type="button" class="btn-wp-secondary" id="btn-guide-shop">🛍️ Ghé Quầy Quà xem thử</button>
+        <a class="btn-read" href="index.html" style="text-decoration:none;">📚 Ra đọc truyện chill chill</a>
       </div>
     </div>
   </div>
@@ -1053,6 +1153,7 @@
           '“Ngươi nghĩ chút {GIFT} tầm thường này có thể lọt vào mắt xanh của bản vương sao? Lui xuống đi.”',
           '{CONG} ngồi uy nghi trên sô pha, ánh mắt sắc lạnh: “Lễ vật sơ sài nhường này mà cũng dám dâng lên trước điện à?”',
           '“Bản vương thiếu mấy thứ cỏn con như {GIFT} chắc? Đem về tự dùng đi.”',
+          '“Dám mang chút {GIFT} cỏn con này tới trêu ngươi bản vương? Người đâu, lôi xuống đày vào lãnh cung!”',
           '“Muốn bước chân vào hàng ngũ sủng ái của bản vương, chí ít cũng phải thể hiện thành ý xứng với hoàng gia.”',
           '{CONG} phất nhẹ tay áo thêu rồng, giọng điệu bề trên không cho phép cãi lời: “Chưa đủ tư cách, đi chuẩn bị lại.”'
         ],
@@ -2167,6 +2268,7 @@
       window.moveRoomPlayer = movePlayer;
       const shopModal = document.getElementById('shop-modal');
       const setupModal = document.getElementById('setup-modal');
+      const guideModal = document.getElementById('guide-modal');
       function openShopModal() {
         const smCoins = document.getElementById('shop-modal-coins');
         if (smCoins) smCoins.textContent = isOwner() ? '∞ Xu' : `${(profile && profile.coins) || 0} Xu`;
@@ -2180,19 +2282,32 @@
         updateCongVisuals(selType.value, false);
         if (setupModal) setupModal.classList.add('open');
       }
+      function openGuideModal() {
+        if (guideModal) guideModal.classList.add('open');
+      }
       const closeShopBtn = document.getElementById('btn-close-shop');
       if (closeShopBtn) closeShopBtn.addEventListener('click', () => shopModal.classList.remove('open'));
       if (shopModal) shopModal.addEventListener('click', (e) => { if (e.target === shopModal) shopModal.classList.remove('open'); });
       const closeSetupBtn = document.getElementById('btn-close-setup');
       if (closeSetupBtn) closeSetupBtn.addEventListener('click', () => setupModal.classList.remove('open'));
       if (setupModal) setupModal.addEventListener('click', (e) => { if (e.target === setupModal) setupModal.classList.remove('open'); });
+      const closeGuideBtn = document.getElementById('btn-close-guide');
+      if (closeGuideBtn) closeGuideBtn.addEventListener('click', () => guideModal.classList.remove('open'));
+      if (guideModal) guideModal.addEventListener('click', (e) => { if (e.target === guideModal) guideModal.classList.remove('open'); });
+      const guideShopBtn = document.getElementById('btn-guide-shop');
+      if (guideShopBtn) guideShopBtn.addEventListener('click', () => {
+        if (guideModal) guideModal.classList.remove('open');
+        openShopModal();
+      });
 
       const hudProfile = document.getElementById('hud-profile');
       const hudShop = document.getElementById('hud-shop');
       const hudSetup = document.getElementById('hud-setup');
+      const hudGuide = document.getElementById('hud-guide');
       if (hudProfile) hudProfile.addEventListener('click', () => openCongModal());
       if (hudShop) hudShop.addEventListener('click', () => openShopModal());
       if (hudSetup) hudSetup.addEventListener('click', () => openSetupModal());
+      if (hudGuide) hudGuide.addEventListener('click', () => openGuideModal());
 
       room.addEventListener('click', (e) => {
         if (e.target.closest('#actor-cong')) {
