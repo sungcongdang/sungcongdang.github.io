@@ -61,6 +61,26 @@
       cursor: default;
       border: 1px solid #d8b4fe;
     }
+    .btn-sound-toggle {
+      background: #fff;
+      color: #6b21a8;
+      border: 1.5px solid #d8b4fe;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-sound-toggle:hover {
+      background: #faf5ff;
+    }
+    .btn-sound-toggle.muted {
+      opacity: 0.65;
+      color: #71717a;
+      border-color: #e4e4e7;
+    }
     .profile-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -96,6 +116,7 @@
       flex-direction: column;
       justify-content: center;
       gap: 6px;
+      transition: all 0.25s ease;
     }
     .reaction-stage.vip {
       background: linear-gradient(145deg, #fff0f7, #f3e8ff);
@@ -134,12 +155,17 @@
     }
     .hud-pill:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
     .hud-pill.active { background: #fef3c7; color: #4c1d95; border-color: #fde68a; }
+    .room-hint-inline {
+      margin-left: auto;
+      font-size: 0.75rem;
+      opacity: 0.92;
+    }
     .pet-room {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      min-height: 320px;
-      max-height: 540px;
+      min-height: 330px;
+      max-height: 550px;
       border-radius: 0 0 20px 20px;
       overflow: hidden;
       border: 3px solid #4c2d5e;
@@ -172,6 +198,36 @@
       border: 1px solid rgba(216, 180, 254, 0.7);
       white-space: nowrap;
     }
+    /* In-room visual props unlocked when reader gifts VIP items */
+    .room-prop {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: propPopIn 0.4s cubic-bezier(.18,.89,.32,1.28);
+    }
+    .room-prop.unlocked {
+      display: flex;
+    }
+    .room-prop-icon {
+      font-size: 1.75rem;
+      filter: drop-shadow(0 5px 8px rgba(34, 14, 56, 0.32));
+      animation: bobbingSlow 3.2s ease-in-out infinite;
+    }
+    .room-prop-badge {
+      background: rgba(59, 7, 100, 0.82);
+      color: #fef3c7;
+      font-size: 0.63rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 230, 138, 0.65);
+      margin-top: -3px;
+      white-space: nowrap;
+    }
     .chibi-actor {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -195,18 +251,22 @@
       font-weight: 700;
       padding: 5px 10px;
       border-radius: 12px;
-      max-width: 210px;
+      max-width: 220px;
       text-align: center;
       margin-bottom: 2px;
       box-shadow: 0 4px 12px rgba(107, 33, 168, 0.16);
+      line-height: 1.35;
     }
     .chibi-sprite {
-      width: 96px;
-      height: 96px;
+      width: 102px;
+      height: 102px;
       display: flex;
       align-items: center;
       justify-content: center;
       animation: bobbing 2.4s ease-in-out infinite;
+    }
+    .chibi-player.walking .chibi-sprite {
+      animation: walkBounce 0.24s ease-in-out infinite;
     }
     .chibi-sprite img {
       width: 100%;
@@ -216,12 +276,48 @@
       transition: transform 0.2s ease;
     }
     .chibi-player .chibi-sprite {
-      width: 82px;
-      height: 82px;
+      width: 84px;
+      height: 84px;
     }
-    @media (max-width: 600px) {
-      .chibi-sprite { width: 72px; height: 72px; }
-      .chibi-player .chibi-sprite { width: 62px; height: 62px; }
+    .click-ripple {
+      position: absolute;
+      width: 26px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0.5);
+      pointer-events: none;
+      z-index: 2;
+      animation: rippleOut 0.52s ease-out forwards;
+    }
+    @media (max-width: 680px) {
+      .room-hint-inline {
+        width: 100%;
+        margin-left: 0;
+        margin-top: 2px;
+        font-size: 0.71rem;
+      }
+      .pet-room {
+        aspect-ratio: 4 / 3.3;
+        min-height: 300px;
+        background-position: 50% 58%;
+      }
+      .chibi-sprite { width: 80px; height: 80px; }
+      .chibi-player .chibi-sprite { width: 66px; height: 66px; }
+      .chibi-bubble {
+        font-size: 0.68rem;
+        max-width: 168px;
+        padding: 4px 8px;
+      }
+      .spot-label {
+        font-size: 0.66rem;
+        padding: 3px 8px;
+      }
+      .spot-sub-hide {
+        display: none;
+      }
+      .room-prop-icon { font-size: 1.35rem; }
+      .room-prop-badge { font-size: 0.56rem; padding: 1px 5px; }
     }
     .cong-modal-backdrop {
       position: fixed;
@@ -241,7 +337,7 @@
       background: linear-gradient(180deg, #ffffff 0%, #faf5ff 100%);
       border: 2px solid #d8b4fe;
       border-radius: 24px;
-      max-width: 460px;
+      max-width: 470px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
@@ -277,15 +373,44 @@
       font-size: 1.5rem;
       pointer-events: none;
       z-index: 10;
-      animation: floatUpHeart 1.2s ease-out forwards;
+      animation: floatUpHeart 1.25s ease-out forwards;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 14px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 12;
+      animation: confettiFall 1.9s cubic-bezier(.2,.7,.3,1) forwards;
     }
     @keyframes bobbing {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-4px); }
     }
+    @keyframes bobbingSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes walkBounce {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-7px) rotate(3deg); }
+    }
+    @keyframes propPopIn {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes rippleOut {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.4); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+    }
     @keyframes floatUpHeart {
       0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
-      100% { opacity: 0; transform: translate(-50%, -70px) scale(1.4); }
+      100% { opacity: 0; transform: translate(-50%, -76px) scale(1.42); }
+    }
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translate(0, -10px) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--dx, 20px), 240px) rotate(520deg); }
     }
     .gift-grid {
       display: grid;
@@ -332,7 +457,7 @@
       background: #f3e8ff;
       color: #7e22ce;
     }
-    /* Gift Showcase Cabinet */
+    /* Gift Showcase Cabinet & Harem Collection */
     .cabinet-box {
       background: linear-gradient(135deg, #fdfaff 0%, #fff7fb 100%);
       border: 1.5px solid #e9d5ff;
@@ -378,18 +503,99 @@
       color: #7e22ce;
       font-style: italic;
     }
+    .harem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .harem-badge-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 1.5px dashed #e9d5ff;
+      background: rgba(255, 255, 255, 0.72);
+      opacity: 0.62;
+      transition: all 0.2s;
+    }
+    .harem-badge-card.active-target {
+      opacity: 0.92;
+      border-style: solid;
+      border-color: #c084fc;
+      background: #faf5ff;
+    }
+    .harem-badge-card.conquered {
+      opacity: 1;
+      border-style: solid;
+      border-color: #ec4899;
+      background: linear-gradient(135deg, #fff0f7, #f5f3ff);
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.14);
+    }
+    .harem-badge-ava {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #d8b4fe;
+      flex-shrink: 0;
+      filter: grayscale(70%);
+    }
+    .harem-badge-card.active-target .harem-badge-ava,
+    .harem-badge-card.conquered .harem-badge-ava {
+      filter: none;
+      border-color: #ec4899;
+    }
+    .harem-badge-info {
+      min-width: 0;
+      text-align: left;
+    }
+    .harem-badge-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #3b0764;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .harem-badge-status {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: #7e22ce;
+    }
+    .harem-badge-card.conquered .harem-badge-status {
+      color: #be185d;
+    }
     .victory-banner {
       display: none;
       background: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 100%);
       border: 2px solid #d946ef;
       border-radius: 16px;
-      padding: 14px 16px;
+      padding: 16px;
       margin-bottom: 14px;
       color: #4c1d95;
       text-align: center;
+      box-shadow: 0 8px 24px rgba(217, 70, 239, 0.14);
     }
     .victory-banner.show {
       display: block;
+    }
+    .chibi-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #faf5ff;
+      border: 1.5px solid #e9d5ff;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .chibi-preview-row img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      flex-shrink: 0;
     }
   </style>
 </head>
@@ -399,7 +605,7 @@
       <div class="hero-badge">✦ Công Khống Đảng ♥ Sủng Công Đảng ✦</div>
       <h1 class="hero-title" style="font-size:1.58rem;">🎁 Nuôi & Tặng Quà Công Bảo Của Riêng Bạn</h1>
       <p class="hero-sub">
-        Đăng nhập Gmail để cày truyện tích <strong>Xu 🪙</strong> (+10 Xu/chương + điểm danh mỗi ngày), tự tạo <strong>bé Công theo đúng gu</strong> và dâng quà lấy lòng anh ấy. <em>Bật mí: Bé Công chỉ chịu mỉm cười yêu thích từ <strong>Thẻ đen</strong> trở lên, còn lại đều hờ hững nhé!</em> 😏
+        Đăng nhập Gmail để cày truyện tích <strong>Xu 🪙</strong> (+10 Xu/chương, +3 Xu bình luận, +100 Xu review & +10 Xu điểm danh ngày), chọn <strong>bé Công 3D theo đúng gu</strong> và sắm tài sản trưng thẳng vào phòng. <em>Bật mí: Công Bảo chỉ mỉm cười yêu thích từ <strong>Thẻ đen</strong> trở lên, còn đồ thường đều hờ hững nhé!</em> 😏
       </p>
     </header>
 
@@ -411,19 +617,24 @@
 
     <section class="shop-card" id="main-shop">
       <div class="victory-banner" id="victory-banner">
-        <div style="font-size:1.1rem;font-weight:800;color:#a21caf;">👑 CHÚC MỪNG PHÚ BÀ ĐÃ CHINH PHỤC ĐỦ 2.500 ĐỘ SỦNG! 🎉</div>
-        <div style="font-size:0.86rem;margin-top:4px;">Bạn đã trở thành <strong>Người Được Công Ban Ân</strong>! Có thể tiếp tục cưng chiều anh ấy hoặc mở <strong>⚙️ Thiết lập Công</strong> để Reset chọn chinh phục hình mẫu Công mới nhé!</div>
+        <div style="font-size:1.12rem;font-weight:800;color:#a21caf;">👑 CHÚC MỪNG KIM CHỦ ĐÃ CHINH PHỤC ĐỦ 2.500 ĐỘ SỦNG! 🎉</div>
+        <div style="font-size:0.86rem;margin-top:4px;">Bạn đã chính thức trở thành <strong>Người Được Công Ban Ân</strong>! Hãy xuất <strong>Thẻ Chứng Nhận Phú Bà Sủng Công</strong> để lưu kỷ niệm hoặc mở <strong>⚙️ Thiết lập Công</strong> rước thêm hình mẫu Công tiếp theo vào bộ sưu tập 6/6 nhé!</div>
+        <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+          <button type="button" class="btn-checkin" id="btn-export-cert">📸 Xuất Thẻ Chứng Nhận Phú Bà (PNG)</button>
+          <button type="button" class="btn-wp-secondary" id="btn-banner-reset" style="padding:7px 14px;font-size:0.83rem;">🔄 Rước thêm Công mới (Giữ nguyên Xu)</button>
+        </div>
       </div>
 
       <div class="wallet-bar">
         <div>
           <div style="font-size:0.86rem;color:#6b21a8;" id="user-greeting">Chưa đăng nhập Gmail (vui lòng đăng nhập để lưu Xu & bé Công trên mây)</div>
           <div style="font-size:1.15rem;font-weight:800;color:#3b0764;margin-top:3px;">
-            🪙 Ví Xu: <span id="val-coins">0</span> Xu · ❤️ Độ Sủng: <span id="val-aff">0</span> (<span id="val-rank">Người Qua Đường</span>)
+            🪙 Ví Xu: <span id="val-coins">0</span> Xu · ❤️ Độ Sủng: <span id="val-aff">0</span> (<span id="val-rank">🚶 Người Qua Đường</span>)
           </div>
           <div id="save-status" style="font-size:0.83rem;color:#9333ea;font-weight:700;margin-top:4px;"></div>
         </div>
         <div class="wallet-actions">
+          <button type="button" class="btn-sound-toggle" id="btn-sound-toggle" title="Bật/tắt âm thanh hiệu ứng phòng 3D">🔊 Âm thanh: Bật</button>
           <button type="button" class="btn-checkin" id="btn-daily-checkin">📅 Điểm danh ngày (+10 Xu)</button>
         </div>
       </div>
@@ -433,22 +644,51 @@
           <button type="button" class="hud-pill active" id="hud-profile">👑 Hồ sơ Công</button>
           <button type="button" class="hud-pill" id="hud-shop">🛍️ Quầy Quà</button>
           <button type="button" class="hud-pill" id="hud-setup">⚙️ Thiết lập Công</button>
+          <button type="button" class="hud-pill" id="hud-card" title="Xuất ảnh Thẻ Kim Chủ Sủng Công">📸 Xuất Card</button>
           <a class="hud-pill" href="index.html">📚 Ra Cày Xu</a>
-          <span style="margin-left:auto;font-size:0.76rem;opacity:0.9;">Chạm sàn gỗ / phím mũi tên để đi lại · Bấm Công Bảo mở hồ sơ</span>
+          <span class="room-hint-inline">Chạm sàn gỗ / WASD để dạo phòng · Bấm Công Bảo xem hồ sơ</span>
         </div>
         <div class="pet-room" id="pet-room">
-          <div class="room-spot" style="left:17%;top:74%;" id="spot-shop"><span class="spot-label">🛒 Quầy Quà Tặng</span></div>
-          <div class="room-spot" style="left:84%;top:48%;" id="spot-books"><span class="spot-label">📚 Kệ Cày Xu (+10 Xu/chương)</span></div>
-          <div class="room-spot" style="left:18%;top:32%;" id="spot-setup"><span class="spot-label">⚙️ Đổi Hình Mẫu Công</span></div>
+          <div class="room-spot" style="left:17%;top:76%;" id="spot-shop"><span class="spot-label">🛒 Quầy Quà<span class="spot-sub-hide"> Tặng</span></span></div>
+          <div class="room-spot" style="left:84%;top:48%;" id="spot-books"><span class="spot-label">📚 Kệ Cày Xu<span class="spot-sub-hide"> (+10 Xu)</span></span></div>
+          <div class="room-spot" style="left:18%;top:28%;" id="spot-setup"><span class="spot-label">⚙️ Đổi Gu<span class="spot-sub-hide"> Công</span></span></div>
+
+          <!-- Visual Luxury Props inside the 3D Room (appear dynamically as gifts are owned!) -->
+          <div class="room-prop" id="prop-rose" style="left:42%;top:57%;" title="Bó hoa hồng trên bàn trà">
+            <span class="room-prop-icon" style="font-size:1.35rem;">🌹</span>
+          </div>
+          <div class="room-prop" id="prop-milk-tea" style="left:57%;top:57%;" title="Trà sữa đặt trên bàn">
+            <span class="room-prop-icon" style="font-size:1.35rem;">🧋</span>
+          </div>
+          <div class="room-prop" id="prop-jade" style="left:63%;top:39%;" title="Ngọc bội thượng phẩm">
+            <span class="room-prop-icon" style="font-size:1.45rem;">💎</span>
+            <span class="room-prop-badge">Ngọc bội</span>
+          </div>
+          <div class="room-prop" id="prop-black-card" style="left:50%;top:60%;" title="Thẻ đen không giới hạn dâng trên bàn">
+            <span class="room-prop-icon" style="font-size:1.6rem;">💳</span>
+            <span class="room-prop-badge">Thẻ đen VIP</span>
+          </div>
+          <div class="room-prop" id="prop-supercar" style="left:72%;top:78%;" title="Chìa khóa & mô hình Siêu xe giới hạn">
+            <span class="room-prop-icon" style="font-size:1.95rem;">🏎️</span>
+            <span class="room-prop-badge">Siêu xe</span>
+          </div>
+          <div class="room-prop" id="prop-villa" style="left:35%;top:18%;" title="Sổ đỏ Biệt thự ven hồ">
+            <span class="room-prop-icon" style="font-size:1.8rem;">🏰</span>
+            <span class="room-prop-badge">Biệt thự</span>
+          </div>
+          <div class="room-prop" id="prop-island" style="left:66%;top:18%;" title="Chủ quyền Đảo riêng & Du thuyền">
+            <span class="room-prop-icon" style="font-size:1.9rem;">🏝️</span>
+            <span class="room-prop-badge">Đảo riêng</span>
+          </div>
 
           <div class="chibi-actor chibi-cong" id="actor-cong" style="left:50%;top:37%;" title="Bấm vào Công Bảo để mở Hồ Sơ & Hảo Cảm">
             <div class="chibi-bubble" id="room-cong-bubble">“Bấm vào anh để xem hồ sơ nhé~”</div>
-            <div class="chibi-sprite" id="room-cong-ava"><img src="assets/chibi-cong.png" alt="Chibi Công Bảo"></div>
+            <div class="chibi-sprite" id="room-cong-ava"><img id="room-cong-chibi-img" src="assets/chibi-cong.png" alt="Chibi Công Bảo"></div>
             <span class="spot-label" id="room-cong-name" style="margin-top:-4px;background:#7e22ce;color:#fff;border-color:#c084fc;">👑 Công Bảo</span>
           </div>
 
-          <div class="chibi-actor chibi-player" id="actor-player" style="left:32%;top:66%;">
-            <div class="chibi-sprite"><img id="player-chibi-img" src="assets/chibi-thu.png" alt="Chibi Thụ"></div>
+          <div class="chibi-actor chibi-player" id="actor-player" style="left:32%;top:68%;">
+            <div class="chibi-sprite"><img id="player-chibi-img" src="assets/chibi-thu.png" alt="Chibi Kim Chủ"></div>
             <span class="spot-label" id="room-player-name" style="margin-top:-4px;">Bạn</span>
           </div>
         </div>
@@ -457,19 +697,28 @@
       <div class="reaction-stage" id="reaction-stage">
         <div style="font-weight:800;color:#6b21a8;" id="react-who">👑 Bé Công đang ngồi nhâm nhi trà...</div>
         <div style="font-size:0.98rem;color:#3b0764;line-height:1.6;" id="react-text">
-          “Cày truyện tích Xu rồi bấm vào 🛒 Quầy Quà Tặng để mua quà dâng anh. Nhắc trước nhé, đồ tầm thường anh chẳng buồn liếc đâu.”
+          “Cày truyện tích Xu rồi bấm vào 🛒 Quầy Quà để sắm tài sản trưng đầy căn phòng này cho anh. Nhắc trước nhé, đồ tầm thường anh chẳng buồn liếc đâu.”
         </div>
       </div>
 
       <!-- Gift Showcase Cabinet -->
       <div class="cabinet-box">
         <div class="cabinet-title">
-          <span>🏛️ Tủ Trưng Bày Quà Đã Dâng Công Bảo</span>
+          <span>🏛️ Tủ Tài Sản Đã Dâng Lên Phòng Công Bảo</span>
           <span style="font-size:0.8rem;color:#7e22ce;" id="cabinet-summary">Tổng: 0 món</span>
         </div>
         <div class="cabinet-chips" id="cabinet-chips">
-          <span class="cabinet-empty">Chưa có món quà nào trong tủ — hãy ghé 🛍️ Quầy Quà sắm đồ dâng anh ấy nhé!</span>
+          <span class="cabinet-empty">Chưa có món quà nào trong phòng, hãy ghé 🛍️ Quầy Quà sắm đồ dâng anh ấy nhé!</span>
         </div>
+      </div>
+
+      <!-- Harem / Conquered Gong Collection -->
+      <div class="cabinet-box" style="margin-top:12px;">
+        <div class="cabinet-title">
+          <span>👑 Bộ Sưu Tập Công Đã Chinh Phục (Sổ Hộ Khẩu)</span>
+          <span style="font-size:0.8rem;color:#be185d;font-weight:800;" id="harem-summary">Đã rước: 0 / 6 hình mẫu</span>
+        </div>
+        <div class="harem-grid" id="harem-grid"></div>
       </div>
     </section>
   </div>
@@ -480,7 +729,7 @@
       <button type="button" id="btn-close-shop" style="position:absolute;top:12px;right:14px;border:none;background:none;font-size:1.3rem;cursor:pointer;color:#7e22ce;">✕</button>
       <h2 style="margin:0 0 4px;font-size:1.18rem;color:#3b0764;">🛒 Siêu Thị Quà Tặng Sủng Công</h2>
       <div style="font-size:0.86rem;color:#7e22ce;margin-bottom:8px;">
-        🪙 Ví Xu hiện tại: <strong id="shop-modal-coins">0</strong> · Chọn món quà để mang tới dâng cho Công Bảo ngay trong phòng!
+        🪙 Ví Xu hiện tại: <strong id="shop-modal-coins">0</strong> · Mỗi món quà mua xong sẽ được trưng bày trực tiếp trong phòng 3D của Công Bảo!
       </div>
       <div id="shop-modal-msg" style="font-size:0.83rem;font-weight:700;color:#c23b6e;margin-bottom:6px;"></div>
       <div class="gift-grid" id="gift-grid"></div>
@@ -489,20 +738,20 @@
 
   <!-- Setup Cong Modal -->
   <div class="cong-modal-backdrop" id="setup-modal">
-    <div class="cong-modal-box" style="max-width:480px;text-align:left;">
+    <div class="cong-modal-box" style="max-width:490px;text-align:left;">
       <button type="button" id="btn-close-setup" style="position:absolute;top:12px;right:14px;border:none;background:none;font-size:1.3rem;cursor:pointer;color:#7e22ce;">✕</button>
-      <h2 id="setup-section" style="margin:0 0 10px;font-size:1.12rem;color:#3b0764;">✨ Thiết lập tài khoản & bé Công của riêng bạn</h2>
+      <h2 id="setup-section" style="margin:0 0 10px;font-size:1.12rem;color:#3b0764;">✨ Thiết lập Kim Chủ & hình mẫu Công 3D</h2>
       <div class="profile-grid" style="grid-template-columns:1fr;gap:10px;">
         <div>
-          <label class="field-label" for="inp-reader">Biệt danh của bạn</label>
-          <input type="text" id="inp-reader" class="field-input" maxlength="40" placeholder="VD: Tiểu Thụ Si Tình...">
+          <label class="field-label" for="inp-reader">Biệt danh Kim Chủ / Phú Bà của bạn</label>
+          <input type="text" id="inp-reader" class="field-input" maxlength="40" placeholder="VD: Phú Bà Sủng Công, Tiểu Thụ Si Tình...">
         </div>
         <div>
-          <label class="field-label" for="inp-cong">Tên bé Công của riêng bạn</label>
+          <label class="field-label" for="inp-cong">Tên riêng của bé Công</label>
           <input type="text" id="inp-cong" class="field-input" maxlength="40" placeholder="VD: Tô Thanh, Nghiêm Hoàng Khanh...">
         </div>
         <div>
-          <label class="field-label" for="sel-type">Hình mẫu Công</label>
+          <label class="field-label" for="sel-type">Hình mẫu Công (Đổi cả Chibi 3D lẫn tính cách)</label>
           <select id="sel-type" class="field-select">
             <option value="tra-cong">🖤 Tra công vô tâm, phũ phàng</option>
             <option value="my-cong">❄️ Mỹ công thanh lãnh, cao ngạo</option>
@@ -511,11 +760,18 @@
             <option value="vuong-gia">👑 Vương giả kiêu ngạo, khó chiều</option>
             <option value="nhuoc-cong">🌸 Nhược công mềm mại nhưng kén chọn</option>
           </select>
-          <div id="cong-lock-note" style="font-size:0.78rem;color:#c23b6e;margin-top:4px;font-weight:700;"></div>
+          <div class="chibi-preview-row">
+            <img id="setup-chibi-preview" src="assets/chibi-cong.png" alt="Xem trước Chibi 3D">
+            <div style="font-size:0.8rem;color:#4c1d95;line-height:1.45;">
+              <strong id="setup-preview-title">🖤 Tra công vô tâm, phũ phàng</strong>
+              <div id="setup-preview-desc" style="color:#6b21a8;margin-top:2px;">Mặc vest đen nhâm nhi trà, miệng độc mồm nhưng thấy Thẻ đen là ngoan ngoãn cho ngồi cạnh.</div>
+            </div>
+          </div>
+          <div id="cong-lock-note" style="font-size:0.78rem;color:#c23b6e;margin-top:6px;font-weight:700;"></div>
         </div>
       </div>
       <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn-wp-secondary" id="btn-reset-game" style="display:none;">🔄 Phá đảo & Reset chọn Công mới</button>
+        <button type="button" class="btn-wp-secondary" id="btn-reset-game" style="display:none;">🔄 Đã phá đảo · Chọn Công mới</button>
         <button type="button" class="btn-read" id="btn-save-profile" style="margin-left:auto;">💾 Lưu thiết lập bé Công</button>
       </div>
     </div>
@@ -525,18 +781,20 @@
   <div class="cong-modal-backdrop" id="cong-modal">
     <div class="cong-modal-box">
       <button type="button" id="btn-close-modal" style="position:absolute;top:12px;right:14px;border:none;background:none;font-size:1.3rem;cursor:pointer;color:#7e22ce;">✕</button>
-      <img class="cong-modal-img" src="assets/cong-bao-2d.jpg" alt="Chân dung Công Bảo 2D">
+      <img class="cong-modal-img" src="assets/cong-tra-cong.jpg" alt="Chân dung Công Bảo 2D">
       <div style="font-size:1.25rem;font-weight:800;color:#3b0764;" id="modal-cong-name">👑 Công Bảo</div>
       <div style="font-size:0.86rem;font-weight:700;color:#9333ea;margin:4px 0 10px;" id="modal-cong-type">🖤 Tra công vô tâm, phũ phàng</div>
       <div style="background:#fff;border:1px solid #ede9fe;border-radius:14px;padding:12px;text-align:left;font-size:0.88rem;color:#4c1d95;line-height:1.55;">
-        <div><strong>❤️ Mức độ Hảo Cảm:</strong> <span id="modal-aff">0</span> / 2.500 điểm (<strong id="modal-rank">Người Qua Đường</strong>)</div>
+        <div><strong>❤️ Mức độ Hảo Cảm:</strong> <span id="modal-aff">0</span> / 2.500 điểm (<strong id="modal-rank">🚶 Người Qua Đường</strong>)</div>
         <div class="cong-aff-bar"><div class="cong-aff-fill" id="modal-aff-fill" style="width:5%;"></div></div>
         <div><strong>🎁 Tổng quà đã nhận:</strong> <span id="modal-gifts">0</span> món</div>
-        <div style="margin-top:6px;"><strong>🏛️ Bộ sưu tập:</strong> <span id="modal-cabinet-inline" style="color:#6b21a8;">Chưa có quà</span></div>
-        <div style="margin-top:6px;"><strong>💎 Sở thích đặc biệt:</strong> <span style="color:#c23b6e;">Chỉ mỉm cười yêu thích từ <strong>Thẻ đen</strong> trở lên, đồ thường đều hờ hững!</span></div>
+        <div style="margin-top:6px;"><strong>🏛️ Tài sản trong phòng:</strong> <span id="modal-cabinet-inline" style="color:#6b21a8;">Chưa có quà</span></div>
+        <div style="margin-top:6px;"><strong>👑 Bộ sưu tập Hậu cung:</strong> <span id="modal-harem-inline" style="color:#be185d;font-weight:700;">0 / 6 hình mẫu</span></div>
+        <div style="margin-top:6px;"><strong>💬 Tâm trạng hiện tại:</strong> <span id="modal-mood-line" style="color:#7e22ce;font-style:italic;">“Đồ tầm thường đừng mang tới trước mặt anh.”</span></div>
       </div>
-      <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;">
+      <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
         <button type="button" class="btn-read" id="btn-modal-gift">🎁 Tặng quà lấy lòng ngay</button>
+        <button type="button" class="btn-wp-secondary" id="btn-modal-card">📸 Xuất Card Kim Chủ</button>
       </div>
     </div>
   </div>
@@ -564,102 +822,315 @@
     const GIFTS = [
       { id: 'rose', emoji: '🌹', name: 'Bó hoa hồng tươi', price: 20, aff: 2, tier: 'cold', vip: false, tag: 'Rẻ tiền · Công cực kỳ phũ' },
       { id: 'milk-tea', emoji: '🧋', name: 'Trà sữa full topping', price: 30, aff: 3, tier: 'cold', vip: false, tag: 'Rẻ tiền · Công cực kỳ phũ' },
-      { id: 'jade', emoji: '💎', name: 'Ngọc bội thượng phẩm', price: 100, aff: 25, tier: 'mild', vip: false, tag: 'Trung cấp · Đỡ phũ hơn chút' },
+      { id: 'jade', emoji: '💎', name: 'Ngọc bội thượng phẩm', price: 100, aff: 25, tier: 'mild', vip: false, tag: 'Trung cấp · Trưng bàn trà' },
       { id: 'black-card', emoji: '💳', name: 'Thẻ đen không giới hạn', price: 250, aff: 120, tier: 'vip', vip: true, tag: '✨ VIP · Công bắt đầu thích!' },
-      { id: 'supercar', emoji: '🏎️', name: 'Siêu xe phiên bản giới hạn', price: 500, aff: 300, tier: 'vip', vip: true, tag: '✨ VIP · Công cực ưng ý!' },
+      { id: 'supercar', emoji: '🏎️', name: 'Siêu xe phiên bản giới hạn', price: 500, aff: 300, tier: 'vip', vip: true, tag: '✨ VIP · Đậu ngay trong phòng!' },
       { id: 'villa', emoji: '🏰', name: 'Biệt thự ven hồ sang trọng', price: 1000, aff: 700, tier: 'vip', vip: true, tag: '✨ VIP · Công ban ân sủng!' },
       { id: 'island', emoji: '🏝️', name: 'Đảo riêng & Du thuyền', price: 2000, aff: 1600, tier: 'vip', vip: true, tag: '👑 CỰC PHẨM · Chinh phục Công!' }
     ];
 
-    const CONG_IMAGES = {
-      'tra-cong': 'assets/cong-tra-cong.jpg',
-      'my-cong': 'assets/cong-my-cong.jpg',
-      'ma-mi': 'assets/cong-ma-mi.jpg',
-      'phe-vat': 'assets/cong-phe-vat.jpg',
-      'vuong-gia': 'assets/cong-vuong-gia.jpg',
-      'nhuoc-cong': 'assets/cong-nhuoc-cong.jpg'
-    };
+    const CONG_ARCHETYPES = [
+      {
+        id: 'tra-cong',
+        shortLabel: '🖤 Tra công',
+        fullLabel: '🖤 Tra công vô tâm, phũ phàng',
+        portrait: 'assets/cong-tra-cong.jpg',
+        chibi: 'assets/chibi-cong.png',
+        desc: 'Diện vest đen nhâm nhi trà, mồm miệng sắc lẹm phũ thẳng tay nhưng hễ dâng Thẻ đen là ngoan ngoãn nhường chỗ cạnh bên.'
+      },
+      {
+        id: 'my-cong',
+        shortLabel: '❄️ Mỹ công',
+        fullLabel: '❄️ Mỹ công thanh lãnh, cao ngạo',
+        portrait: 'assets/cong-my-cong.jpg',
+        chibi: 'assets/chibi-my-cong.png',
+        desc: 'Tóc bạch kim mắt băng lam thoát tục, khí chất tiên tử không vướng bụi trần, chỉ động lòng trước lễ vật xứng tầm.'
+      },
+      {
+        id: 'ma-mi',
+        shortLabel: '🥀 Ma mị công',
+        fullLabel: '🥀 Mỹ công ma mị tàn ác',
+        portrait: 'assets/cong-ma-mi.jpg',
+        chibi: 'assets/chibi-ma-mi.png',
+        desc: 'Áo bào đen đỏ quyến rũ nguy hiểm, nốt ruồi lệ nơi khóe mắt, vừa mỉm cười vừa buông lời khiến người ta tim đập chân run.'
+      },
+      {
+        id: 'phe-vat',
+        shortLabel: '💸 Phế vật mỹ nhân',
+        fullLabel: '💸 Phế vật mỹ nhân công, thích cung phụng',
+        portrait: 'assets/cong-phe-vat.jpg',
+        chibi: 'assets/chibi-phe-vat.png',
+        desc: 'Đẹp trai lười biếng đeo ngọc bội, cả đời chỉ muốn nằm không hưởng thụ để Kim Chủ cưng chiều tận răng.'
+      },
+      {
+        id: 'vuong-gia',
+        shortLabel: '👑 Vương giả công',
+        fullLabel: '👑 Vương giả kiêu ngạo, khó chiều',
+        portrait: 'assets/cong-vuong-gia.jpg',
+        chibi: 'assets/chibi-vuong-gia.png',
+        desc: 'Lễ phục thêu kim long uy nghi bề thế, ánh mắt hoàng kim nhìn xuống đầy kiêu hãnh, kén chọn từng món cống phẩm.'
+      },
+      {
+        id: 'nhuoc-cong',
+        shortLabel: '🌸 Nhược công',
+        fullLabel: '🌸 Nhược công mềm mại nhưng kén chọn',
+        portrait: 'assets/cong-nhuoc-cong.jpg',
+        chibi: 'assets/chibi-nhuoc-cong.png',
+        desc: 'Áo len kem ngoan xinh trắng trẻo, trông mềm mỏng dễ thương nhưng tiêu chuẩn chọn Kim Chủ cực kỳ cao nhé.'
+      }
+    ];
 
+    const CONG_MAP = Object.fromEntries(CONG_ARCHETYPES.map(item => [item.id, item]));
+
+    // Rich, gender-neutral & reader-friendly reactions (5-6 lines per tier for each archetype, 0 dashes!)
     const REACTIONS = {
       'tra-cong': {
         cold: [
-          '“Lấy mà ăn dọng đi, cút!”'
+          '“Lấy mà ăn dọng đi, cút!”',
+          '“Cầm thứ rẻ tiền này biến khỏi tầm mắt anh ngay, đừng làm bẩn bàn trà.”',
+          '“{READER}, gan em cũng lớn đấy, mang {GIFT} tới trêu ngươi anh à?”',
+          '“Để rác ở ngoài cửa. Chừng nào cầm Thẻ đen trên tay rồi hẵng bước vào phòng này.”',
+          '{CONG} nhếch môi cười lạnh, chẳng buồn hạ tách trà xuống nhìn {GIFT} lấy một lần.'
         ],
         mild: [
-          '“{GIFT} à? Cũng tạm coi được, để trên bàn đi. Bao giờ có Thẻ đen thì hãy tính chuyện ngồi cạnh anh.”'
+          '“{GIFT} à? Cũng tạm coi được, để trên bàn đi. Bao giờ có Thẻ đen hãy tính chuyện ngồi cạnh anh.”',
+          '{CONG} liếc nhẹ qua {GIFT}: “Biết chọn đồ hơn trước một chút rồi đấy, nhưng bấy nhiêu chưa đủ làm anh vui đâu.”',
+          '“Cứ đặt góc bàn kia đi. Muốn anh nhớ tên {READER} thì phải mạnh tay chi đẹp hơn nữa.”',
+          '“Tạm chấp nhận. Đừng tưởng một món {GIFT} nhỏ nhoi đã mua chuộc được anh nhé.”'
         ],
         vip: [
           '“{GIFT} à? Cuối cùng cũng biết điều rồi đấy. Lại đây, hôm nay anh thưởng cho ngồi cạnh.”',
-          'Khóe môi {CONG} cong lên đầy hài lòng: “Ngoan lắm {READER}, món này hợp ý anh. Tối nay ở lại đi.”'
+          'Khóe môi {CONG} cong lên đầy hài lòng: “Ngoan lắm {READER}, món này hợp ý anh. Tối nay ở lại đi.”',
+          '{CONG} vỗ nhẹ lên chỗ trống bên cạnh trên sofa: “Xem như {READER} biết cách dỗ anh vui. Lại gần đây nào.”',
+          'Ánh mắt sắc lạnh của {CONG} dịu đi thấy rõ: “Chi mạnh tay thế này chỉ để đổi lấy một nụ cười của anh thôi sao? Được, chiều ý em.”',
+          '“Giỏi lắm, cả căn phòng này chỉ có đồ {READER} dâng lên là vừa mắt anh nhất.”'
         ]
       },
       'my-cong': {
         cold: [
-          '“...” ({CONG} im lặng, khinh không muốn nói một lời.)'
+          '{CONG} khẽ cụp hàng mi bạc, lạnh nhạt coi như chưa từng thấy {GIFT} xuất hiện.',
+          '“Phàm tục.” {CONG} chỉ buông đúng hai chữ rồi nâng chén trà ngọc nhìn ra ngoài cửa sổ.',
+          '“Thứ như {GIFT} không hợp đặt trong tẩm phòng của ta, mang về đi.”',
+          'Hơi thở băng giá quanh người {CONG} càng thêm lạnh lẽo: “Đừng đem lễ vật qua loa tới làm phiền sự thanh tịnh của ta.”',
+          '{CONG} im lặng xoay người, vạt áo trắng khẽ phất qua chẳng mảy may vương vấn.'
         ],
         mild: [
-          '“Ừm, {GIFT} này chất lượng cũng tạm.” {CONG} khẽ liếc qua một giây rồi lại quay đi.'
+          '“Ừm, {GIFT} này chất lượng cũng tạm.” {CONG} khẽ liếc qua một giây rồi lại quay đi.',
+          '“Có chút linh khí và tâm ý, cứ đặt lên án thư đi. {READER} vất vả rồi.”',
+          '{CONG} khẽ gật đầu: “So với phàm vật ngoài kia thì {GIFT} này coi như sạch sẽ, ta tạm thu nhận.”',
+          '“Tấm lòng của {READER} ta đã thấy, chỉ tiếc món đồ này vẫn thiếu vài phần tinh xảo.”'
         ],
         vip: [
-          'Đôi mắt lạnh nhạt của {CONG} thoáng dịu lại, khẽ mỉm cười: “{GIFT} này rất đẹp, em có lòng rồi.”',
-          '{CONG} vươn tay xoa nhẹ tóc {READER}: “Hiếm khi thấy món quà vừa mắt thế này. Cảm ơn em.”'
+          'Đôi mắt băng lam của {CONG} thoáng gợn sóng dịu dàng, khẽ mỉm cười: “{GIFT} này rất đẹp, {READER} có lòng rồi.”',
+          '{CONG} vươn ngón tay thon dài xoa nhẹ mái tóc {READER}: “Hiếm khi thấy lễ vật vừa mắt thế này. Lại đây uống cùng anh chén trà.”',
+          'Sương giá quanh người {CONG} tan biến sạch sẽ: “Thế gian rộng lớn, chỉ mình {READER} hiểu thứ anh thực sự yêu thích.”',
+          '“Vì {READER} đã dốc lòng dâng {GIFT} quý giá nhường này, từ nay bên cạnh anh vĩnh viễn chừa riêng cho em một chỗ.”',
+          'Vành tai trắng ngần của {CONG} thoáng ửng hồng: “Cứ nuông chiều anh thế này, sau này anh quen thói ỷ lại vào {READER} mất thôi.”'
         ]
       },
       'ma-mi': {
         cold: [
-          '“Hoa đẹp quá, rồi cũng héo như tương lai của em vậy.”',
-          '“{GIFT} ngọt thật đấy, tiếc là vẫn nhạt nhẽo như cuộc đời em vậy.”'
+          '“Hoa đẹp quá, rồi cũng héo úa tàn tạ như tương lai của kẻ keo kiệt vậy.”',
+          '“{GIFT} ngọt thật đấy, tiếc là vẫn nhạt nhẽo vô vị y hệt cách lấy lòng của em.”',
+          '{CONG} chống cằm cười khẽ, đôi mắt đỏ rực ánh lên tia giễu cợt: “Mang thứ đồ chơi rẻ mạt này tới dỗ dành anh, em không sợ trả giá sao?”',
+          '“Chậc, đáng thương thật đấy... Túi tiền rỗng tuếch mà cũng dám mơ chạm vào vạt áo anh à?”',
+          '“Đem vứt đi trước khi anh nổi hứng đốt sạch cả món quà lẫn dũng khí của em nhé.”'
         ],
         mild: [
-          '{CONG} mân mê {GIFT} trên đầu ngón tay, cười nửa miệng: “Khá hơn trước một chút rồi đấy, nhưng chừng này vẫn chưa đủ mua lấy nụ cười của anh đâu.”'
+          '{CONG} mân mê {GIFT} trên đầu ngón tay, cười nửa miệng: “Khá hơn trước một chút rồi đấy, nhưng chừng này chưa đủ mua lấy nụ cười của anh đâu.”',
+          '“Ồ, {GIFT} sao? Cũng biết cố gắng đấy chứ, đáng tiếc tham vọng của anh lớn hơn món đồ nhỏ này nhiều.”',
+          'Nốt ruồi lệ nơi khóe mắt {CONG} khẽ lay động: “Tạm giữ lại làm đồ giải khuây vậy. Lần sau nhớ mang thứ đắt giá hơn nghe chưa?”',
+          '“Muốn trói chân anh trong căn phòng này mà chỉ chi chừng đó thôi ư, {READER}?”'
         ],
         vip: [
-          '{CONG} khẽ nâng cằm {READER}, nụ cười ma mị khiến người ta nghẹt thở: “{GIFT} này khiến anh rất vui... Quỳ xuống đây anh thưởng.”',
-          '“Ánh mắt em nhìn anh thật ngoan... Tặng {GIFT} thế này, anh cho phép em làm tín đồ duy nhất của anh.”'
+          '{CONG} khẽ nâng cằm {READER}, nụ cười ma mị khiến người ta nghẹt thở: “{GIFT} này khiến anh rất vui... Lại đây anh thưởng.”',
+          '“Ánh mắt si mê của {READER} cộng thêm {GIFT} xa hoa thế này, đúng là biết cách làm anh say đắm mà.”',
+          '{CONG} bật cười trầm thấp đầy mê hoặc: “Hào phóng lắm! Từ giờ trái tim và cả con người anh đều cho phép {READER} độc chiếm.”',
+          '“Cứ dâng hiến hết thảy những thứ lộng lẫy nhất cho anh như vậy đi, {READER} vĩnh viễn là tín đồ anh cưng chiều nhất.”',
+          'Đôi đồng tử đỏ thẫm của {CONG} khóa chặt lấy {READER}: “Đã tự nguyện dâng {GIFT} bước vào lưới tình của anh rồi thì đừng hòng trốn thoát nhé.”'
         ]
       },
       'phe-vat': {
         cold: [
-          '“Có cho thận thì lấy.”'
+          '“Có cho thận hay Thẻ đen thì lấy, chứ mấy món lẻ tẻ này anh lười giơ tay nhận lắm.”',
+          '{CONG} ngáp dài một cái, nằm ườn trên sofa: “Trời ơi {GIFT} có ăn cả đời được đâu, đi cày thêm Xu nuôi anh đi mà!”',
+          '“Người ta là mỹ nhân cần được phú dưỡng bằng lụa là vàng bạc cơ, mang {GIFT} tới làm anh tụt cảm xúc ghê.”',
+          '“Hứ, tiết kiệm với ai chứ dám tiết kiệm với bé cưng của {READER} là dở rồi!”',
+          '{CONG} bĩu môi quay lưng lại: “Chừng nào chưa thấy Thẻ đen lấp lánh thì đừng gọi anh dậy nói chuyện.”'
         ],
         mild: [
-          '“Ừm... {GIFT} này đeo lên chụp ảnh cũng tàm tạm, nhưng anh vẫn thích Thẻ đen hơn cơ, đi cày tiếp đi!”'
+          '“Ừm... {GIFT} này đeo lên chụp ảnh cũng tàm tạm, nhưng anh vẫn thích Thẻ đen quẹt mỏi tay hơn cơ, đi cày tiếp đi!”',
+          '{CONG} cầm {GIFT} ngắm nghía hai giây rồi thở dài: “Cũng xinh đấy, cơ mà chưa đủ cho anh nằm mát ăn bát vàng cả năm đâu~”',
+          '“{READER} cũng có chút cố gắng rồi nè, thưởng cho nhìn mặt anh thêm năm giây rồi đi kiếm thêm Xu nhé!”',
+          '“Tạm cất vào tủ vậy, lần tới nhớ rước hẳn Siêu xe hay Biệt thự về cho anh dựa dẫm nha!”'
         ],
         vip: [
-          'Mắt {CONG} sáng rực như sao: “Oa! {GIFT} thật kìa! {READER} giỏi nhất, ngoan nhất, lại đây anh thơm má một cái nè!”',
-          '“Đúng là chỉ có {READER} hiểu lòng anh nhất! Có {GIFT} này anh chẳng cần làm gì cả đời luôn!”'
+          'Mắt {CONG} sáng rực như sao trời: “Oa! {GIFT} thật kìa! {READER} giỏi nhất, đỉnh nhất, lại đây anh thơm má một cái thưởng nóng nè!”',
+          '“Đúng là chỉ có Kim Chủ {READER} hiểu lòng anh nhất! Có {GIFT} này rồi anh chỉ việc xinh đẹp ngoan ngoãn bên cạnh em cả đời thôi!”',
+          '{CONG} ôm chầm lấy cánh tay {READER} dụi dụi làm nũng: “Được {READER} bao nuôi sướng số một trần đời luôn á!”',
+          '“Huhu cảm động rớt nước mắt, hóa ra cảm giác được cưng chiều nâng như nâng trứng hứng như hứng hoa là thế này đây!”',
+          '“Tuyên bố dõng dạc luôn: từ hôm nay {CONG} chính thức thuộc quyền sở hữu trọn đời của đại gia {READER}!”'
         ]
       },
       'vuong-gia': {
         cold: [
-          '“Ngươi nghĩ chút {GIFT} này có thể lọt vào mắt bản vương sao? Lui xuống đi.”'
+          '“Ngươi nghĩ chút {GIFT} tầm thường này có thể lọt vào mắt xanh của bản vương sao? Lui xuống đi.”',
+          '{CONG} ngồi uy nghi trên sô pha, ánh mắt sắc lạnh: “Lễ vật sơ sài nhường này mà cũng dám dâng lên trước điện à?”',
+          '“Bản vương thiếu mấy thứ cỏn con như {GIFT} chắc? Đem về tự dùng đi.”',
+          '“Muốn bước chân vào hàng ngũ sủng ái của bản vương, chí ít cũng phải thể hiện thành ý xứng với hoàng gia.”',
+          '{CONG} phất nhẹ tay áo thêu rồng, giọng điệu bề trên không cho phép cãi lời: “Chưa đủ tư cách, đi chuẩn bị lại.”'
         ],
         mild: [
-          '“{GIFT} này miễn cưỡng xứng làm đồ trang trí. Cố gắng thêm đi, đừng làm bản vương thất vọng.”'
+          '“{GIFT} này miễn cưỡng xứng làm đồ trang trí trong thư phòng. Cố gắng thêm đi, đừng làm bản vương thất vọng.”',
+          '{CONG} gật nhẹ đầu: “Cũng coi như {READER} biết quy củ. Tạm ghi nhận công lao cày cuốc lần này.”',
+          '“Phẩm cấp của {GIFT} không tệ, nhưng muốn sánh vai cùng bản vương thì chừng đó vẫn còn cách một đoạn xa.”',
+          '“Để lại trên bàn đi, bản vương cho phép {READER} đứng hầu thêm một lát.”'
         ],
         vip: [
-          '{CONG} gật đầu đầy tán thưởng: “{GIFT} rất xứng với thân phận của anh. Từ nay em là ngoại lệ duy nhất.”',
-          '“Khá khen cho tấm lòng của {READER}. Lại gần đây, anh cho phép em hầu hạ bên cạnh.”'
+          '{CONG} gật đầu đầy tán thưởng, đôi mắt hoàng kim ánh lên ý cười: “{GIFT} rất xứng với thân phận của anh. Từ nay {READER} là ngoại lệ duy nhất.”',
+          '“Khá khen cho khí phách và tấm lòng của {READER}! Lại gần đây, bản vương chuẩn tấu cho em ngồi ngang hàng.”',
+          'Khí thế uy nghiêm của {CONG} hóa thành nét ôn nhu hiếm thấy: “Thiên hạ vạn người cầu cạnh, nhưng chỉ lễ vật của {READER} mới chạm được tới tim anh.”',
+          '“Đã dâng {GIFT} trọng hậu thế này, giang sơn và cả con người bản vương đều chia cho {READER} một nửa!”',
+          '{CONG} nắm chặt tay {READER}: “Truyền lệnh xuống, từ nay về sau kẻ nào dám làm {READER} phật ý chính là đối đầu với bản vương.”'
         ]
       },
       'nhuoc-cong': {
         cold: [
-          '“Em cảm ơn caca, anh thật tốt nhưng em không yêu anh đâu, vì anh là đồ nghèo khổ giữa trời đông buốt giá.”'
+          '“Cảm ơn ý tốt của {READER} nha, nhưng món {GIFT} này đơn sơ quá, người ta dùng không quen đâu...”',
+          '{CONG} khẽ chớp đôi mắt to tròn long lanh: “Người ta tuy mềm tính thật nhưng tiêu chuẩn chọn Kim Chủ cao lắm, {GIFT} chưa làm người ta rung động được đâu~”',
+          '“Ơ kìa, chỉ có {GIFT} thôi hả? Cứ tưởng {READER} phải thương anh tới mức rút Thẻ đen ra dỗ dành cơ...”',
+          '{CONG} hơi phụng phịu ôm gối: “Đồ rẻ tiền thế này làm sao xứng với làn da trắng trẻo của anh chứ, đi cày thêm Xu đi mà!”',
+          '“Đừng thấy anh hiền mà dỗ ngọt bằng mấy món qua loa nhé, anh giận thật đấy!”'
         ],
         mild: [
-          '“A... {GIFT} này nhìn cũng tinh xảo lắm, em tạm nhận nhé, nhưng muốn em rung động thì caca phải cố gắng thêm nhiều nữa cơ~”'
+          '“A... {GIFT} này nhìn cũng xinh xắn tinh xảo đấy, anh tạm nhận nhé, nhưng muốn anh mở lòng thì {READER} phải cưng chiều gấp mười lần cơ~”',
+          '{CONG} khẽ mỉm cười nhẹ: “Cũng có chút thành ý rồi nè, đặt ở bàn trà cho sáng phòng cũng được đó.”',
+          '“{READER} chịu khó tích góp ghê, cố thêm chút nữa đổi quà VIP là anh thưởng cho nắm tay liền nha!”',
+          '“Món {GIFT} này coi như điểm cộng nhỏ, anh sẽ nhớ tên {READER} trong danh sách ưu tiên nhé.”'
         ],
         vip: [
-          '{CONG} khẽ đỏ tai, mỉm cười dịu dàng: “{GIFT} quý giá quá... {READER} lúc nào cũng chiều anh nhất, anh thích lắm!”',
-          '{CONG} nhẹ nhàng nắm lấy tay {READER}: “Cảm ơn em đã luôn nâng niu anh như vậy.”'
+          '{CONG} khẽ đỏ bừng hai vành tai, mỉm cười ngọt ngào: “{GIFT} quý giá quá... {READER} lúc nào cũng chiều chuộng anh nhất, anh thích lắm luôn!”',
+          '{CONG} nhẹ nhàng đan mười ngón tay vào tay {READER}: “Cảm ơn {READER} đã luôn nâng niu che chở cho anh ấm áp thế này.”',
+          'Đôi mắt trong veo của {CONG} ngập tràn ý cười hạnh phúc: “Ở bên cạnh {READER} chẳng cần lo nghĩ gì cả, ngày nào cũng ngọt ngào như mơ vậy~”',
+          '“{READER} tốt với anh số một! Mau ngồi xuống đây tựa vào vai anh nghỉ mệt chút đi nè.”',
+          '{CONG} khẽ nghiêng đầu dựa sát bên {READER}: “Hứa rồi đấy nhé, đã dùng {GIFT} dỗ ngọt anh quen thói rồi thì phải sủng anh cả đời đó!”'
         ]
       }
     };
 
+    const PROXIMITY_BUBBLES = {
+      0: [
+        '“Lại gần {CONG} thế, đã chuẩn bị Thẻ đen chưa?”',
+        '“Đứng nhìn gì đó, ghé 🛒 Quầy Quà sắm lễ vật đi chứ~”'
+      ],
+      100: [
+        '“Ồ, kẻ theo đuổi {READER} lại tới lấy lòng anh đấy à?”',
+        '“Chăm chỉ cày Xu thêm chút nữa đi, anh đang chờ xem thành ý của em.”'
+      ],
+      400: [
+        '“Ngoan lắm {READER}, dạo này biết cách dỗ {CONG} vui rồi đấy.”',
+        '“Lại đây đứng cạnh sofa cho anh ngắm một lát nào.”'
+      ],
+      1000: [
+        '“Ngoại lệ duy nhất của {CONG} tới rồi đấy à? Ngồi xuống cạnh anh đi~”',
+        '“Cả căn phòng sang trọng này đều nhờ tay {READER} vun vén cho anh cả đấy.”'
+      ],
+      2500: [
+        '“Kim Chủ {READER} của anh tới rồi! Hôm nay muốn {CONG} chiều em thế nào nào?”',
+        '“Trái tim và sổ hộ khẩu của {CONG} đều ghi tên {READER} cả rồi~”'
+      ]
+    };
+
+    // Lightweight Web Audio Synthesizer (0 external audio files, 0 KB bloat!)
+    let soundMuted = localStorage.getItem('scd_room_mute') === '1';
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (soundMuted) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playToneSequence(notes) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      notes.forEach(([freq, startOffset, duration, type = 'sine', gainVal = 0.08]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + startOffset);
+        gain.gain.setValueAtTime(0.001, now + startOffset);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + startOffset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + startOffset + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + startOffset);
+        osc.stop(now + startOffset + duration + 0.02);
+      });
+    }
+
+    function playSound(kind) {
+      if (soundMuted) return;
+      if (kind === 'step') {
+        playToneSequence([[360, 0, 0.06, 'triangle', 0.04]]);
+      } else if (kind === 'cold') {
+        playToneSequence([[240, 0, 0.12, 'sawtooth', 0.04], [190, 0.1, 0.16, 'triangle', 0.04]]);
+      } else if (kind === 'mild') {
+        playToneSequence([[440, 0, 0.1, 'sine', 0.06], [554, 0.09, 0.15, 'sine', 0.06]]);
+      } else if (kind === 'vip') {
+        playToneSequence([
+          [523.25, 0, 0.12, 'triangle', 0.08],
+          [659.25, 0.09, 0.12, 'triangle', 0.08],
+          [783.99, 0.18, 0.14, 'triangle', 0.09],
+          [1046.5, 0.28, 0.28, 'sine', 0.1]
+        ]);
+      } else if (kind === 'victory') {
+        playToneSequence([
+          [523.25, 0, 0.13, 'triangle', 0.09],
+          [659.25, 0.11, 0.13, 'triangle', 0.09],
+          [783.99, 0.22, 0.13, 'triangle', 0.09],
+          [1046.5, 0.33, 0.18, 'triangle', 0.11],
+          [1318.5, 0.48, 0.38, 'sine', 0.12]
+        ]);
+      } else if (kind === 'checkin') {
+        playToneSequence([[587.33, 0, 0.1, 'sine', 0.07], [880, 0.09, 0.2, 'triangle', 0.08]]);
+      }
+    }
+
     // Stored inside claimedChapters using reserved prefixes so strict 8-field Firestore schema stays 100% compatible!
-    // - Daily check-in token:  daily::YYYY-MM-DD
-    // - Cloud archetype lock:  lock::cong
-    // - Gift inventory entry:  gift::<giftId>::<n>
+    // - Daily check-in token:   daily::YYYY-MM-DD
+    // - Cloud archetype lock:   lock::cong
+    // - Gift inventory entry:   gift::<giftId>::<n>
+    // - Conquered gong badge:   beaten::<congType>
+    function appendClaimedTokens(prevList, newTokens, maxTotal = 2000) {
+      const raw = Array.isArray(prevList) ? prevList : [];
+      const cleaned = raw.filter(k => k && !String(k).startsWith('::'));
+      const addArr = Array.isArray(newTokens) ? newTokens : [newTokens];
+      const combined = [...cleaned];
+      for (const tok of addArr) {
+        if (!tok) continue;
+        if ((tok === 'lock::cong' || String(tok).startsWith('beaten::')) && combined.includes(tok)) continue;
+        combined.push(tok);
+      }
+      if (combined.length <= maxTotal) return combined;
+
+      const isPinned = (item) => {
+        const s = String(item || '');
+        return s === 'lock::cong' || s.startsWith('gift::') || s.startsWith('beaten::');
+      };
+      const pinned = [];
+      const regular = [];
+      for (const item of combined) {
+        if (isPinned(item)) pinned.push(item);
+        else regular.push(item);
+      }
+      if (pinned.length >= maxTotal) return pinned.slice(-maxTotal);
+      return [...pinned, ...regular.slice(-(maxTotal - pinned.length))];
+    }
+
     function getTodayVNKey() {
       const now = new Date(Date.now() + 7 * 3600 * 1000);
       return 'daily::' + now.toISOString().slice(0, 10);
@@ -683,6 +1154,21 @@
       return counts;
     }
 
+    function getConqueredTypes() {
+      const set = new Set();
+      getClaimedList().forEach(item => {
+        const s = String(item || '');
+        if (s.startsWith('beaten::')) {
+          const t = s.slice('beaten::'.length);
+          if (CONG_MAP[t]) set.add(t);
+        }
+      });
+      if (profile && (Number(profile.affection) || 0) >= 2500 && CONG_MAP[profile.congType]) {
+        set.add(profile.congType);
+      }
+      return set;
+    }
+
     function hasCheckedInToday() {
       return getClaimedList().includes(getTodayVNKey());
     }
@@ -690,9 +1176,17 @@
     function getRank(aff) {
       if (aff >= 2500) return '👑 Người Được Công Ban Ân (Chinh Phục)';
       if (aff >= 1000) return '💎 Ngoại Lệ Duy Nhất';
-      if (aff >= 400) return '🐕 Chó Trung Thành';
+      if (aff >= 400) return '🐕 Tín Đồ Trung Thành';
       if (aff >= 100) return '🌸 Kẻ Theo Đuổi';
       return '🚶 Người Qua Đường';
+    }
+
+    function getMoodLineByAff(aff, cName) {
+      if (aff >= 2500) return `“Cả trái tim và con người ${cName} đều thuộc về Kim Chủ rồi~”`;
+      if (aff >= 1000) return `“Trong mắt ${cName}, bạn đã là ngoại lệ duy nhất không ai thay thế được.”`;
+      if (aff >= 400) return `“${cName} bắt đầu quen có bạn lăng xăng cưng chiều mỗi ngày rồi đấy.”`;
+      if (aff >= 100) return `“${cName} đã nhớ mặt bạn, nhưng vẫn chờ Thẻ đen và Siêu xe nhé.”`;
+      return `“Đồ tầm thường đừng mang tới trước mặt ${cName}.”`;
     }
 
     function esc(str) {
@@ -705,6 +1199,7 @@
 
     let currentUser = null;
     let profile = null;
+    let lastReactionIdx = {};
     const OWNER_EMAIL = 'anhnv.131013@gmail.com';
     function isOwner() {
       return !!(currentUser && currentUser.email && currentUser.email.toLowerCase() === OWNER_EMAIL);
@@ -712,6 +1207,7 @@
 
     const btnAuth = document.getElementById('btn-auth');
     const btnCheckin = document.getElementById('btn-daily-checkin');
+    const btnSound = document.getElementById('btn-sound-toggle');
     const greetEl = document.getElementById('user-greeting');
     const coinsEl = document.getElementById('val-coins');
     const affEl = document.getElementById('val-aff');
@@ -722,20 +1218,48 @@
     const selType = document.getElementById('sel-type');
     const grid = document.getElementById('gift-grid');
 
-    function updateCongPortrait(type) {
-      const src = CONG_IMAGES[type] || CONG_IMAGES['tra-cong'];
+    function syncSoundBtn() {
+      if (!btnSound) return;
+      btnSound.classList.toggle('muted', soundMuted);
+      btnSound.textContent = soundMuted ? '🔇 Âm thanh: Tắt' : '🔊 Âm thanh: Bật';
+    }
+    syncSoundBtn();
+    if (btnSound) {
+      btnSound.addEventListener('click', () => {
+        soundMuted = !soundMuted;
+        localStorage.setItem('scd_room_mute', soundMuted ? '1' : '0');
+        syncSoundBtn();
+        if (!soundMuted) playSound('mild');
+      });
+    }
+
+    function updateCongVisuals(type, updateRoomChibi = true) {
+      const info = CONG_MAP[type] || CONG_MAP['tra-cong'];
       const modalImg = document.querySelector('.cong-modal-img');
-      if (modalImg) modalImg.src = src;
+      if (modalImg) modalImg.src = info.portrait;
+
+      const previewImg = document.getElementById('setup-chibi-preview');
+      const previewTitle = document.getElementById('setup-preview-title');
+      const previewDesc = document.getElementById('setup-preview-desc');
+      if (previewImg) previewImg.src = info.chibi;
+      if (previewTitle) previewTitle.textContent = info.fullLabel;
+      if (previewDesc) previewDesc.textContent = info.desc;
+
+      if (updateRoomChibi) {
+        const roomChibi = document.getElementById('room-cong-chibi-img');
+        if (roomChibi) roomChibi.src = info.chibi;
+      }
     }
 
     selType.addEventListener('change', () => {
-      updateCongPortrait(selType.value);
+      const locked = isCongLocked();
+      updateCongVisuals(selType.value, !locked);
     });
-    updateCongPortrait(selType.value);
+    updateCongVisuals(selType.value, true);
 
     function isCongLocked() {
       if (!currentUser || !profile) return false;
-      if (isOwner()) return false; // Chủ nhà được tự do đổi để test
+      if (isOwner()) return false;
       const cloudLock = getClaimedList().includes('lock::cong');
       const localLock = localStorage.getItem('scd_locked_cong_' + currentUser.uid) === '1';
       return cloudLock || localLock || (profile.giftsCount || 0) > 0 || (profile.affection || 0) > 0;
@@ -745,7 +1269,7 @@
       const inv = getGiftInventoryCounts();
       grid.innerHTML = GIFTS.map((g, idx) => {
         const cnt = inv[g.id] || 0;
-        const ownedBadge = cnt > 0 ? `<span class="gift-owned-pill">Đã tặng ×${cnt}</span>` : '';
+        const ownedBadge = cnt > 0 ? `<span class="gift-owned-pill">Đã sắm ×${cnt}</span>` : '';
         return `
           <div class="gift-item ${g.vip ? 'vip-gift' : ''}">
             ${ownedBadge}
@@ -761,13 +1285,31 @@
       }).join('');
     }
 
+    function renderRoomProps(inv) {
+      GIFTS.forEach(g => {
+        const el = document.getElementById('prop-' + g.id);
+        if (!el) return;
+        const count = inv[g.id] || 0;
+        el.classList.toggle('unlocked', count > 0);
+        const badge = el.querySelector('.room-prop-badge');
+        if (badge && count > 1) {
+          const baseName = g.id === 'jade' ? 'Ngọc bội' : (g.id === 'black-card' ? 'Thẻ đen VIP' : (g.id === 'supercar' ? 'Siêu xe' : (g.id === 'villa' ? 'Biệt thự' : 'Đảo riêng')));
+          badge.textContent = `${baseName} ×${count}`;
+        } else if (badge) {
+          const baseName = g.id === 'jade' ? 'Ngọc bội' : (g.id === 'black-card' ? 'Thẻ đen VIP' : (g.id === 'supercar' ? 'Siêu xe' : (g.id === 'villa' ? 'Biệt thự' : 'Đảo riêng')));
+          badge.textContent = baseName;
+        }
+      });
+    }
+
     function renderCabinet() {
       const chipsEl = document.getElementById('cabinet-chips');
       const sumEl = document.getElementById('cabinet-summary');
       const modalCab = document.getElementById('modal-cabinet-inline');
-      if (!chipsEl || !sumEl) return;
-
       const inv = getGiftInventoryCounts();
+      renderRoomProps(inv);
+
+      if (!chipsEl || !sumEl) return;
       const totalGifts = (profile && Number(profile.giftsCount)) || 0;
       const ownedItems = GIFTS.filter(g => (inv[g.id] || 0) > 0);
 
@@ -775,8 +1317,8 @@
 
       if (ownedItems.length === 0) {
         chipsEl.innerHTML = totalGifts > 0
-          ? `<span class="cabinet-empty">Đã tặng ${totalGifts} món quà từ trước — những món tặng mới sẽ hiện chi tiết từng loại tại đây nhé!</span>`
-          : `<span class="cabinet-empty">Chưa có món quà nào trong tủ — hãy ghé 🛍️ Quầy Quà sắm đồ dâng anh ấy nhé!</span>`;
+          ? `<span class="cabinet-empty">Đã tặng ${totalGifts} món quà từ trước. Những món sắm mới sẽ hiện chi tiết từng loại và trưng bày thẳng lên phòng 3D nhé!</span>`
+          : `<span class="cabinet-empty">Chưa có món quà nào trong phòng, hãy ghé 🛍️ Quầy Quà sắm đồ dâng anh ấy nhé!</span>`;
         if (modalCab) modalCab.textContent = totalGifts > 0 ? `${totalGifts} món quà` : 'Chưa có quà';
         return;
       }
@@ -788,6 +1330,38 @@
       if (modalCab) {
         modalCab.textContent = ownedItems.map(g => `${g.emoji}×${inv[g.id]}`).join(' · ');
       }
+    }
+
+    function renderHaremCollection() {
+      const haremGrid = document.getElementById('harem-grid');
+      const haremSum = document.getElementById('harem-summary');
+      const modalHarem = document.getElementById('modal-harem-inline');
+      if (!haremGrid) return;
+
+      const conquered = getConqueredTypes();
+      const activeType = (profile && profile.congType) || selType.value || 'tra-cong';
+      const count = conquered.size;
+
+      if (haremSum) haremSum.textContent = `Đã rước: ${count} / ${CONG_ARCHETYPES.length} hình mẫu`;
+      if (modalHarem) modalHarem.textContent = `${count} / ${CONG_ARCHETYPES.length} hình mẫu đã chinh phục`;
+
+      haremGrid.innerHTML = CONG_ARCHETYPES.map(item => {
+        const isWon = conquered.has(item.id);
+        const isCurrent = item.id === activeType;
+        const cls = isWon ? 'conquered' : (isCurrent ? 'active-target' : '');
+        const statusTxt = isWon
+          ? '💖 Đã rước về dinh'
+          : (isCurrent ? '🔥 Đang theo đuổi' : '🔒 Chưa chinh phục');
+        return `
+          <div class="harem-badge-card ${cls}">
+            <img class="harem-badge-ava" src="${item.chibi}" alt="${esc(item.shortLabel)}">
+            <div class="harem-badge-info">
+              <div class="harem-badge-name">${esc(item.shortLabel)}</div>
+              <div class="harem-badge-status">${statusTxt}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function syncLockUI() {
@@ -802,16 +1376,16 @@
 
       if (lockNote) {
         if (isOwner()) {
-          lockNote.textContent = '👑 Chủ nhà được tự do đổi hình mẫu & reset để test.';
+          lockNote.textContent = '👑 Chủ nhà được tự do đổi hình mẫu Chibi 3D & reset để test.';
           lockNote.style.color = '#7e22ce';
         } else if (beaten) {
-          lockNote.textContent = '🎉 Bạn đã tán đổ & phá đảo bé Công này! Có thể bấm Reset bên dưới để chọn bé Công mới.';
+          lockNote.textContent = '🎉 Bạn đã chinh phục bé Công này (đã lưu huy hiệu vào Sổ Hộ Khẩu)! Có thể bấm nút Reset bên dưới để rước thêm hình mẫu Công mới.';
           lockNote.style.color = '#15803d';
         } else if (locked) {
-          lockNote.textContent = `🔒 Đã chốt hình mẫu Công trên mây! Phải cày đủ 2.500 Độ Sủng (${aff}/2500) để phá đảo mới được reset chọn Công mới.`;
+          lockNote.textContent = `🔒 Đã chốt hình mẫu Công trên mây! Hãy cày đủ 2.500 Độ Sủng (${aff}/2.500) để lưu vào Sổ Hộ Khẩu rồi chọn Công tiếp theo nhé.`;
           lockNote.style.color = '#c23b6e';
         } else {
-          lockNote.textContent = '⚠️ Chọn thật kỹ nhé! Sau khi bấm Lưu hoặc tặng quà, hình mẫu Công sẽ khóa cho tới khi tán đổ (2.500 Độ Sủng).';
+          lockNote.textContent = '⚠️ Chọn thật kỹ nhé! Sau khi Lưu hoặc tặng quà, hình mẫu Công sẽ khóa cho tới khi chinh phục đủ 2.500 Độ Sủng.';
           lockNote.style.color = '#9333ea';
         }
       }
@@ -839,22 +1413,23 @@
     function syncUI() {
       renderGiftGrid();
       renderCabinet();
+      renderHaremCollection();
       syncCheckinButton();
 
       if (!currentUser || !profile) {
         btnAuth.textContent = '🔑 Đăng nhập Gmail (+20 Xu)';
-        greetEl.textContent = 'Chưa đăng nhập Gmail — bấm nút Đăng nhập ở trên để nhận 20 Xu khởi nghiệp & lưu tài khoản!';
+        greetEl.textContent = 'Chưa đăng nhập Gmail, bấm nút Đăng nhập ở trên để nhận 20 Xu khởi nghiệp & lưu tài khoản!';
         coinsEl.textContent = '0';
         affEl.textContent = '0';
-        rankEl.textContent = 'Người Qua Đường';
-        updateCongPortrait(selType.value || 'tra-cong');
+        rankEl.textContent = '🚶 Người Qua Đường';
+        updateCongVisuals(selType.value || 'tra-cong', true);
         syncLockUI();
         return;
       }
       btnAuth.textContent = `👤 ${profile.readerName} (Đăng xuất)`;
       greetEl.textContent = isOwner()
         ? `👑 Chế độ Chủ nhà (${currentUser.email}) · Ví Xu không giới hạn để test mọi tính năng!`
-        : `Đã đăng nhập: ${currentUser.email} · Đọc truyện nhận +10 Xu/chương & điểm danh mỗi ngày nhé!`;
+        : `Đã đăng nhập: ${currentUser.email} · Đọc truyện nhận +10 Xu/chương, bình luận +3 Xu & điểm danh mỗi ngày nhé!`;
       coinsEl.textContent = isOwner() ? '∞ (Chủ nhà)' : String(profile.coins || 0);
       const smCoins = document.getElementById('shop-modal-coins');
       if (smCoins) smCoins.textContent = isOwner() ? '∞ (Chủ nhà)' : `${profile.coins || 0} Xu`;
@@ -863,12 +1438,135 @@
       inpReader.value = profile.readerName || '';
       inpCong.value = profile.congName || 'Công Bảo';
       selType.value = profile.congType || 'tra-cong';
-      updateCongPortrait(selType.value);
+      updateCongVisuals(selType.value, true);
       syncLockUI();
       const rn = document.getElementById('room-cong-name');
       const pn = document.getElementById('room-player-name');
       if (rn) rn.textContent = '👑 ' + (profile.congName || 'Công Bảo');
       if (pn) pn.textContent = profile.readerName || 'Bạn';
+    }
+
+    // Export High-Resolution 1080x1080 Patron / Phú Bà Certificate Card with 2D Portrait + Stats!
+    async function exportPatronCard() {
+      const cName = (profile && profile.congName) || inpCong.value.trim() || 'Công Bảo';
+      const rName = (profile && profile.readerName) || inpReader.value.trim() || 'Kim Chủ Sủng Công';
+      const cType = (profile && profile.congType) || selType.value || 'tra-cong';
+      const info = CONG_MAP[cType] || CONG_MAP['tra-cong'];
+      const aff = (profile && Number(profile.affection)) || 0;
+      const gifts = (profile && Number(profile.giftsCount)) || 0;
+      const rank = getRank(aff);
+      const conqueredCount = getConqueredTypes().size;
+
+      const W = 1080, H = 1080;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#3b0764');
+      bg.addColorStop(0.5, '#701a75');
+      bg.addColorStop(1, '#4c1d95');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.22)';
+      ctx.beginPath(); ctx.arc(160, 150, 220, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(192, 132, 252, 0.22)';
+      ctx.beginPath(); ctx.arc(920, 920, 250, 0, Math.PI * 2); ctx.fill();
+
+      const pad = 64;
+      const cardGrad = ctx.createLinearGradient(pad, pad, pad, H - pad);
+      cardGrad.addColorStop(0, '#fffafd');
+      cardGrad.addColorStop(1, '#f5eeff');
+      ctx.fillStyle = cardGrad;
+      ctx.strokeStyle = '#f0abfc';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, W - pad * 2, H - pad * 2, 42);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#7e22ce';
+      ctx.font = '700 25px "Be Vietnam Pro", "Nunito", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✦ CÔNG KHỐNG ĐẢNG – SỦNG CÔNG ĐẢNG ✦', W / 2, 136);
+
+      ctx.fillStyle = aff >= 2500 ? '#be185d' : '#7e22ce';
+      ctx.beginPath();
+      ctx.roundRect(200, 162, W - 400, 56, 28);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 23px "Be Vietnam Pro", "Nunito", sans-serif';
+      ctx.fillText(aff >= 2500 ? '👑 CHỨNG NHẬN SỔ HỘ KHẨU SỦNG CÔNG' : '💎 THẺ KIM CHỦ NUÔI CÔNG 3D', W / 2, 198);
+
+      // Draw circular avatar portrait
+      try {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = info.portrait;
+        });
+        const cx = W / 2, cy = 355, r = 112;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+        ctx.restore();
+
+        ctx.strokeStyle = '#d946ef';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      } catch (e) {}
+
+      ctx.fillStyle = '#3b0764';
+      ctx.font = '800 42px "Be Vietnam Pro", "Nunito", sans-serif';
+      ctx.fillText(`👑 ${cName}`, W / 2, 522);
+
+      ctx.fillStyle = '#9333ea';
+      ctx.font = '700 25px "Be Vietnam Pro", "Nunito", sans-serif';
+      ctx.fillText(info.fullLabel, W / 2, 562);
+
+      // Info stats box
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#e9d5ff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(130, 598, W - 260, 250, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.font = '700 26px "Be Vietnam Pro", "Nunito", sans-serif';
+      ctx.fillStyle = '#4c1d95';
+      ctx.fillText(`💼 Kim Chủ sở hữu: ${rName}`, 175, 652);
+      ctx.fillStyle = '#be185d';
+      ctx.fillText(`❤️ Độ Sủng đạt được: ${aff} / 2.500 điểm`, 175, 702);
+      ctx.fillStyle = '#6b21a8';
+      ctx.fillText(`🎖️ Danh phận: ${rank}`, 175, 752);
+      ctx.fillStyle = '#7e22ce';
+      ctx.fillText(`🏛️ Quà đã dâng: ${gifts} món · Sưu tập: ${conqueredCount}/6 Công`, 175, 802);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#581c87';
+      ctx.font = 'italic 600 24px "Be Vietnam Pro", "Nunito", sans-serif';
+      ctx.fillText(getMoodLineByAff(aff, cName), W / 2, 902);
+
+      ctx.fillStyle = '#7e22ce';
+      ctx.font = '700 22px "Be Vietnam Pro", "Nunito", sans-serif';
+      ctx.fillText('Nuôi Công Bảo miễn phí tại sungcongdang.github.io', W / 2, H - 96);
+
+      const a = document.createElement('a');
+      a.download = `chung-nhan-sung-cong-${cType}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      statusEl.textContent = '📸 Đã tải ảnh Thẻ Chứng Nhận Sủng Công (PNG) về máy!';
     }
 
     async function loadOrCreate(user) {
@@ -950,7 +1648,7 @@
             syncUI();
             return;
           }
-          const nextList = [...curList, todayKey].slice(-2000);
+          const nextList = appendClaimedTokens(curList, todayKey, 2000);
           const nextCoins = (Number(base.coins) || 0) + 10;
           await updateDoc(userRef, {
             coins: nextCoins,
@@ -958,6 +1656,7 @@
             updatedAt: serverTimestamp()
           });
           profile = { ...base, coins: nextCoins, claimedChapters: nextList };
+          playSound('checkin');
           syncUI();
           statusEl.textContent = '🎉 Điểm danh thành công! Đã cộng +10 Xu vào ví hôm nay!';
         } catch (err) {
@@ -978,7 +1677,7 @@
       const cType = isCongLocked() ? (profile.congType || 'tra-cong') : (selType.value || 'tra-cong');
       const curList = getClaimedList();
       const nextList = (!isOwner() && !curList.includes('lock::cong'))
-        ? [...curList, 'lock::cong'].slice(-2000)
+        ? appendClaimedTokens(curList, 'lock::cong', 2000)
         : curList;
 
       try {
@@ -994,8 +1693,9 @@
         profile.congType = cType;
         profile.claimedChapters = nextList;
         if (!isOwner()) localStorage.setItem('scd_locked_cong_' + currentUser.uid, '1');
+        playSound('mild');
         syncUI();
-        statusEl.textContent = `✨ Đã lưu & chốt bé Công "${cName}"!`;
+        statusEl.textContent = `✨ Đã lưu & triệu hồi bé Công "${cName}" vào phòng 3D!`;
         const setupModalEl = document.getElementById('setup-modal');
         if (setupModalEl) setupModalEl.classList.remove('open');
       } catch (err) {
@@ -1003,36 +1703,63 @@
       }
     });
 
+    async function handleResetForNewCong() {
+      if (!currentUser || !profile) return;
+      if (!isOwner() && (profile.affection || 0) < 2500) {
+        statusEl.textContent = 'Bạn cần đạt 2.500 Độ Sủng (Phá đảo) mới được rước thêm bé Công mới!';
+        return;
+      }
+      if (!confirm('Xác nhận lưu huy hiệu Công hiện tại vào Sổ Hộ Khẩu và mở khóa chọn hình mẫu Công mới? (Ví Xu, huy hiệu các Công đã rước và tiến độ đọc chương được giữ nguyên 100%!)')) return;
+      try {
+        const curType = profile.congType || 'tra-cong';
+        const filtered = getClaimedList().filter(item => {
+          const s = String(item || '');
+          return s !== 'lock::cong' && !s.startsWith('gift::');
+        });
+        const nextList = (profile.affection || 0) >= 2500
+          ? appendClaimedTokens(filtered, `beaten::${curType}`, 2000)
+          : filtered;
+
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          affection: 0,
+          giftsCount: 0,
+          claimedChapters: nextList,
+          updatedAt: serverTimestamp()
+        });
+        profile.affection = 0;
+        profile.giftsCount = 0;
+        profile.claimedChapters = nextList;
+        localStorage.removeItem('scd_locked_cong_' + currentUser.uid);
+        syncUI();
+        statusEl.textContent = '🔄 Đã lưu huy hiệu & mở khóa! Hãy chọn hình mẫu Công mới rồi bấm Lưu thiết lập nhé.';
+        const setupModalEl = document.getElementById('setup-modal');
+        if (setupModalEl) setupModalEl.classList.add('open');
+      } catch (err) {
+        statusEl.textContent = 'Không reset được: ' + (err.code || err.message);
+      }
+    }
+
     const btnResetGame = document.getElementById('btn-reset-game');
-    if (btnResetGame) {
-      btnResetGame.addEventListener('click', async () => {
-        if (!currentUser || !profile) return;
-        if (!isOwner() && (profile.affection || 0) < 2500) {
-          statusEl.textContent = 'Bạn cần đạt 2.500 Độ Sủng (Phá đảo) mới được reset chọn bé Công mới!';
-          return;
-        }
-        if (!confirm('Xác nhận Reset hành trình chinh phục? Độ Sủng & Tủ quà của bé Công hiện tại sẽ về 0 để bạn chọn Hình mẫu Công mới (Ví Xu và tiến độ đọc chương vẫn giữ nguyên 100%).')) return;
-        try {
-          const nextList = getClaimedList().filter(item => {
-            const s = String(item || '');
-            return s !== 'lock::cong' && !s.startsWith('gift::');
-          });
-          await updateDoc(doc(db, 'users', currentUser.uid), {
-            affection: 0,
-            giftsCount: 0,
-            claimedChapters: nextList,
-            updatedAt: serverTimestamp()
-          });
-          profile.affection = 0;
-          profile.giftsCount = 0;
-          profile.claimedChapters = nextList;
-          localStorage.removeItem('scd_locked_cong_' + currentUser.uid);
-          syncUI();
-          statusEl.textContent = '🔄 Đã Reset thành công! Hãy chọn Hình mẫu Công mới rồi bấm Lưu thiết lập nhé.';
-        } catch (err) {
-          statusEl.textContent = 'Không reset được: ' + (err.code || err.message);
-        }
-      });
+    if (btnResetGame) btnResetGame.addEventListener('click', handleResetForNewCong);
+    const btnBannerReset = document.getElementById('btn-banner-reset');
+    if (btnBannerReset) btnBannerReset.addEventListener('click', handleResetForNewCong);
+
+    const btnExportCert = document.getElementById('btn-export-cert');
+    if (btnExportCert) btnExportCert.addEventListener('click', exportPatronCard);
+    const hudCard = document.getElementById('hud-card');
+    if (hudCard) hudCard.addEventListener('click', exportPatronCard);
+    const btnModalCard = document.getElementById('btn-modal-card');
+    if (btnModalCard) btnModalCard.addEventListener('click', exportPatronCard);
+
+    function pickNonRepeatingLine(pool, key) {
+      if (!pool || pool.length === 0) return '';
+      if (pool.length === 1) return pool[0];
+      let idx = Math.floor(Math.random() * pool.length);
+      if (idx === lastReactionIdx[key]) {
+        idx = (idx + 1) % pool.length;
+      }
+      lastReactionIdx[key] = idx;
+      return pool[idx];
     }
 
     grid.addEventListener('click', async (e) => {
@@ -1048,7 +1775,7 @@
       const g = GIFTS[Number(btn.dataset.gidx)];
       if (!g) return;
       if (!isOwner() && (profile.coins || 0) < g.price) {
-        const msg = `⚠️ Thiếu Xu rồi! Món "${g.name}" cần ${g.price} Xu (ví bạn đang có ${profile.coins || 0} Xu) — cày thêm chương hoặc Điểm danh nhận Xu nhé!`;
+        const msg = `⚠️ Thiếu Xu rồi! Món "${g.name}" cần ${g.price} Xu (ví bạn đang có ${profile.coins || 0} Xu). Hãy đọc thêm chương (+10 Xu) hoặc Điểm danh nhé!`;
         statusEl.textContent = msg;
         if (modalMsg) modalMsg.textContent = msg;
         return;
@@ -1074,10 +1801,14 @@
         const nextCoins = isOwner() ? (Number(base.coins) || 0) : (Number(base.coins) || 0) - g.price;
         const nextAff = prevAff + g.aff;
         const nextGifts = (Number(base.giftsCount) || 0) + 1;
+        const curType = base.congType || profile.congType || 'tra-cong';
         const baseList = Array.isArray(base.claimedChapters) ? base.claimedChapters : [];
-        const giftEntry = `gift::${g.id}::${nextGifts}`;
-        const withLock = (!isOwner() && !baseList.includes('lock::cong')) ? [...baseList, 'lock::cong'] : baseList;
-        const nextList = [...withLock, giftEntry].slice(-2000);
+
+        const tokensToAdd = [`gift::${g.id}::${nextGifts}`];
+        if (!isOwner() && !baseList.includes('lock::cong')) tokensToAdd.unshift('lock::cong');
+        if (nextAff >= 2500) tokensToAdd.push(`beaten::${curType}`);
+
+        const nextList = appendClaimedTokens(baseList, tokensToAdd, 2000);
 
         await updateDoc(userRef, {
           coins: nextCoins,
@@ -1095,9 +1826,9 @@
         };
         syncUI();
 
-        const rPack = REACTIONS[profile.congType] || REACTIONS['tra-cong'];
+        const rPack = REACTIONS[curType] || REACTIONS['tra-cong'];
         const pool = rPack[g.tier] || rPack.cold;
-        const rawLine = pool[Math.floor(Math.random() * pool.length)];
+        const rawLine = pickNonRepeatingLine(pool, `${curType}_${g.tier}`);
         const line = rawLine
           .replace(/\{GIFT\}/g, g.name)
           .replace(/\{CONG\}/g, profile.congName)
@@ -1106,26 +1837,33 @@
         const stage = document.getElementById('reaction-stage');
         stage.classList.toggle('vip', g.tier === 'vip');
         document.getElementById('react-who').textContent = g.tier === 'vip'
-          ? `💖 ${profile.congName} CỰC KỲ YÊU THÍCH ${g.emoji} ${g.name.toUpperCase()}!`
+          ? `💖 ${profile.congName} CỰC KỲ ƯNG Ý ${g.emoji} ${g.name.toUpperCase()}!`
           : (g.tier === 'mild'
-              ? `🧐 ${profile.congName} tạm liếc qua ${g.emoji} ${g.name}...`
-              : `😒 ${profile.congName} chê thẳng mặt ${g.emoji} ${g.name}!`);
+              ? `🧐 ${profile.congName} khẽ liếc nhìn ${g.emoji} ${g.name}...`
+              : `😒 ${profile.congName} phũ thẳng mặt món ${g.emoji} ${g.name}!`);
         document.getElementById('react-text').textContent = line;
-        statusEl.textContent = `🎁 Đã tặng ${g.emoji} ${g.name} (${isOwner() ? 'Chủ nhà 0 Xu' : '-' + g.price + ' Xu'}, +${g.aff} Độ Sủng)!`;
+        statusEl.textContent = `🎁 Đã sắm & trưng bày ${g.emoji} ${g.name} lên phòng (${isOwner() ? 'Chủ nhà 0 Xu' : 'trừ ' + g.price + ' Xu'}, +${g.aff} Độ Sủng)!`;
 
-        // Close shop modal & walk Chibi Thụ to Công Bảo to deliver gift!
         const shopModalEl = document.getElementById('shop-modal');
         if (shopModalEl) shopModalEl.classList.remove('open');
-        if (window.moveRoomPlayer) window.moveRoomPlayer(46, 54);
+        if (window.moveRoomPlayer) window.moveRoomPlayer(45, 53);
 
-        // Update 3D Room chibi reaction + hearts burst!
+        const justBeaten = prevAff < 2500 && nextAff >= 2500;
         const rBubble = document.getElementById('room-cong-bubble');
         if (rBubble) {
-          rBubble.textContent = (prevAff < 2500 && nextAff >= 2500)
-            ? `👑 “Em đã chinh phục được trái tim anh rồi, ${profile.readerName}!”`
-            : (g.tier === 'vip' ? `💖 “${g.name} này anh rất thích!”` : (g.tier === 'mild' ? `🧐 ${line}` : `😒 ${line}`));
+          rBubble.textContent = justBeaten
+            ? `👑 “${profile.readerName} chính thức chinh phục được anh rồi!”`
+            : (g.tier === 'vip' ? `💖 “${g.name} này hợp ý anh lắm!”` : (g.tier === 'mild' ? `🧐 “Cũng tạm coi được đấy.”` : `😒 “Đồ tầm thường thế này thôi à?”`));
         }
-        if ((g.tier === 'vip' || nextAff >= 2500) && window.spawnRoomHearts) window.spawnRoomHearts();
+
+        if (justBeaten) {
+          playSound('victory');
+          if (window.spawnRoomHearts) window.spawnRoomHearts();
+          if (window.spawnRoomConfetti) window.spawnRoomConfetti();
+        } else {
+          playSound(g.tier);
+          if (g.tier === 'vip' && window.spawnRoomHearts) window.spawnRoomHearts();
+        }
       } catch (err) {
         statusEl.textContent = 'Lỗi khi tặng quà: ' + (err.code || err.message);
       } finally {
@@ -1133,18 +1871,49 @@
       }
     });
 
-    // 2D Chibi Room movement (Click/Tap or Arrow/WASD keys)
+    // Interactive 3D Chibi Room movement, boundary clamping, walk bounce & celebration effects
     (function initPetRoom() {
       const room = document.getElementById('pet-room');
       const player = document.getElementById('actor-player');
       const bubble = document.getElementById('room-cong-bubble');
       if (!room || !player) return;
 
-      let px = 32, py = 66;
+      let px = 32, py = 68;
+      let walkTimeout = null;
       const playerImg = document.getElementById('player-chibi-img');
-      function movePlayer(nx, ny) {
-        const clampedX = Math.max(8, Math.min(92, nx));
-        const clampedY = Math.max(24, Math.min(88, ny));
+
+      function clampFloorCoords(nx, ny) {
+        let x = Math.max(9, Math.min(91, nx));
+        let y = Math.max(30, Math.min(88, ny));
+        // Prevent walking directly on top of the upper sofa backrest behind Công Bảo
+        if (x > 37 && x < 63 && y < 44) {
+          y = 44;
+        }
+        return [x, y];
+      }
+
+      function spawnRipple(xPct, yPct) {
+        const r = document.createElement('div');
+        r.className = 'click-ripple';
+        r.style.left = xPct + '%';
+        r.style.top = yPct + '%';
+        room.appendChild(r);
+        setTimeout(() => r.remove(), 550);
+      }
+
+      function getProximityLine(aff, cName, rName) {
+        let tierKey = 0;
+        if (aff >= 2500) tierKey = 2500;
+        else if (aff >= 1000) tierKey = 1000;
+        else if (aff >= 400) tierKey = 400;
+        else if (aff >= 100) tierKey = 100;
+        const arr = PROXIMITY_BUBBLES[tierKey];
+        const raw = arr[Math.floor(Math.random() * arr.length)];
+        return raw.replace(/\{CONG\}/g, cName).replace(/\{READER\}/g, rName);
+      }
+
+      function movePlayer(nx, ny, showRipple = false) {
+        const [clampedX, clampedY] = clampFloorCoords(nx, ny);
         if (playerImg) {
           if (clampedX < px - 1) playerImg.style.transform = 'scaleX(-1)';
           else if (clampedX > px + 1) playerImg.style.transform = 'scaleX(1)';
@@ -1153,13 +1922,22 @@
         py = clampedY;
         player.style.left = px + '%';
         player.style.top = py + '%';
-        const distCong = Math.hypot(px - 50, py - 37);
-        if (distCong < 20 && bubble) {
+
+        player.classList.add('walking');
+        if (walkTimeout) clearTimeout(walkTimeout);
+        walkTimeout = setTimeout(() => player.classList.remove('walking'), 470);
+
+        if (showRipple) {
+          spawnRipple(px, py + 5);
+          playSound('step');
+        }
+
+        const distCong = Math.hypot(px - 50, py - 44);
+        if (distCong < 18 && bubble) {
           const cName = (profile && profile.congName) || 'Công Bảo';
+          const rName = (profile && profile.readerName) || 'bạn';
           const aff = (profile && profile.affection) || 0;
-          bubble.textContent = aff >= 1000
-            ? `“Lại đây ngồi cạnh ${cName} nào, bé ngoan~”`
-            : `“Lại gần ${cName} thế, có mang Thẻ đen không?”`;
+          bubble.textContent = getProximityLine(aff, cName, rName);
         }
       }
 
@@ -1176,6 +1954,7 @@
       }
       function openSetupModal() {
         syncLockUI();
+        updateCongVisuals(selType.value, false);
         if (setupModal) setupModal.classList.add('open');
       }
       const closeShopBtn = document.getElementById('btn-close-shop');
@@ -1198,18 +1977,18 @@
           return;
         }
         if (e.target.closest('#spot-setup')) {
-          movePlayer(22, 38);
+          movePlayer(22, 38, true);
           openSetupModal();
           return;
         }
         if (e.target.closest('#spot-shop')) {
-          movePlayer(22, 74);
+          movePlayer(22, 74, true);
           openShopModal();
           return;
         }
         if (e.target.closest('#spot-books')) {
-          movePlayer(78, 54);
-          if (confirm('Bạn muốn về Trang chủ cày thêm chương kiếm +10 Xu/chương không?')) {
+          movePlayer(78, 54, true);
+          if (confirm('Bạn muốn về Trang chủ đọc truyện kiếm thêm +10 Xu/chương không?')) {
             location.href = 'index.html';
           }
           return;
@@ -1217,31 +1996,36 @@
         const rect = room.getBoundingClientRect();
         const xPct = ((e.clientX - rect.left) / rect.width) * 100;
         const yPct = ((e.clientY - rect.top) / rect.height) * 100;
-        movePlayer(xPct, yPct);
+        movePlayer(xPct, yPct, true);
       });
 
       window.addEventListener('keydown', (e) => {
         const tag = (e.target && e.target.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-        if (e.key === 'ArrowUp' || e.key === 'w') movePlayer(px, py - 7);
-        if (e.key === 'ArrowDown' || e.key === 's') movePlayer(px, py + 7);
-        if (e.key === 'ArrowLeft' || e.key === 'a') movePlayer(px - 7, py);
-        if (e.key === 'ArrowRight' || e.key === 'd') movePlayer(px + 7, py);
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') movePlayer(px, py - 7, true);
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') movePlayer(px, py + 7, true);
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') movePlayer(px - 7, py, true);
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') movePlayer(px + 7, py, true);
       });
 
       const modal = document.getElementById('cong-modal');
       function openCongModal() {
         const cName = (profile && profile.congName) || inpCong.value.trim() || 'Công Bảo';
-        const cTypeOpt = selType.options[selType.selectedIndex];
+        const cType = (profile && profile.congType) || selType.value || 'tra-cong';
+        const info = CONG_MAP[cType] || CONG_MAP['tra-cong'];
         const aff = (profile && profile.affection) || 0;
         const gifts = (profile && profile.giftsCount) || 0;
         document.getElementById('modal-cong-name').textContent = '👑 ' + cName;
-        document.getElementById('modal-cong-type').textContent = cTypeOpt ? cTypeOpt.text : '🖤 Tra công vô tâm';
+        document.getElementById('modal-cong-type').textContent = info.fullLabel;
         document.getElementById('modal-aff').textContent = String(aff);
         document.getElementById('modal-rank').textContent = getRank(aff);
         document.getElementById('modal-gifts').textContent = String(gifts);
         document.getElementById('modal-aff-fill').style.width = Math.min(100, Math.max(4, Math.round((aff / 2500) * 100))) + '%';
+        const moodEl = document.getElementById('modal-mood-line');
+        if (moodEl) moodEl.textContent = getMoodLineByAff(aff, cName);
+        updateCongVisuals(cType, true);
         renderCabinet();
+        renderHaremCollection();
         if (modal) modal.classList.add('open');
       }
       const closeBtn = document.getElementById('btn-close-modal');
@@ -1255,16 +2039,32 @@
 
       window.spawnRoomHearts = function () {
         const icons = ['💖', '✨', '💳', '👑', '💕'];
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < 9; i++) {
           setTimeout(() => {
             const h = document.createElement('div');
             h.className = 'float-heart';
             h.textContent = icons[i % icons.length];
-            h.style.left = (42 + Math.random() * 16) + '%';
-            h.style.top = (36 + Math.random() * 10) + '%';
+            h.style.left = (41 + Math.random() * 18) + '%';
+            h.style.top = (34 + Math.random() * 11) + '%';
             room.appendChild(h);
-            setTimeout(() => h.remove(), 1250);
-          }, i * 90);
+            setTimeout(() => h.remove(), 1300);
+          }, i * 85);
+        }
+      };
+
+      window.spawnRoomConfetti = function () {
+        const colors = ['#ec4899', '#a855f7', '#f59e0b', '#38bdf8', '#10b981', '#f43f5e'];
+        for (let i = 0; i < 34; i++) {
+          setTimeout(() => {
+            const c = document.createElement('div');
+            c.className = 'confetti-piece';
+            c.style.background = colors[i % colors.length];
+            c.style.left = (12 + Math.random() * 76) + '%';
+            c.style.top = '6%';
+            c.style.setProperty('--dx', ((Math.random() - 0.5) * 140) + 'px');
+            room.appendChild(c);
+            setTimeout(() => c.remove(), 1950);
+          }, i * 35);
         }
       };
     })();

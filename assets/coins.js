@@ -42,6 +42,28 @@ function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
+// Preserve permanent shop/collection tokens (lock::cong, gift::*, beaten::*) so .slice(-2000) never evicts them!
+function appendClaimedTokens(prevList, newTokens, maxTotal = 2000) {
+  const raw = Array.isArray(prevList) ? prevList : [];
+  const cleaned = raw.filter(k => k && !String(k).startsWith('::'));
+  const combined = [...cleaned, ...(Array.isArray(newTokens) ? newTokens : [newTokens])];
+  if (combined.length <= maxTotal) return combined;
+
+  const isPinned = (item) => {
+    const s = String(item || '');
+    return s === 'lock::cong' || s.startsWith('gift::') || s.startsWith('beaten::');
+  };
+  const pinned = [];
+  const regular = [];
+  for (const item of combined) {
+    if (isPinned(item)) pinned.push(item);
+    else regular.push(item);
+  }
+  if (pinned.length >= maxTotal) return pinned.slice(-maxTotal);
+  const keepRegCount = maxTotal - pinned.length;
+  return [...pinned, ...regular.slice(-keepRegCount)];
+}
+
 function isChapterCurrentlyUnlocked() {
   if (!activeUnlocked) return false;
   const contentEl = document.getElementById('chapter-content');
@@ -299,8 +321,7 @@ function renderClaimBar() {
           renderClaimBar();
           return;
         }
-        const cleaned = prevClaimed.filter(k => k && !String(k).startsWith('::'));
-        const nextClaimed = [...cleaned, todayKey].slice(-2000);
+        const nextClaimed = appendClaimedTokens(prevClaimed, todayKey, 2000);
         const nextCoins = (Number(base.coins) || 0) + 10;
         await updateDoc(userRef, {
           coins: nextCoins,
@@ -341,9 +362,8 @@ function renderClaimBar() {
           return;
         }
 
-        // Remove any legacy ":0" bug entry while keeping up to 2000 chapters
-        const cleaned = prevClaimed.filter(k => k && !String(k).startsWith('::'));
-        const nextClaimed = [...cleaned, key].slice(-2000);
+        // Remove any legacy ":0" bug entry while keeping up to 2000 items & preserving pinned tokens
+        const nextClaimed = appendClaimedTokens(prevClaimed, key, 2000);
         const nextCoins = (Number(base.coins) || 0) + 10;
 
         await updateDoc(userRef, {
@@ -494,8 +514,7 @@ window.SCDCoins = {
       if (todayCount >= 15) {
         return { awarded: false, reason: 'daily_cap_reached' };
       }
-      const cleaned = list.filter(k => k && !String(k).startsWith('::'));
-      const nextList = [...cleaned, token, `${todayPrefix}${todayCount + 1}`].slice(-2000);
+      const nextList = appendClaimedTokens(list, [token, `${todayPrefix}${todayCount + 1}`], 2000);
       const nextCoins = (Number(base.coins) || 0) + 3;
       await updateDoc(userRef, {
         coins: nextCoins,
@@ -533,8 +552,7 @@ window.SCDCoins = {
       if (effRead < reqCh) {
         return { awarded: false, reason: 'insufficient_chapters', readCount: effRead, requiredChapters: reqCh };
       }
-      const cleaned = list.filter(k => k && !String(k).startsWith('::'));
-      const nextList = [...cleaned, token].slice(-2000);
+      const nextList = appendClaimedTokens(list, token, 2000);
       const nextCoins = (Number(base.coins) || 0) + 100;
       await updateDoc(userRef, {
         coins: nextCoins,
