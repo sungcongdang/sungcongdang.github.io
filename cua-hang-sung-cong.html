@@ -457,6 +457,37 @@
       background: #f3e8ff;
       color: #7e22ce;
     }
+    .btn-gift-buy {
+      width: 100%;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 9px 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s, opacity 0.2s, box-shadow 0.15s;
+    }
+    .btn-gift-buy.vip {
+      background: linear-gradient(135deg, #ec4899, #9333ea);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.28);
+    }
+    .btn-gift-buy.normal {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border: 1.5px solid #d8b4fe;
+    }
+    .btn-gift-buy:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .btn-gift-buy:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
     /* Gift Showcase Cabinet & Harem Collection */
     .cabinet-box {
       background: linear-gradient(135deg, #fdfaff 0%, #fff7fb 100%);
@@ -1200,9 +1231,51 @@
     let currentUser = null;
     let profile = null;
     let lastReactionIdx = {};
-    const OWNER_EMAIL = 'anhnv.131013@gmail.com';
+    const OWNER_EMAILS = [
+      'anhnv.131013@gmail.com',
+      'anh.ntv@gmail.com',
+      'rockefeller1310@gmail.com'
+    ];
     function isOwner() {
-      return !!(currentUser && currentUser.email && currentUser.email.toLowerCase() === OWNER_EMAIL);
+      return !!(currentUser && currentUser.email && OWNER_EMAILS.includes(currentUser.email.toLowerCase()));
+    }
+
+    function mergeOwnerLocalState(cloudData, uid) {
+      if (!isOwner() || !uid) return cloudData;
+      try {
+        const raw = localStorage.getItem('scd_owner_sandbox_' + uid);
+        if (!raw) return cloudData;
+        const loc = JSON.parse(raw);
+        if (!loc || typeof loc !== 'object') return cloudData;
+        // Prefer whichever has more progress or latest timestamp
+        if ((loc.updatedMs || 0) >= (cloudData._localUpdatedMs || 0)) {
+          return {
+            ...cloudData,
+            readerName: loc.readerName || cloudData.readerName,
+            congName: loc.congName || cloudData.congName,
+            congType: loc.congType || cloudData.congType,
+            affection: typeof loc.affection === 'number' ? loc.affection : cloudData.affection,
+            giftsCount: typeof loc.giftsCount === 'number' ? loc.giftsCount : cloudData.giftsCount,
+            claimedChapters: Array.isArray(loc.claimedChapters) ? loc.claimedChapters : cloudData.claimedChapters
+          };
+        }
+      } catch (e) {}
+      return cloudData;
+    }
+
+    function saveOwnerLocalState(data, uid) {
+      if (!isOwner() || !uid || !data) return;
+      try {
+        localStorage.setItem('scd_owner_sandbox_' + uid, JSON.stringify({
+          readerName: data.readerName || 'Chủ nhà Sủng Công',
+          congName: data.congName || 'Công Bảo',
+          congType: data.congType || 'tra-cong',
+          affection: Number(data.affection) || 0,
+          giftsCount: Number(data.giftsCount) || 0,
+          claimedChapters: Array.isArray(data.claimedChapters) ? data.claimedChapters : [],
+          updatedMs: Date.now()
+        }));
+      } catch (e) {}
     }
 
     const btnAuth = document.getElementById('btn-auth');
@@ -1276,10 +1349,10 @@
             <div>
               <div class="gift-emoji">${g.emoji}</div>
               <div class="gift-name">${g.name}</div>
-              <div class="gift-price">🪙 ${g.price} Xu · +${g.aff} Độ Sủng</div>
+              <div class="gift-price">${isOwner() ? `👑 Miễn phí Chủ nhà (Gốc ${g.price} Xu) · +${g.aff} Độ Sủng` : `🪙 ${g.price} Xu · +${g.aff} Độ Sủng`}</div>
               <div style="margin-top:4px;"><span class="gift-tag">${g.tag}</span></div>
             </div>
-            <button type="button" class="${g.vip ? 'btn-read' : 'btn-wp-secondary'}" data-gidx="${idx}" style="width:100%;justify-content:center;">Tặng ngay</button>
+            <button type="button" class="btn-gift-buy ${g.vip ? 'vip' : 'normal'}" data-gidx="${idx}">🎁 Tặng ngay</button>
           </div>
         `;
       }).join('');
@@ -1573,7 +1646,9 @@
       const ref = doc(db, 'users', user.uid);
       const snap = await getDoc(ref);
       if (snap.exists()) {
-        profile = snap.data();
+        const cloud = snap.data();
+        const cloudMs = (cloud.updatedAt && typeof cloud.updatedAt.toMillis === 'function') ? cloud.updatedAt.toMillis() : 0;
+        profile = mergeOwnerLocalState({ ...cloud, _localUpdatedMs: cloudMs }, user.uid);
       } else {
         const initProfile = {
           readerName: (user.displayName || 'Độc giả Sủng Công').slice(0, 40),
@@ -1585,8 +1660,12 @@
           giftsCount: 0,
           updatedAt: serverTimestamp()
         };
-        await setDoc(ref, initProfile);
-        profile = { ...initProfile, claimedChapters: [] };
+        try {
+          await setDoc(ref, initProfile);
+        } catch (err) {
+          if (!isOwner()) throw err;
+        }
+        profile = mergeOwnerLocalState({ ...initProfile, claimedChapters: [], _localUpdatedMs: 0 }, user.uid);
       }
       syncUI();
     }
@@ -1688,19 +1767,23 @@
           claimedChapters: nextList,
           updatedAt: serverTimestamp()
         });
-        profile.readerName = rName;
-        profile.congName = cName;
-        profile.congType = cType;
-        profile.claimedChapters = nextList;
-        if (!isOwner()) localStorage.setItem('scd_locked_cong_' + currentUser.uid, '1');
-        playSound('mild');
-        syncUI();
-        statusEl.textContent = `✨ Đã lưu & triệu hồi bé Công "${cName}" vào phòng 3D!`;
-        const setupModalEl = document.getElementById('setup-modal');
-        if (setupModalEl) setupModalEl.classList.remove('open');
       } catch (err) {
-        statusEl.textContent = 'Không lưu được: ' + (err.code || err.message);
+        if (!isOwner()) {
+          statusEl.textContent = 'Không lưu được: ' + (err.code || err.message);
+          return;
+        }
       }
+      profile.readerName = rName;
+      profile.congName = cName;
+      profile.congType = cType;
+      profile.claimedChapters = nextList;
+      saveOwnerLocalState(profile, currentUser.uid);
+      if (!isOwner()) localStorage.setItem('scd_locked_cong_' + currentUser.uid, '1');
+      playSound('mild');
+      syncUI();
+      statusEl.textContent = `✨ Đã lưu & triệu hồi bé Công "${cName}" vào phòng 3D!`;
+      const setupModalEl = document.getElementById('setup-modal');
+      if (setupModalEl) setupModalEl.classList.remove('open');
     });
 
     async function handleResetForNewCong() {
@@ -1710,33 +1793,37 @@
         return;
       }
       if (!confirm('Xác nhận lưu huy hiệu Công hiện tại vào Sổ Hộ Khẩu và mở khóa chọn hình mẫu Công mới? (Ví Xu, huy hiệu các Công đã rước và tiến độ đọc chương được giữ nguyên 100%!)')) return;
-      try {
-        const curType = profile.congType || 'tra-cong';
-        const filtered = getClaimedList().filter(item => {
-          const s = String(item || '');
-          return s !== 'lock::cong' && !s.startsWith('gift::');
-        });
-        const nextList = (profile.affection || 0) >= 2500
-          ? appendClaimedTokens(filtered, `beaten::${curType}`, 2000)
-          : filtered;
+      const curType = profile.congType || 'tra-cong';
+      const filtered = getClaimedList().filter(item => {
+        const s = String(item || '');
+        return s !== 'lock::cong' && !s.startsWith('gift::');
+      });
+      const nextList = (profile.affection || 0) >= 2500
+        ? appendClaimedTokens(filtered, `beaten::${curType}`, 2000)
+        : filtered;
 
+      try {
         await updateDoc(doc(db, 'users', currentUser.uid), {
           affection: 0,
           giftsCount: 0,
           claimedChapters: nextList,
           updatedAt: serverTimestamp()
         });
-        profile.affection = 0;
-        profile.giftsCount = 0;
-        profile.claimedChapters = nextList;
-        localStorage.removeItem('scd_locked_cong_' + currentUser.uid);
-        syncUI();
-        statusEl.textContent = '🔄 Đã lưu huy hiệu & mở khóa! Hãy chọn hình mẫu Công mới rồi bấm Lưu thiết lập nhé.';
-        const setupModalEl = document.getElementById('setup-modal');
-        if (setupModalEl) setupModalEl.classList.add('open');
       } catch (err) {
-        statusEl.textContent = 'Không reset được: ' + (err.code || err.message);
+        if (!isOwner()) {
+          statusEl.textContent = 'Không reset được: ' + (err.code || err.message);
+          return;
+        }
       }
+      profile.affection = 0;
+      profile.giftsCount = 0;
+      profile.claimedChapters = nextList;
+      saveOwnerLocalState(profile, currentUser.uid);
+      localStorage.removeItem('scd_locked_cong_' + currentUser.uid);
+      syncUI();
+      statusEl.textContent = '🔄 Đã lưu huy hiệu & mở khóa! Hãy chọn hình mẫu Công mới rồi bấm Lưu thiết lập nhé.';
+      const setupModalEl = document.getElementById('setup-modal');
+      if (setupModalEl) setupModalEl.classList.add('open');
     }
 
     const btnResetGame = document.getElementById('btn-reset-game');
@@ -1766,11 +1853,34 @@
       const btn = e.target.closest('[data-gidx]');
       if (!btn) return;
       const modalMsg = document.getElementById('shop-modal-msg');
-      if (!currentUser || !profile) {
-        const msg = '🔑 Bạn bấm "Đăng nhập Gmail" ở ngoài trước để tặng quà nhé!';
+      if (!currentUser) {
+        const msg = '🔑 Bạn bấm nút "Đăng nhập Gmail" trước để tặng quà nhé!';
         statusEl.textContent = msg;
         if (modalMsg) modalMsg.textContent = msg;
+        await triggerSignIn();
         return;
+      }
+      if (!profile) {
+        try {
+          await loadOrCreate(currentUser);
+        } catch (err) {
+          if (isOwner()) {
+            profile = mergeOwnerLocalState({
+              readerName: (currentUser.displayName || 'Chủ nhà Sủng Công').slice(0, 40),
+              congName: 'Công Bảo',
+              congType: 'tra-cong',
+              coins: 999999,
+              affection: 0,
+              claimedChapters: [],
+              giftsCount: 0
+            }, currentUser.uid);
+          } else {
+            const msg = '⚠️ Chưa tải được ví Xu: ' + (err.code || err.message);
+            statusEl.textContent = msg;
+            if (modalMsg) modalMsg.textContent = msg;
+            return;
+          }
+        }
       }
       const g = GIFTS[Number(btn.dataset.gidx)];
       if (!g) return;
@@ -1782,11 +1892,22 @@
       }
 
       btn.disabled = true;
+      const origBtnText = btn.textContent;
+      btn.textContent = '⏳ Đang dâng quà...';
       if (modalMsg) modalMsg.textContent = '';
       try {
         const userRef = doc(db, 'users', currentUser.uid);
-        const freshSnap = await getDoc(userRef);
-        const base = freshSnap.exists() ? freshSnap.data() : profile;
+        let base = profile;
+        try {
+          const freshSnap = await getDoc(userRef);
+          if (freshSnap.exists()) {
+            const cloud = freshSnap.data();
+            const cloudMs = (cloud.updatedAt && typeof cloud.updatedAt.toMillis === 'function') ? cloud.updatedAt.toMillis() : 0;
+            base = isOwner() ? mergeOwnerLocalState({ ...cloud, _localUpdatedMs: cloudMs }, currentUser.uid) : cloud;
+          }
+        } catch (readErr) {
+          if (!isOwner()) throw readErr;
+        }
 
         if (!isOwner() && (Number(base.coins) || 0) < g.price) {
           profile = base;
@@ -1798,10 +1919,10 @@
         }
 
         const prevAff = Number(base.affection) || 0;
-        const nextCoins = isOwner() ? (Number(base.coins) || 0) : (Number(base.coins) || 0) - g.price;
-        const nextAff = prevAff + g.aff;
-        const nextGifts = (Number(base.giftsCount) || 0) + 1;
-        const curType = base.congType || profile.congType || 'tra-cong';
+        const nextCoins = isOwner() ? Math.min(1000000, Math.max(Number(base.coins) || 20, 999999)) : (Number(base.coins) || 0) - g.price;
+        const nextAff = Math.min(1000000, prevAff + g.aff);
+        const nextGifts = Math.min(100000, (Number(base.giftsCount) || 0) + 1);
+        const curType = (isOwner() ? (selType.value || base.congType) : base.congType) || profile.congType || 'tra-cong';
         const baseList = Array.isArray(base.claimedChapters) ? base.claimedChapters : [];
 
         const tokensToAdd = [`gift::${g.id}::${nextGifts}`];
@@ -1810,20 +1931,32 @@
 
         const nextList = appendClaimedTokens(baseList, tokensToAdd, 2000);
 
-        await updateDoc(userRef, {
-          coins: nextCoins,
-          affection: nextAff,
-          giftsCount: nextGifts,
-          claimedChapters: nextList,
-          updatedAt: serverTimestamp()
-        });
+        try {
+          await setDoc(userRef, {
+            readerName: (base.readerName || currentUser.displayName || 'Độc giả Sủng Công').slice(0, 40),
+            congName: (base.congName || 'Công Bảo').slice(0, 40),
+            congType: curType,
+            coins: isOwner() ? (Number(base.coins) || 20) : nextCoins,
+            affection: nextAff,
+            giftsCount: nextGifts,
+            claimedChapters: nextList,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        } catch (writeErr) {
+          if (!isOwner()) throw writeErr;
+          // If live Firestore rules haven't been redeployed yet for owner 0-cost gift writes, seamlessly persist owner test state locally so owner ALWAYS has ∞ Xu!
+          console.warn('[Owner Unlimited Xu Mode] Cloud rule blocked 0-cost write, persisted locally:', writeErr.code || writeErr.message);
+        }
+
         profile = {
           ...base,
+          congType: curType,
           coins: nextCoins,
           affection: nextAff,
           giftsCount: nextGifts,
           claimedChapters: nextList
         };
+        saveOwnerLocalState(profile, currentUser.uid);
         syncUI();
 
         const rPack = REACTIONS[curType] || REACTIONS['tra-cong'];
@@ -1842,7 +1975,7 @@
               ? `🧐 ${profile.congName} khẽ liếc nhìn ${g.emoji} ${g.name}...`
               : `😒 ${profile.congName} phũ thẳng mặt món ${g.emoji} ${g.name}!`);
         document.getElementById('react-text').textContent = line;
-        statusEl.textContent = `🎁 Đã sắm & trưng bày ${g.emoji} ${g.name} lên phòng (${isOwner() ? 'Chủ nhà 0 Xu' : 'trừ ' + g.price + ' Xu'}, +${g.aff} Độ Sủng)!`;
+        statusEl.textContent = `🎁 Đã sắm & trưng bày ${g.emoji} ${g.name} lên phòng (${isOwner() ? 'Chủ nhà ∞ Xu' : 'trừ ' + g.price + ' Xu'}, +${g.aff} Độ Sủng)!`;
 
         const shopModalEl = document.getElementById('shop-modal');
         if (shopModalEl) shopModalEl.classList.remove('open');
@@ -1865,9 +1998,12 @@
           if (g.tier === 'vip' && window.spawnRoomHearts) window.spawnRoomHearts();
         }
       } catch (err) {
-        statusEl.textContent = 'Lỗi khi tặng quà: ' + (err.code || err.message);
+        const errMsg = '⚠️ Lỗi khi tặng quà: ' + (err.code || err.message);
+        statusEl.textContent = errMsg;
+        if (modalMsg) modalMsg.textContent = errMsg;
       } finally {
         btn.disabled = false;
+        btn.textContent = origBtnText || 'Tặng ngay';
       }
     });
 

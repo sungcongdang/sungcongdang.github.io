@@ -27,6 +27,15 @@ let activeSlug = '';
 let activeChId = 0;
 let activeUnlocked = true;
 
+const OWNER_EMAILS = [
+  'anhnv.131013@gmail.com',
+  'anh.ntv@gmail.com',
+  'rockefeller1310@gmail.com'
+];
+function isOwnerUser() {
+  return Boolean(currentUser && currentUser.email && OWNER_EMAILS.includes(currentUser.email.toLowerCase()));
+}
+
 // Fair & reader-friendly reading verification state
 let requiredSeconds = 25;
 let activeReadSeconds = 0;
@@ -280,13 +289,13 @@ function renderClaimBar() {
     : [];
   const claimed = Boolean(validChapter && claimedList.includes(key));
   const checkedInToday = claimedList.includes(todayKey);
-  const coins = currentProfile ? (currentProfile.coins || 0) : 0;
+  const coins = isOwnerUser() ? '∞ (Chủ nhà)' : (currentProfile ? (currentProfile.coins || 0) : 0);
   const rName = esc(currentProfile ? currentProfile.readerName : 'Bạn');
 
   box.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
       <div>
-        <div>🪙 <strong>${rName}</strong> · Ví hiện có: <strong style="color:#c23b6e;">${coins} Xu</strong></div>
+        <div>🪙 <strong>${rName}</strong> · Ví hiện có: <strong style="color:#c23b6e;">${isOwnerUser() ? coins : (coins + ' Xu')}</strong></div>
         ${claimed
           ? '<div style="font-size:0.78rem;color:#15803d;margin-top:3px;font-weight:700;">🎉 Chuyển sang chương tiếp theo để cày thêm +10 Xu nhé!</div>'
           : '<div id="scd-read-hint" style="font-size:0.78rem;color:#9333ea;margin-top:3px;font-weight:700;">⏱️ Đang kiểm tra tiến độ đọc chương...</div>'}

@@ -5,7 +5,10 @@ rules_version = '2';
 // ===============================================================
 //
 // Owner Identity:
-//   - Verified Google account: anhnv.131013@gmail.com (email_verified == true)
+//   - Verified Google accounts (email_verified == true):
+//       * anhnv.131013@gmail.com
+//       * anh.ntv@gmail.com
+//       * rockefeller1310@gmail.com
 //   - Readers browse, react, like, and comment without signing in (zero PII stored).
 //
 // Collection: /comments/{commentId}
@@ -66,13 +69,17 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // Check if the requester is the verified blog owner (anhnv.131013@gmail.com)
+    // Check if the requester is one of the verified blog owner Google accounts
     function isOwner() {
       return isAuthenticated() &&
              'email' in request.auth.token &&
              'email_verified' in request.auth.token &&
-             request.auth.token.email == 'anhnv.131013@gmail.com' &&
-             request.auth.token.email_verified == true;
+             request.auth.token.email_verified == true &&
+             request.auth.token.email in [
+               'anhnv.131013@gmail.com',
+               'anh.ntv@gmail.com',
+               'rockefeller1310@gmail.com'
+             ];
     }
 
     // Validate required fields exist on incoming document
