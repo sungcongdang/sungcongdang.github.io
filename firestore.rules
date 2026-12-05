@@ -39,11 +39,11 @@ rules_version = '2';
 // Fields (all required, strict schema — no extraneous fields allowed):
 //   - readerName:      string    (required, 1..40 chars) - reader display name
 //   - congName:        string    (required, 1..40 chars) - favorite gong character name
-//   - congType:        string    (required, enum: tra-cong | my-cong | ma-mi | phe-vat | vuong-gia | nhuoc-cong; locked once 'lock::cong' in claimedChapters, giftsCount > 0, or affection > 0 until reset at >= 2500) - gong archetype
+//   - congType:        string    (required, enum: tra-cong | my-cong | ma-mi | phe-vat | vuong-gia | nhuoc-cong; locked once 'lock::cong' in claimedChapters, giftsCount > 0, or affection > 0 until reset at >= 5000) - gong archetype
 //   - coins:           int       (required, 0..1000000, == 20 on create; on non-owner update: +0 profile/reset, +3 comment, +10 chapter/daily, +100 story review, or exact -cost on gift purchase) - reader coin balance
-//   - affection:       int       (required, 0..1000000, == 0 on create, exact +affGain on gift purchase, reset to 0 only when >= 2500) - affection points
+//   - affection:       int       (required, 0..1000000, == 0 on create, exact +affGain on gift purchase, reset to 0 only when >= 5000) - affection points
 //   - claimedChapters: list      (required, max 2000 items) - claimed chapters, daily::, cmt::/cmtd::, rev::, lock::cong, and gift::<id>::<n> entries
-//   - giftsCount:      int       (required, 0..100000, == 0 on create, +1 per gift purchase, reset to 0 with affection at >= 2500) - total gifts sent
+//   - giftsCount:      int       (required, 0..100000, == 0 on create, +1 per gift purchase, reset to 0 with affection at >= 5000) - total gifts sent
 //   - updatedAt:       timestamp (required, == request.time on create & update) - server update timestamp
 //
 // Note on Anonymous Counters:
@@ -342,10 +342,10 @@ service cloud.firestore {
                (data.affection == old.affection &&
                 data.giftsCount == old.giftsCount &&
                 isValidNonGiftCoinChange(old, data)) ||
-               // Case A: Reset after beating 2500 affection (coins unchanged)
+               // Case A: Reset after beating 5000 affection (coins unchanged)
                (data.affection == 0 &&
                 data.giftsCount == 0 &&
-                old.affection >= 2500 &&
+                old.affection >= 5000 &&
                 data.coins == old.coins) ||
                // Case C: Purchasing exactly 1 shop gift
                (data.giftsCount == old.giftsCount + 1 &&
