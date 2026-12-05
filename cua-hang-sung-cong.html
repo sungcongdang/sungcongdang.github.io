@@ -925,6 +925,39 @@
 
     const CONG_MAP = Object.fromEntries(CONG_ARCHETYPES.map(item => [item.id, item]));
 
+    // =========================================================================
+    // KHO THOẠI RIÊNG THEO TỪNG MÓN QUÀ & TỪNG BÉ CÔNG (Dễ dàng điền thêm về sau)
+    // Mỗi món quà (rose | milk-tea | jade | black-card | supercar | villa | island)
+    // có thể nhận 1 câu string hoặc 1 mảng nhiều câu [ ... ].
+    // Nếu món nào của bé nào để trống, hệ thống tự fallback sang kho REACTIONS theo bậc bên dưới!
+    // =========================================================================
+    const GIFT_DIALOGUES_BY_CONG = {
+      'tra-cong': {
+        // Có thể điền riêng từng món cho Tra công tại đây về sau
+      },
+      'my-cong': {
+        // Có thể điền riêng từng món cho Mỹ công thanh lãnh tại đây về sau
+      },
+      'ma-mi': {
+        // Có thể điền riêng từng món cho Ma mị công tại đây về sau
+      },
+      'phe-vat': {
+        // Có thể điền riêng từng món cho Phế vật mỹ nhân công tại đây về sau
+      },
+      'vuong-gia': {
+        // Có thể điền riêng từng món cho Vương giả công tại đây về sau
+      },
+      'nhuoc-cong': {
+        'rose': '“Em cảm ơn caca, anh thật tốt nhưng em không yêu anh đâu, vì anh là đồ nghèo khổ giữa trời đông buốt giá.”',
+        'milk-tea': '“Em cảm ơn caca, nhưng anh dùng tiền mà mua gì ăn, em thấy anh rất là nghèo.”',
+        'jade': '“Em xin, nhưng em chỉ coi anh là bạn thôi.”',
+        'black-card': '“Anh đúng là người bạn thân nhất của em.”',
+        'supercar': '“Caca là ultra super premium best friend của em ạ.”',
+        'villa': '“Đi date ạ? Được thôi, nhưng má bảo em phải về trước 7 giờ tối.”',
+        'island': '“Muốn nuôi em cả đời á, đợi em về hỏi má em, vậy, cuối tuần caca qua nhà nói chuyện với má em chứ?”'
+      }
+    };
+
     // Rich, gender-neutral & reader-friendly reactions (5-6 lines per tier for each archetype, 0 dashes!)
     const REACTIONS = {
       'tra-cong': {
@@ -2001,9 +2034,17 @@
         saveOwnerLocalState(profile, currentUser.uid);
         syncUI();
 
-        const rPack = REACTIONS[curType] || REACTIONS['tra-cong'];
-        const pool = rPack[g.tier] || rPack.cold;
-        const rawLine = pickNonRepeatingLine(pool, `${curType}_${g.tier}`);
+        const specificMap = GIFT_DIALOGUES_BY_CONG[curType] || {};
+        const specificEntry = specificMap[g.id];
+        let rawLine = '';
+        if (specificEntry) {
+          const specPool = Array.isArray(specificEntry) ? specificEntry : [specificEntry];
+          rawLine = pickNonRepeatingLine(specPool, `${curType}_gift_${g.id}`);
+        } else {
+          const rPack = REACTIONS[curType] || REACTIONS['tra-cong'];
+          const pool = rPack[g.tier] || rPack.cold;
+          rawLine = pickNonRepeatingLine(pool, `${curType}_${g.tier}`);
+        }
         const line = rawLine
           .replace(/\{GIFT\}/g, g.name)
           .replace(/\{CONG\}/g, profile.congName)
@@ -2026,9 +2067,13 @@
         const justBeaten = prevAff < 2500 && nextAff >= 2500;
         const rBubble = document.getElementById('room-cong-bubble');
         if (rBubble) {
-          rBubble.textContent = justBeaten
-            ? `👑 “${profile.readerName} chính thức chinh phục được anh rồi!”`
-            : (g.tier === 'vip' ? `💖 “${g.name} này hợp ý anh lắm!”` : (g.tier === 'mild' ? `🧐 “Cũng tạm coi được đấy.”` : `😒 “Đồ tầm thường thế này thôi à?”`));
+          if (specificEntry) {
+            rBubble.textContent = line;
+          } else {
+            rBubble.textContent = justBeaten
+              ? `👑 “${profile.readerName} chính thức chinh phục được anh rồi!”`
+              : (g.tier === 'vip' ? `💖 “${g.name} này hợp ý anh lắm!”` : (g.tier === 'mild' ? `🧐 “Cũng tạm coi được đấy.”` : `😒 “Đồ tầm thường thế này thôi à?”`));
+          }
         }
 
         if (justBeaten) {
