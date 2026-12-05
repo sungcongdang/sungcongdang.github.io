@@ -4,7 +4,7 @@
    ========================================================= */
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp
+  initializeFirestore, getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged
@@ -18,7 +18,12 @@ const FIREBASE_CONFIG = window.SCD_FIREBASE_CONFIG || {
 };
 
 const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
-const db = getFirestore(app);
+let db;
+try {
+  db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+} catch (e) {
+  db = getFirestore(app);
+}
 const auth = getAuth(app);
 
 let currentUser = null;
@@ -289,13 +294,13 @@ function renderClaimBar() {
     : [];
   const claimed = Boolean(validChapter && claimedList.includes(key));
   const checkedInToday = claimedList.includes(todayKey);
-  const coins = isOwnerUser() ? '∞ (Chủ nhà)' : (currentProfile ? (currentProfile.coins || 0) : 0);
+  const coins = isOwnerUser() ? '∞ Xu' : ((currentProfile ? (currentProfile.coins || 0) : 0) + ' Xu');
   const rName = esc(currentProfile ? currentProfile.readerName : 'Bạn');
 
   box.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
       <div>
-        <div>🪙 <strong>${rName}</strong> · Ví hiện có: <strong style="color:#c23b6e;">${isOwnerUser() ? coins : (coins + ' Xu')}</strong></div>
+        <div>🪙 <strong>${rName}</strong> · Ví hiện có: <strong style="color:#c23b6e;">${coins}</strong></div>
         ${claimed
           ? '<div style="font-size:0.78rem;color:#15803d;margin-top:3px;font-weight:700;">🎉 Chuyển sang chương tiếp theo để cày thêm +10 Xu nhé!</div>'
           : '<div id="scd-read-hint" style="font-size:0.78rem;color:#9333ea;margin-top:3px;font-weight:700;">⏱️ Đang kiểm tra tiến độ đọc chương...</div>'}

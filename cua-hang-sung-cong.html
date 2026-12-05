@@ -833,7 +833,7 @@
   <script type="module">
     import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
     import {
-      getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp
+      initializeFirestore, getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
     import {
       getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged
@@ -847,8 +847,20 @@
     };
 
     const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
-    const db = getFirestore(app);
+    let db;
+    try {
+      db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+    } catch (e) {
+      db = getFirestore(app);
+    }
     const auth = getAuth(app);
+
+    function withTimeout(promise, ms = 3500) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+      ]);
+    }
 
     const GIFTS = [
       { id: 'rose', emoji: '🌹', name: 'Bó hoa hồng tươi', price: 20, aff: 2, tier: 'cold', vip: false, tag: 'Rẻ tiền · Công cực kỳ phũ' },
@@ -1349,7 +1361,7 @@
             <div>
               <div class="gift-emoji">${g.emoji}</div>
               <div class="gift-name">${g.name}</div>
-              <div class="gift-price">${isOwner() ? `👑 Miễn phí Chủ nhà (Gốc ${g.price} Xu) · +${g.aff} Độ Sủng` : `🪙 ${g.price} Xu · +${g.aff} Độ Sủng`}</div>
+              <div class="gift-price">🪙 ${g.price} Xu · +${g.aff} Độ Sủng</div>
               <div style="margin-top:4px;"><span class="gift-tag">${g.tag}</span></div>
             </div>
             <button type="button" class="btn-gift-buy ${g.vip ? 'vip' : 'normal'}" data-gidx="${idx}">🎁 Tặng ngay</button>
@@ -1500,12 +1512,10 @@
         return;
       }
       btnAuth.textContent = `👤 ${profile.readerName} (Đăng xuất)`;
-      greetEl.textContent = isOwner()
-        ? `👑 Chế độ Chủ nhà (${currentUser.email}) · Ví Xu không giới hạn để test mọi tính năng!`
-        : `Đã đăng nhập: ${currentUser.email} · Đọc truyện nhận +10 Xu/chương, bình luận +3 Xu & điểm danh mỗi ngày nhé!`;
-      coinsEl.textContent = isOwner() ? '∞ (Chủ nhà)' : String(profile.coins || 0);
+      greetEl.textContent = `Đã đăng nhập: ${currentUser.email} · Đọc truyện nhận +10 Xu/chương, bình luận +3 Xu & điểm danh mỗi ngày nhé!`;
+      coinsEl.textContent = isOwner() ? '∞' : String(profile.coins || 0);
       const smCoins = document.getElementById('shop-modal-coins');
-      if (smCoins) smCoins.textContent = isOwner() ? '∞ (Chủ nhà)' : `${profile.coins || 0} Xu`;
+      if (smCoins) smCoins.textContent = isOwner() ? '∞ Xu' : `${profile.coins || 0} Xu`;
       affEl.textContent = String(profile.affection || 0);
       rankEl.textContent = getRank(profile.affection || 0);
       inpReader.value = profile.readerName || '';
@@ -1644,11 +1654,32 @@
 
     async function loadOrCreate(user) {
       const ref = doc(db, 'users', user.uid);
-      const snap = await getDoc(ref);
+      if (isOwner()) {
+        // Hydrate immediately from local cache so owner never waits on mobile WebChannel
+        profile = mergeOwnerLocalState({
+          readerName: (user.displayName || 'Độc giả Sủng Công').slice(0, 40),
+          congName: 'Công Bảo',
+          congType: 'tra-cong',
+          coins: 999999,
+          affection: 0,
+          claimedChapters: [],
+          giftsCount: 0,
+          _localUpdatedMs: 0
+        }, user.uid);
+        syncUI();
+        withTimeout(getDoc(ref), 3000).then(snap => {
+          if (snap && snap.exists()) {
+            const cloud = snap.data();
+            const cloudMs = (cloud.updatedAt && typeof cloud.updatedAt.toMillis === 'function') ? cloud.updatedAt.toMillis() : 0;
+            profile = mergeOwnerLocalState({ ...cloud, _localUpdatedMs: cloudMs }, user.uid);
+            syncUI();
+          }
+        }).catch(() => {});
+        return;
+      }
+      const snap = await withTimeout(getDoc(ref), 6000);
       if (snap.exists()) {
-        const cloud = snap.data();
-        const cloudMs = (cloud.updatedAt && typeof cloud.updatedAt.toMillis === 'function') ? cloud.updatedAt.toMillis() : 0;
-        profile = mergeOwnerLocalState({ ...cloud, _localUpdatedMs: cloudMs }, user.uid);
+        profile = snap.data();
       } else {
         const initProfile = {
           readerName: (user.displayName || 'Độc giả Sủng Công').slice(0, 40),
@@ -1660,12 +1691,8 @@
           giftsCount: 0,
           updatedAt: serverTimestamp()
         };
-        try {
-          await setDoc(ref, initProfile);
-        } catch (err) {
-          if (!isOwner()) throw err;
-        }
-        profile = mergeOwnerLocalState({ ...initProfile, claimedChapters: [], _localUpdatedMs: 0 }, user.uid);
+        await withTimeout(setDoc(ref, initProfile), 6000);
+        profile = { ...initProfile, claimedChapters: [] };
       }
       syncUI();
     }
@@ -1759,19 +1786,27 @@
         ? appendClaimedTokens(curList, 'lock::cong', 2000)
         : curList;
 
-      try {
-        await updateDoc(doc(db, 'users', currentUser.uid), {
+      if (!isOwner()) {
+        try {
+          await withTimeout(updateDoc(doc(db, 'users', currentUser.uid), {
+            readerName: rName,
+            congName: cName,
+            congType: cType,
+            claimedChapters: nextList,
+            updatedAt: serverTimestamp()
+          }), 5000);
+        } catch (err) {
+          statusEl.textContent = 'Không lưu được: ' + (err.code || err.message);
+          return;
+        }
+      } else {
+        withTimeout(updateDoc(doc(db, 'users', currentUser.uid), {
           readerName: rName,
           congName: cName,
           congType: cType,
           claimedChapters: nextList,
           updatedAt: serverTimestamp()
-        });
-      } catch (err) {
-        if (!isOwner()) {
-          statusEl.textContent = 'Không lưu được: ' + (err.code || err.message);
-          return;
-        }
+        }), 3500).catch(() => {});
       }
       profile.readerName = rName;
       profile.congName = cName;
@@ -1802,18 +1837,25 @@
         ? appendClaimedTokens(filtered, `beaten::${curType}`, 2000)
         : filtered;
 
-      try {
-        await updateDoc(doc(db, 'users', currentUser.uid), {
+      if (!isOwner()) {
+        try {
+          await withTimeout(updateDoc(doc(db, 'users', currentUser.uid), {
+            affection: 0,
+            giftsCount: 0,
+            claimedChapters: nextList,
+            updatedAt: serverTimestamp()
+          }), 5000);
+        } catch (err) {
+          statusEl.textContent = 'Không reset được: ' + (err.code || err.message);
+          return;
+        }
+      } else {
+        withTimeout(updateDoc(doc(db, 'users', currentUser.uid), {
           affection: 0,
           giftsCount: 0,
           claimedChapters: nextList,
           updatedAt: serverTimestamp()
-        });
-      } catch (err) {
-        if (!isOwner()) {
-          statusEl.textContent = 'Không reset được: ' + (err.code || err.message);
-          return;
-        }
+        }), 3500).catch(() => {});
       }
       profile.affection = 0;
       profile.giftsCount = 0;
@@ -1898,24 +1940,19 @@
       try {
         const userRef = doc(db, 'users', currentUser.uid);
         let base = profile;
-        try {
-          const freshSnap = await getDoc(userRef);
+        if (!isOwner()) {
+          const freshSnap = await withTimeout(getDoc(userRef), 5000);
           if (freshSnap.exists()) {
-            const cloud = freshSnap.data();
-            const cloudMs = (cloud.updatedAt && typeof cloud.updatedAt.toMillis === 'function') ? cloud.updatedAt.toMillis() : 0;
-            base = isOwner() ? mergeOwnerLocalState({ ...cloud, _localUpdatedMs: cloudMs }, currentUser.uid) : cloud;
+            base = freshSnap.data();
           }
-        } catch (readErr) {
-          if (!isOwner()) throw readErr;
-        }
-
-        if (!isOwner() && (Number(base.coins) || 0) < g.price) {
-          profile = base;
-          syncUI();
-          const msg = `⚠️ Ví hiện có ${base.coins || 0} Xu, chưa đủ ${g.price} Xu để mua ${g.name}!`;
-          statusEl.textContent = msg;
-          if (modalMsg) modalMsg.textContent = msg;
-          return;
+          if ((Number(base.coins) || 0) < g.price) {
+            profile = base;
+            syncUI();
+            const msg = `⚠️ Ví hiện có ${base.coins || 0} Xu, chưa đủ ${g.price} Xu để mua ${g.name}!`;
+            statusEl.textContent = msg;
+            if (modalMsg) modalMsg.textContent = msg;
+            return;
+          }
         }
 
         const prevAff = Number(base.affection) || 0;
@@ -1931,21 +1968,26 @@
 
         const nextList = appendClaimedTokens(baseList, tokensToAdd, 2000);
 
-        try {
-          await setDoc(userRef, {
+        if (isOwner()) {
+          // Non-blocking background sync for owner -> 0ms instant response, NEVER hangs on iOS Chrome!
+          withTimeout(setDoc(userRef, {
             readerName: (base.readerName || currentUser.displayName || 'Độc giả Sủng Công').slice(0, 40),
             congName: (base.congName || 'Công Bảo').slice(0, 40),
             congType: curType,
-            coins: isOwner() ? (Number(base.coins) || 20) : nextCoins,
+            coins: Number(base.coins) || 20,
             affection: nextAff,
             giftsCount: nextGifts,
             claimedChapters: nextList,
             updatedAt: serverTimestamp()
-          }, { merge: true });
-        } catch (writeErr) {
-          if (!isOwner()) throw writeErr;
-          // If live Firestore rules haven't been redeployed yet for owner 0-cost gift writes, seamlessly persist owner test state locally so owner ALWAYS has ∞ Xu!
-          console.warn('[Owner Unlimited Xu Mode] Cloud rule blocked 0-cost write, persisted locally:', writeErr.code || writeErr.message);
+          }, { merge: true }), 3500).catch(() => {});
+        } else {
+          await withTimeout(updateDoc(userRef, {
+            coins: nextCoins,
+            affection: nextAff,
+            giftsCount: nextGifts,
+            claimedChapters: nextList,
+            updatedAt: serverTimestamp()
+          }), 6000);
         }
 
         profile = {
@@ -1975,7 +2017,7 @@
               ? `🧐 ${profile.congName} khẽ liếc nhìn ${g.emoji} ${g.name}...`
               : `😒 ${profile.congName} phũ thẳng mặt món ${g.emoji} ${g.name}!`);
         document.getElementById('react-text').textContent = line;
-        statusEl.textContent = `🎁 Đã sắm & trưng bày ${g.emoji} ${g.name} lên phòng (${isOwner() ? 'Chủ nhà ∞ Xu' : 'trừ ' + g.price + ' Xu'}, +${g.aff} Độ Sủng)!`;
+        statusEl.textContent = `🎁 Đã sắm & trưng bày ${g.emoji} ${g.name} lên phòng (+${g.aff} Độ Sủng)!`;
 
         const shopModalEl = document.getElementById('shop-modal');
         if (shopModalEl) shopModalEl.classList.remove('open');
@@ -2082,7 +2124,7 @@
       const setupModal = document.getElementById('setup-modal');
       function openShopModal() {
         const smCoins = document.getElementById('shop-modal-coins');
-        if (smCoins) smCoins.textContent = isOwner() ? '∞ (Chủ nhà)' : `${(profile && profile.coins) || 0} Xu`;
+        if (smCoins) smCoins.textContent = isOwner() ? '∞ Xu' : `${(profile && profile.coins) || 0} Xu`;
         const modalMsg = document.getElementById('shop-modal-msg');
         if (modalMsg) modalMsg.textContent = '';
         renderGiftGrid();
