@@ -42,20 +42,14 @@
       <a class="pill-btn lav" href="quiz-gu-truyen.html">🎯 Test Gu Truyện</a>
       <a class="pill-btn" href="cua-hang-sung-cong.html">🎁 Nuôi Công Tích Xu</a>
       <a class="pill-btn" href="tao-truyen.html">✨ Tạo / Thêm truyện</a>
+      <button type="button" class="pill-btn" id="btn-toggle-whats-new" aria-expanded="false" style="cursor:pointer;">🆕 Mới 07/12</button>
     </nav>
 
     <div class="divider-double"></div>
 
-    <!-- What's New / Changelog 07/12 -->
-    <section class="whats-new-box" id="whats-new-box" aria-label="Cập nhật tính năng mới 07/12">
-      <div class="whats-new-head">
-        <div class="whats-new-title-wrap">
-          <span class="whats-new-badge">MỚI 07/12</span>
-          <h2>✨ Web có gì mới để trải nghiệm?</h2>
-        </div>
-        <button type="button" class="whats-new-toggle" id="btn-toggle-whats-new" aria-expanded="false">Mở rộng</button>
-      </div>
-      <div class="whats-new-grid collapsed" id="whats-new-grid">
+    <!-- What's New / Changelog 07/12 (Toggled from nav pill) -->
+    <section class="whats-new-box collapsed" id="whats-new-box" aria-label="Cập nhật tính năng mới 07/12">
+      <div class="whats-new-grid" id="whats-new-grid">
         <a class="whats-new-item" href="cua-hang-sung-cong.html">
           <span class="wn-icon">🎁</span>
           <div class="wn-info">
@@ -91,55 +85,13 @@
         border: 1.5px solid #f3d1e6;
         box-shadow: 0 6px 18px rgba(219, 39, 119, 0.07);
       }
-      .whats-new-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-      }
-      .whats-new-title-wrap {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .whats-new-badge {
-        display: inline-block;
-        padding: 2px 8px;
-        border-radius: 999px;
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: #fff;
-        background: linear-gradient(135deg, #ec4899, #8b5cf6);
-        letter-spacing: 0.3px;
-      }
-      .whats-new-head h2 {
-        margin: 0;
-        font-size: 1rem;
-        color: #4c1d95;
-      }
-      .whats-new-toggle {
-        border: 1px solid #e9d5ff;
-        background: #fff;
-        color: #6d28d9;
-        border-radius: 999px;
-        padding: 4px 11px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        cursor: pointer;
-        flex-shrink: 0;
-      }
-      .whats-new-toggle:hover {
-        background: #faf5ff;
+      .whats-new-box.collapsed {
+        display: none;
       }
       .whats-new-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 10px;
-        margin-top: 12px;
-      }
-      .whats-new-grid.collapsed {
-        display: none;
       }
       .whats-new-item {
         display: flex;
@@ -194,23 +146,12 @@
     <script>
       (function () {
         var btn = document.getElementById('btn-toggle-whats-new');
-        var grid = document.getElementById('whats-new-grid');
-        if (!btn || !grid) return;
-        var key = 'scd_whats_new_0712_collapsed';
-        function applyState(collapsed) {
-          grid.classList.toggle('collapsed', collapsed);
-          btn.textContent = collapsed ? 'Mở rộng' : 'Thu gọn';
-          btn.setAttribute('aria-expanded', String(!collapsed));
-        }
-        try {
-          applyState(localStorage.getItem(key) !== '0');
-        } catch (e) {}
+        var box = document.getElementById('whats-new-box');
+        if (!btn || !box) return;
         btn.addEventListener('click', function () {
-          var collapsed = !grid.classList.contains('collapsed');
-          applyState(collapsed);
-          try {
-            localStorage.setItem(key, collapsed ? '1' : '0');
-          } catch (e) {}
+          var collapsed = !box.classList.contains('collapsed');
+          box.classList.toggle('collapsed', collapsed);
+          btn.setAttribute('aria-expanded', String(!collapsed));
         });
       })();
     </script>
