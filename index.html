@@ -53,9 +53,9 @@
           <span class="whats-new-badge">MỚI 07/12</span>
           <h2>✨ Web có gì mới để trải nghiệm?</h2>
         </div>
-        <button type="button" class="whats-new-toggle" id="btn-toggle-whats-new" aria-expanded="true">Thu gọn</button>
+        <button type="button" class="whats-new-toggle" id="btn-toggle-whats-new" aria-expanded="false">Mở rộng</button>
       </div>
-      <div class="whats-new-grid" id="whats-new-grid">
+      <div class="whats-new-grid collapsed" id="whats-new-grid">
         <a class="whats-new-item" href="cua-hang-sung-cong.html">
           <span class="wn-icon">🎁</span>
           <div class="wn-info">
@@ -77,14 +77,6 @@
           <div class="wn-info">
             <strong>Quiz Test Gu Truyện</strong>
             <span>Làm trắc nghiệm nhanh để tìm đúng bộ truyện hợp gu Sủng Công nhất.</span>
-          </div>
-          <span class="wn-arrow">→</span>
-        </a>
-        <a class="whats-new-item" href="tao-truyen.html">
-          <span class="wn-icon">✨</span>
-          <div class="wn-info">
-            <strong>Tạo / Thêm truyện</strong>
-            <span>Trình hỗ trợ soạn và đưa truyện mới lên thư viện nhanh chóng.</span>
           </div>
           <span class="wn-arrow">→</span>
         </a>
@@ -211,7 +203,7 @@
           btn.setAttribute('aria-expanded', String(!collapsed));
         }
         try {
-          applyState(localStorage.getItem(key) === '1');
+          applyState(localStorage.getItem(key) !== '0');
         } catch (e) {}
         btn.addEventListener('click', function () {
           var collapsed = !grid.classList.contains('collapsed');
