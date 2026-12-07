@@ -1,5 +1,29 @@
 [
     {
+        "slug":  "ong-chu-beo",
+        "title":  "Ông chủ béo",
+        "author":  "Sơn Dụ",
+        "status":  "hoan-thanh",
+        "length":  "trung-thien",
+        "isOriginal":  false,
+        "tags":  [
+                     "Đam mỹ",
+                     "Hiện đại",
+                     "Tổng công",
+                     "NP",
+                     "Cao H",
+                     "Cường thụ",
+                     "NTR",
+                     "Song tính"
+                 ],
+        "warning":  "",
+        "cover":  "assets/covers/ong-chu-beo.jpg",
+        "synopsis":  "Câu chuyện về ông chủ quán bida trắng trẻo mũm mĩm vừa háo sắc vừa hay rén (Lâm Cảnh Thường) cùng dàn trai đẹp cơ bắp dâm đãng vây quanh anh.",
+        "wpUrl":  "https://rockefeller1310.wordpress.com/2026/12/08/muc-luc-ong-chu-beo/",
+        "sourceType":  "",
+        "sourcePath":  ""
+    },
+    {
         "slug":  "phenacetin",
         "title":  "Phenacetin",
         "author":  "Nặc Danh Hàm Ngư",
