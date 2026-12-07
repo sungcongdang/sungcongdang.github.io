@@ -418,7 +418,10 @@
         function renderNewlyCompleted(stories) {
           const box = document.getElementById('newly-completed-box');
           if (!box) return;
-          const done = (stories || []).filter(s => s.status === 'hoan-thanh').slice(0, 3);
+          const done = (stories || [])
+            .filter(s => s.status === 'hoan-thanh')
+            .sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''))
+            .slice(0, 3);
           if (!done.length) return;
           box.style.display = 'block';
           box.innerHTML = `
