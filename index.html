@@ -46,6 +46,183 @@
 
     <div class="divider-double"></div>
 
+    <!-- What's New / Changelog 07/12 -->
+    <section class="whats-new-box" id="whats-new-box" aria-label="Cập nhật tính năng mới 07/12">
+      <div class="whats-new-head">
+        <div class="whats-new-title-wrap">
+          <span class="whats-new-badge">MỚI 07/12</span>
+          <h2>✨ Web có gì mới để trải nghiệm?</h2>
+        </div>
+        <button type="button" class="whats-new-toggle" id="btn-toggle-whats-new" aria-expanded="true">Thu gọn</button>
+      </div>
+      <div class="whats-new-grid" id="whats-new-grid">
+        <a class="whats-new-item" href="cua-hang-sung-cong.html">
+          <span class="wn-icon">🎁</span>
+          <div class="wn-info">
+            <strong>Cửa hàng Sủng Công</strong>
+            <span>Tặng quà Công bảo (mốc 5000), mở thoại riêng từng món &amp; xem hướng dẫn tích Xu.</span>
+          </div>
+          <span class="wn-arrow">→</span>
+        </a>
+        <a class="whats-new-item" href="game-sung-cong.html">
+          <span class="wn-icon">🎮</span>
+          <div class="wn-info">
+            <strong>Mini-game Sủng Công</strong>
+            <span>Chơi game giải trí, tương tác cùng Công bảo và cày Xu mỗi ngày.</span>
+          </div>
+          <span class="wn-arrow">→</span>
+        </a>
+        <a class="whats-new-item" href="quiz-gu-truyen.html">
+          <span class="wn-icon">🎯</span>
+          <div class="wn-info">
+            <strong>Quiz Test Gu Truyện</strong>
+            <span>Làm trắc nghiệm nhanh để tìm đúng bộ truyện hợp gu Sủng Công nhất.</span>
+          </div>
+          <span class="wn-arrow">→</span>
+        </a>
+        <a class="whats-new-item" href="tao-truyen.html">
+          <span class="wn-icon">✨</span>
+          <div class="wn-info">
+            <strong>Tạo / Thêm truyện</strong>
+            <span>Trình hỗ trợ soạn và đưa truyện mới lên thư viện nhanh chóng.</span>
+          </div>
+          <span class="wn-arrow">→</span>
+        </a>
+      </div>
+    </section>
+    <style>
+      .whats-new-box {
+        margin: 0 0 18px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #fff5fa 0%, #f5f3ff 100%);
+        border: 1.5px solid #f3d1e6;
+        box-shadow: 0 6px 18px rgba(219, 39, 119, 0.07);
+      }
+      .whats-new-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .whats-new-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .whats-new-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(135deg, #ec4899, #8b5cf6);
+        letter-spacing: 0.3px;
+      }
+      .whats-new-head h2 {
+        margin: 0;
+        font-size: 1rem;
+        color: #4c1d95;
+      }
+      .whats-new-toggle {
+        border: 1px solid #e9d5ff;
+        background: #fff;
+        color: #6d28d9;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .whats-new-toggle:hover {
+        background: #faf5ff;
+      }
+      .whats-new-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .whats-new-grid.collapsed {
+        display: none;
+      }
+      .whats-new-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid #f3e8ff;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      }
+      .whats-new-item:hover {
+        transform: translateY(-2px);
+        border-color: #d8b4fe;
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.1);
+      }
+      .wn-icon {
+        font-size: 1.35rem;
+        line-height: 1;
+        flex-shrink: 0;
+      }
+      .wn-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        flex: 1;
+      }
+      .wn-info strong {
+        font-size: 0.9rem;
+        color: #3b0764;
+      }
+      .wn-info span {
+        font-size: 0.78rem;
+        color: #6b7280;
+        line-height: 1.35;
+      }
+      .wn-arrow {
+        color: #a855f7;
+        font-weight: 700;
+        font-size: 0.95rem;
+        flex-shrink: 0;
+      }
+      @media (max-width: 640px) {
+        .whats-new-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <script>
+      (function () {
+        var btn = document.getElementById('btn-toggle-whats-new');
+        var grid = document.getElementById('whats-new-grid');
+        if (!btn || !grid) return;
+        var key = 'scd_whats_new_0712_collapsed';
+        function applyState(collapsed) {
+          grid.classList.toggle('collapsed', collapsed);
+          btn.textContent = collapsed ? 'Mở rộng' : 'Thu gọn';
+          btn.setAttribute('aria-expanded', String(!collapsed));
+        }
+        try {
+          applyState(localStorage.getItem(key) === '1');
+        } catch (e) {}
+        btn.addEventListener('click', function () {
+          var collapsed = !grid.classList.contains('collapsed');
+          applyState(collapsed);
+          try {
+            localStorage.setItem(key, collapsed ? '1' : '0');
+          } catch (e) {}
+        });
+      })();
+    </script>
+
     <!-- Continue Reading (Auto-populated from localStorage) -->
     <section class="continue-box" id="continue-section" style="display:none;">
       <div class="continue-head">
