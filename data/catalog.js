@@ -3,7 +3,7 @@ window.CATALOG_DATA = [
     "slug": "ong-chu-beo",
     "title": "[NP-21+] Ông chủ béo",
     "author": "Sơn Dụ",
-    "status": "dang-ra",
+    "status": "dang-tien-hanh",
     "length": "trung-thien",
     "isOriginal": false,
     "tags": [
