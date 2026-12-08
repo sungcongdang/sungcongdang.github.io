@@ -1,7 +1,7 @@
 window.CATALOG_DATA = [
   {
     "slug": "ong-chu-beo",
-    "title": "Ông chủ béo",
+    "title": "[NP-21+] Ông chủ béo",
     "author": "Sơn Dụ",
     "status": "dang-ra",
     "length": "trung-thien",
@@ -463,7 +463,7 @@ window.CATALOG_DATA = [
   },
   {
     "slug": "ngay-giam-cam",
-    "title": "Ngày giam cầm",
+    "title": "[NP-21+] Ngày giam cầm",
     "author": "Vãn Thập Lục",
     "status": "hoan-thanh",
     "length": "truong-thien",
@@ -706,7 +706,7 @@ window.CATALOG_DATA = [
   },
   {
     "slug": "chu-nha-beo",
-    "title": "Chủ Nhà Béo",
+    "title": "[NP-21+] Chủ Nhà Béo",
     "author": "Thẩm Miêu",
     "status": "hoan-thanh",
     "length": "truong-thien",
@@ -729,7 +729,7 @@ window.CATALOG_DATA = [
   },
   {
     "slug": "triet-hoc-ngoai-tinh",
-    "title": "Triết Học Ngoại Tình",
+    "title": "[NP-21+] Triết Học Ngoại Tình",
     "author": "Đình Vãn",
     "status": "hoan-thanh",
     "length": "trung-thien",
