@@ -388,7 +388,7 @@
             return;
           }
           const s = document.createElement('script');
-          s.src = `data/stories/${encodeURIComponent(slug)}.js`;
+          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=20261208`;
           s.onload = () => {
             if (window.SCD_STORIES && window.SCD_STORIES[slug]) {
               resolve(window.SCD_STORIES[slug]);
@@ -397,7 +397,7 @@
             }
           };
           s.onerror = () => {
-            fetch(`data/stories/${encodeURIComponent(slug)}.json`)
+            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=20261208`)
               .then(r => { if (!r.ok) throw new Error('404'); return r.json(); })
               .then(resolve)
               .catch(reject);
@@ -637,6 +637,9 @@
                 <a class="btn-read" href="${esc(targetWp)}" target="_blank" rel="noopener">🔓 Mở khóa đọc tại WordPress ↗</a>
                 <a class="btn-wp-secondary" href="https://rockefeller1310.wordpress.com/password/" target="_blank" rel="noopener">🔑 Xem gợi ý Pass ↗</a>
               </div>
+              <div style="margin-top:14px;padding:10px 14px;border-radius:12px;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.22);font-size:0.86rem;line-height:1.55;color:var(--text-muted);text-align:left;">
+                🔑 <strong>Gợi ý Pass [NP-21+]:</strong> Với Pass của các bộ có gắn warn [NP-21+] pass sẽ là: tôi không ta dăm tôi không toxic tôi là dân sủng công tôi lọ vì hòa bình thế giới (viết liền, không dấu). Pass chính thức có hiệu lực ngày 08/12/2027.
+              </div>
             </div>
           `;
         } else {
@@ -736,6 +739,9 @@
             <div id="pass-err" style="color:var(--rose);font-size:0.84rem;font-weight:700;margin-top:8px;"></div>
             <div style="margin-top:12px;">
               <a class="btn-wp-secondary" href="https://rockefeller1310.wordpress.com/password/" target="_blank" rel="noopener">🔑 Xem gợi ý Pass tại WordPress ↗</a>
+            </div>
+            <div style="margin-top:14px;padding:10px 14px;border-radius:12px;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.22);font-size:0.86rem;line-height:1.55;color:var(--text-muted);text-align:left;">
+              🔑 <strong>Gợi ý Pass [NP-21+]:</strong> Với Pass của các bộ có gắn warn [NP-21+] pass sẽ là: tôi không ta dăm tôi không toxic tôi là dân sủng công tôi lọ vì hòa bình thế giới (viết liền, không dấu). Pass chính thức có hiệu lực ngày 08/12/2027.
             </div>
           </div>
         `;
