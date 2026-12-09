@@ -388,7 +388,7 @@
             return;
           }
           const s = document.createElement('script');
-          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=20261209f`;
+          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=20261209g`;
           s.onload = () => {
             if (window.SCD_STORIES && window.SCD_STORIES[slug]) {
               resolve(window.SCD_STORIES[slug]);
@@ -397,7 +397,7 @@
             }
           };
           s.onerror = () => {
-            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=20261209f`)
+            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=20261209g`)
               .then(r => { if (!r.ok) throw new Error('404'); return r.json(); })
               .then(resolve)
               .catch(reject);
@@ -425,6 +425,9 @@
         const warnHtml = story.warning
           ? `<div class="story-warning" style="margin-top:8px;">⚠️ ${esc(story.warning)}</div>`
           : '';
+        const schedHtml = story._nextAirPart
+          ? `<div class="story-warning" style="margin-top:8px;background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.28);color:#065f46;">⏰ <strong>Lịch phát sóng (09:00 sáng mỗi ngày 1 vị diện):</strong> Đã mở ${story.chapters.length} / ${story._totalAllChapters || story.chapters.length} chương · Phần tiếp theo: <strong>${esc(story._nextAirPart.label)}</strong> (${new Date(story._nextAirPart.airAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })})</div>`
+          : '';
 
         const hist = loadHistoryFor(story.slug);
         const startLabel = hist && hist.chapter > 1
@@ -440,6 +443,7 @@
             <div class="story-tags">${tagsHtml}</div>
             <div class="story-note">${esc(story.synopsis)}</div>
             ${warnHtml}
+            ${schedHtml}
             <div class="story-actions" style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button type="button" class="btn-read" id="btn-start-read">${startLabel}</button>
               <button type="button" class="btn-review-cta" id="btn-header-review">🌟 Viết Review (+100 Xu)</button>
@@ -937,7 +941,44 @@
         `;
       } else {
         loadStoryScript(route.slug)
-          .then(story => {
+          .then(rawStory => {
+            const nowMs = Date.now();
+            const isPreview = location.search.includes('preview=1');
+            const story = Object.assign({}, rawStory);
+            const allChaps = Array.isArray(rawStory.chapters) ? rawStory.chapters : [];
+            story._totalAllChapters = allChaps.length;
+
+            if (!isPreview && story.airAt) {
+              const startMs = Date.parse(story.airAt);
+              if (!isNaN(startMs) && nowMs < startMs) {
+                const airStr = new Date(startMs).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+                document.getElementById('reader-shell').innerHTML = `
+                  <div class="empty-state">
+                    <div style="font-size:2.2rem;margin-bottom:8px;">⏰</div>
+                    <h2>${esc(story.title)}</h2>
+                    <p>Bộ truyện đã được lên lịch tự động phát sóng từ <strong>${esc(airStr)}</strong> (mỗi ngày 1 vị diện lúc 09:00 sáng).</p>
+                    <p style="font-size:0.88rem;color:var(--text-muted);margin-top:6px;">Hẹn gặp bạn đúng 09:00 sáng ngày mai tại Thư viện Công Khống Đảng – Sủng Công Đảng nhé!</p>
+                    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
+                      <a class="btn-read" href="index.html">← Về Thư viện đọc truyện</a>
+                    </div>
+                  </div>
+                `;
+                return;
+              }
+            }
+
+            if (!isPreview && allChaps.some(c => c.airAt)) {
+              story.chapters = allChaps.filter(c => !c.airAt || isNaN(Date.parse(c.airAt)) || nowMs >= Date.parse(c.airAt));
+              if (Array.isArray(story.scheduleParts)) {
+                story._nextAirPart = story.scheduleParts.find(p => Date.parse(p.airAt) > nowMs) || null;
+              }
+              if (story.completedAirAt && nowMs >= Date.parse(story.completedAirAt)) {
+                story.status = 'hoan-thanh';
+              } else if (story._nextAirPart) {
+                story.status = 'dang-tien-hanh';
+              }
+            }
+
             storyData = story;
             const hist = loadHistoryFor(story.slug);
             const startCh = route.ch > 0 ? route.ch : (hist && hist.chapter ? hist.chapter : 1);

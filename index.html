@@ -235,7 +235,7 @@
   </div>
 
   <script src="assets/views.js?v=4"></script>
-  <script src="data/catalog.js?v=20261209f"></script>
+  <script src="data/catalog.js?v=20261209g"></script>
   <script>
     (function () {
       const POPULAR_TAGS = [
@@ -298,7 +298,57 @@
         return Boolean(favs[slug]);
       }
 
-      function init(catalog) {
+      function applyScheduleToCatalog(catalog) {
+        const nowMs = Date.now();
+        const isPreview = location.search.includes('preview=1');
+        if (isPreview) return catalog;
+        const rawStories = catalog.stories || [];
+        const activeStories = [];
+        let dynTotalChaps = 0;
+
+        rawStories.forEach(orig => {
+          const s = Object.assign({}, orig);
+          if (s.airAt) {
+            const startMs = Date.parse(s.airAt);
+            if (!isNaN(startMs) && nowMs < startMs) {
+              // Chưa tới giờ phát sóng phần 1 -> ẩn hoàn toàn trên kệ sách
+              return;
+            }
+          }
+          if (Array.isArray(s.scheduleParts) && s.scheduleParts.length > 0) {
+            let airedMaxCh = 0;
+            let nextPart = null;
+            s.scheduleParts.forEach(p => {
+              const pMs = Date.parse(p.airAt);
+              if (isNaN(pMs) || nowMs >= pMs) {
+                if (p.toChapter > airedMaxCh) airedMaxCh = p.toChapter;
+              } else if (!nextPart) {
+                nextPart = p;
+              }
+            });
+            if (airedMaxCh <= 0) return;
+            s.chapterCount = airedMaxCh;
+            s.nextAirPart = nextPart;
+            if (s.completedAirAt && nowMs >= Date.parse(s.completedAirAt)) {
+              s.status = 'hoan-thanh';
+            } else if (nextPart) {
+              s.status = 'dang-tien-hanh';
+            }
+          }
+          if (s.hasLocal) dynTotalChaps += (s.chapterCount || 0);
+          activeStories.push(s);
+        });
+
+        return Object.assign({}, catalog, {
+          stories: activeStories,
+          totalStories: activeStories.length,
+          readableStories: activeStories.filter(x => x.hasLocal).length,
+          totalChapters: dynTotalChaps || catalog.totalChapters || 0
+        });
+      }
+
+      function init(rawCatalog) {
+        const catalog = applyScheduleToCatalog(rawCatalog);
         const stories = catalog.stories || [];
         document.getElementById('stat-total').textContent = catalog.totalStories || stories.length;
         document.getElementById('stat-local').textContent = catalog.readableStories || stories.filter(s => s.hasLocal).length;
@@ -616,6 +666,9 @@
             const warnHtml = s.warning
               ? `<div class="story-warning">⚠️ ${esc(s.warning)}</div>`
               : '';
+            const nextAirHtml = s.nextAirPart
+              ? `<div class="story-warning" style="background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.28);color:#065f46;">⏰ Đang phát sóng theo ngày (09:00 sáng) · Tiếp theo: <strong>${esc(s.nextAirPart.label)}</strong></div>`
+              : '';
 
             const primaryBtnLabel = s.hasLocal
               ? (h && h.chapter ? `📖 Đọc tiếp (Chương ${h.chapter}) →` : '📖 Đọc truyện ngay →')
@@ -637,6 +690,7 @@
                   <div class="story-tags">${tagsHtml}</div>
                   <div class="story-note">${esc(s.synopsis)}</div>
                   ${warnHtml}
+                  ${nextAirHtml}
                   <div class="story-actions">
                     <a class="btn-read" href="${readHref}"${readTarget}${extAttr}>${primaryBtnLabel}</a>
                     <button type="button" class="btn-wp-secondary" data-fav-slug="${esc(s.slug)}" title="Lưu vào Tủ truyện của tôi">${favs[s.slug] ? '❤️ Đã lưu' : '🤍 Lưu tủ'}</button>

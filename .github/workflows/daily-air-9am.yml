@@ -1,0 +1,33 @@
+name: Auto Air Scheduled Chapters (09:00 VN)
+
+on:
+  schedule:
+    # 02:00 UTC = 09:00 AM giờ Việt Nam (UTC+7) mỗi ngày
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  air-schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync scheduled chapters at 09:00 VN
+        run: |
+          python scripts/sync_daily_schedule.py
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "sungcongdang-bot"
+            git config user.email "anhnv.131013@gmail.com"
+            git add data/catalog.json data/catalog.js data/stories_meta.json
+            git commit -m "Auto-air scheduled world at 09:00 VN"
+            git push origin main
+          fi
