@@ -388,7 +388,7 @@
             return;
           }
           const s = document.createElement('script');
-          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=20261209g`;
+          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=20261209h`;
           s.onload = () => {
             if (window.SCD_STORIES && window.SCD_STORIES[slug]) {
               resolve(window.SCD_STORIES[slug]);
@@ -397,7 +397,7 @@
             }
           };
           s.onerror = () => {
-            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=20261209g`)
+            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=20261209h`)
               .then(r => { if (!r.ok) throw new Error('404'); return r.json(); })
               .then(resolve)
               .catch(reject);
