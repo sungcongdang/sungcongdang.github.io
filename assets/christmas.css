@@ -1,40 +1,270 @@
 /* =========================================================
-   CÔNG KHỐNG ĐẢNG – SỦNG CÔNG ĐẢNG | GIAO DIỆN GIÁNG SINH 2026 (LỒNG LỘN)
-   Festive Deluxe Christmas Theme: Garland + Snowflakes + Santa Sleigh + Snow Caps
+   CÔNG KHỐNG ĐẢNG – SỦNG CÔNG ĐẢNG | BỘ THEME GIÁNG SINH 2026
+   SIÊU LỒNG LỘN & ĐỒNG BÓNG MAX LEVEL (v5)
+   2 CHẾ ĐỘ ĐỔI QUA LẠI 1 CHẠM:
+   - Mode 1 (xmas-royal): ĐÊM HỘI HOÀNG GIA (Đỏ Nhung × Xanh Thông × Kẻ Tartan × Hoàng Kim)
+   - Mode 2 (xmas-aurora): ĐÊM TUYẾT CỰC QUANG (Đêm Tuyết Phát Sáng × Đèn Vàng Lò Sưởi × Bụi Sao)
    ========================================================= */
 
-:root {
-  --xmas-red: #c92a42;
-  --xmas-red-bright: #ff4769;
-  --xmas-pine: #1e6b4f;
-  --xmas-gold: #eab308;
-  --xmas-gold-soft: #fef08a;
-}
+/* ---------- 1. BIẾN MÀU CẤP ĐỘ THEME (LỘT XÁC BẢNG MÀU GỐC) ---------- */
+body.xmas-theme-royal:not(.theme-dark):not(.theme-sepia):not(.theme-mint) {
+  --bg-page: #fdf3e7;
+  --bg-dot: rgba(185, 28, 60, 0.22);
+  --bg-card: #fffdf8;
+  --bg-soft: #fff4ec;
+  --bg-note: #fff9e6;
+  --border-soft: #e9c496;
+  --border-dotted: #d97706;
 
-/* Nền trang rực rỡ sắc Giáng Sinh ấm áp */
-body:not(.theme-dark):not(.theme-sepia):not(.theme-mint) {
+  --text-main: #3b1219;
+  --text-body: #2b0e13;
+  --text-muted: #6e3b44;
+
+  --rose: #be123c;
+  --rose-dark: #881337;
+  --rose-bg: #ffe4e8;
+  --rose-border: #f43f5e;
+  --rose-shadow: #eab308;
+
+  --lavender: #0f6244;
+  --lavender-bg: #dcfce7;
+  --lavender-border: #22c55e;
+
+  /* Nền kẻ sọc Tartan Giáng Sinh Hoàng Gia Đỏ Nhung - Xanh Thông - Chỉ Vàng Kim */
+  background-color: #fbf0e1 !important;
   background-image:
-    radial-gradient(circle at 10% 10%, rgba(201, 42, 66, 0.09) 0%, transparent 35%),
-    radial-gradient(circle at 90% 8%, rgba(30, 107, 79, 0.1) 0%, transparent 36%),
-    radial-gradient(circle at 50% 50%, rgba(234, 179, 8, 0.05) 0%, transparent 50%),
-    radial-gradient(circle at 85% 90%, rgba(201, 42, 66, 0.07) 0%, transparent 38%);
+    repeating-linear-gradient(
+      90deg,
+      rgba(185, 28, 60, 0.085) 0px,
+      rgba(185, 28, 60, 0.085) 28px,
+      transparent 28px,
+      transparent 56px,
+      rgba(15, 98, 68, 0.085) 56px,
+      rgba(15, 98, 68, 0.085) 84px,
+      transparent 84px,
+      transparent 112px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(185, 28, 60, 0.085) 0px,
+      rgba(185, 28, 60, 0.085) 28px,
+      transparent 28px,
+      transparent 56px,
+      rgba(15, 98, 68, 0.085) 56px,
+      rgba(15, 98, 68, 0.085) 84px,
+      transparent 84px,
+      transparent 112px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 54px,
+      rgba(234, 179, 8, 0.28) 54px,
+      rgba(234, 179, 8, 0.28) 56px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 54px,
+      rgba(234, 179, 8, 0.28) 54px,
+      rgba(234, 179, 8, 0.28) 56px
+    ) !important;
+  background-size: auto !important;
 }
 
-/* Dây thông & Đèn nháy Giáng Sinh trên cùng */
+/* CHẾ ĐỘ 2: ĐÊM TUYẾT CỰC QUANG PHÁT SÁNG LỘNG LẪY */
+body.xmas-theme-aurora {
+  --bg-page: #0b1829;
+  --bg-dot: rgba(253, 224, 71, 0.28);
+  --bg-card: rgba(18, 33, 54, 0.92);
+  --bg-soft: rgba(25, 46, 74, 0.92);
+  --bg-note: rgba(34, 26, 48, 0.92);
+  --border-soft: rgba(250, 204, 21, 0.45);
+  --border-dotted: rgba(250, 204, 21, 0.55);
+
+  --text-main: #fef9c3;
+  --text-body: #fffbeb;
+  --text-muted: #cbd5e1;
+
+  --rose: #ff5c8a;
+  --rose-dark: #fda4af;
+  --rose-bg: rgba(190, 18, 60, 0.36);
+  --rose-border: #fb7185;
+  --rose-shadow: #eab308;
+
+  --lavender: #34d399;
+  --lavender-bg: rgba(16, 185, 129, 0.24);
+  --lavender-border: #34d399;
+
+  color: #fffbeb !important;
+  background-color: #091322 !important;
+  background-image:
+    radial-gradient(ellipse at 20% 10%, rgba(16, 185, 129, 0.34) 0%, transparent 48%),
+    radial-gradient(ellipse at 82% 14%, rgba(225, 29, 72, 0.36) 0%, transparent 46%),
+    radial-gradient(ellipse at 50% 48%, rgba(234, 179, 8, 0.16) 0%, transparent 55%),
+    radial-gradient(ellipse at 18% 84%, rgba(139, 92, 246, 0.28) 0%, transparent 48%),
+    radial-gradient(ellipse at 85% 86%, rgba(16, 185, 129, 0.28) 0%, transparent 48%),
+    radial-gradient(rgba(253, 224, 71, 0.32) 1.3px, transparent 1.3px) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 34px 34px !important;
+  background-attachment: fixed !important;
+}
+
+/* Chỉnh màu các thẻ trắng cứng trong index.html khi bật Aurora Night */
+body.xmas-theme-aurora .stat-chip,
+body.xmas-theme-aurora .whats-new-item,
+body.xmas-theme-aurora .filter-box,
+body.xmas-theme-aurora .search-input,
+body.xmas-theme-aurora .sort-select,
+body.xmas-theme-aurora .filter-tab:not(.active),
+body.xmas-theme-aurora .tag-chip:not(.active),
+body.xmas-theme-aurora .shop-card,
+body.xmas-theme-aurora .game-card,
+body.xmas-theme-aurora .quiz-card {
+  background: rgba(17, 30, 50, 0.92) !important;
+  color: #fef3c7 !important;
+  border-color: rgba(250, 204, 21, 0.42) !important;
+}
+
+body.xmas-theme-aurora #newly-completed-box,
+body.xmas-theme-aurora .whats-new-box {
+  background: linear-gradient(135deg, rgba(88, 16, 42, 0.92) 0%, rgba(15, 58, 46, 0.92) 100%) !important;
+  border: 2px solid #facc15 !important;
+  box-shadow: 0 0 28px rgba(250, 204, 21, 0.32) !important;
+}
+body.xmas-theme-aurora #newly-completed-box div,
+body.xmas-theme-aurora #newly-completed-box strong,
+body.xmas-theme-aurora #newly-completed-box span:not([style*="background"]) {
+  color: #fde047 !important;
+}
+body.xmas-theme-aurora #newly-completed-box a {
+  background: rgba(15, 25, 42, 0.94) !important;
+  color: #fffbeb !important;
+  border-color: rgba(250, 204, 21, 0.5) !important;
+}
+body.xmas-theme-aurora #newly-completed-box a div {
+  color: #fffbeb !important;
+}
+body.xmas-theme-aurora .wn-info strong { color: #fde047 !important; }
+body.xmas-theme-aurora .wn-info span { color: #e2e8f0 !important; }
+
+/* Chừa khoảng trống cho Làng Tuyết dưới chân trang */
+body.xmas-theme-royal .wrap,
+body.xmas-theme-aurora .wrap {
+  padding-top: 52px !important;
+  padding-bottom: 130px !important;
+}
+
+/* ---------- 2. TIÊU ĐỀ CHỮ VÀNG ÁNH KIM ÓNG ÁNH (SHIMMER GOLD FOIL) ---------- */
+@keyframes xmas-gold-shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+body.xmas-theme-royal .hero-title {
+  background: linear-gradient(90deg, #9f1239 0%, #e11d48 25%, #d97706 50%, #145a3e 75%, #be123c 100%);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: xmas-gold-shimmer 4.5s linear infinite;
+  filter: drop-shadow(0 2px 6px rgba(234, 179, 8, 0.32));
+  font-size: clamp(1.75rem, 4.3vw, 2.35rem) !important;
+}
+
+body.xmas-theme-aurora .hero-title {
+  background: linear-gradient(90deg, #fde047 0%, #fffbeb 28%, #fb7185 55%, #6ee7b7 80%, #fde047 100%);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: xmas-gold-shimmer 4s linear infinite;
+  filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.55));
+  font-size: clamp(1.75rem, 4.3vw, 2.35rem) !important;
+}
+
+/* ---------- 3. RÈM LÁ THÔNG, NƠ ĐỎ & ĐÈN LỒNG HAI BÊN SƯỜN MÀN HÌNH (DESKTOP) ---------- */
+.xmas-side-pillar {
+  position: fixed;
+  top: 46px;
+  bottom: 72px;
+  width: 74px;
+  z-index: 9994;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  padding: 12px 0;
+}
+
+.xmas-side-pillar.left {
+  left: 8px;
+  border-left: 5px solid #145a3e;
+  background: linear-gradient(90deg, rgba(20, 90, 62, 0.22) 0%, transparent 100%);
+}
+
+.xmas-side-pillar.right {
+  right: 8px;
+  border-right: 5px solid #145a3e;
+  background: linear-gradient(270deg, rgba(20, 90, 62, 0.22) 0%, transparent 100%);
+}
+
+/* Sợi dây kim tuyến vàng xoắn dọc hai bên sườn */
+.xmas-side-pillar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: repeating-linear-gradient(
+    180deg,
+    #facc15 0px,
+    #facc15 12px,
+    #e11d48 12px,
+    #e11d48 24px,
+    #15803d 24px,
+    #15803d 36px
+  );
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
+}
+
+.xmas-side-ornament {
+  position: relative;
+  font-size: 28px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 10px rgba(225, 29, 72, 0.45)) drop-shadow(0 0 12px rgba(250, 204, 21, 0.6));
+  animation: xmas-ornament-bob 3s ease-in-out infinite;
+}
+.xmas-side-ornament:nth-child(even) {
+  animation-delay: -1.5s;
+  font-size: 24px;
+}
+
+@keyframes xmas-ornament-bob {
+  0%, 100% { transform: translateY(0) rotate(-8deg) scale(1); }
+  50% { transform: translateY(-6px) rotate(8deg) scale(1.14); }
+}
+
+@media (max-width: 1060px) {
+  .xmas-side-pillar {
+    display: none !important;
+  }
+}
+
+/* ---------- 4. MÁI LÁ THÔNG ĐÔI + ĐÈN CHÙM + TRÁI CHÂU TRÊN ĐỈNH ---------- */
 .xmas-lights {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  height: 36px;
+  height: 62px;
   display: flex;
   justify-content: space-around;
   align-items: flex-start;
   pointer-events: none;
   z-index: 9998;
-  overflow: hidden;
+  overflow: visible;
   padding: 0 6px;
-  background: linear-gradient(180deg, rgba(30, 107, 79, 0.14) 0%, transparent 100%);
+  background: linear-gradient(180deg, rgba(12, 68, 46, 0.55) 0%, rgba(12, 68, 46, 0.16) 62%, transparent 100%);
 }
 
 .xmas-lights::before {
@@ -43,25 +273,42 @@ body:not(.theme-dark):not(.theme-sepia):not(.theme-mint) {
   top: 0;
   left: 0;
   right: 0;
-  height: 6px;
-  background: repeating-linear-gradient(
-    90deg,
-    #1e6b4f 0px,
-    #1e6b4f 14px,
-    #14533c 14px,
-    #14533c 28px
-  );
-  border-bottom: 2px solid rgba(234, 179, 8, 0.55);
-  box-shadow: 0 2px 8px rgba(30, 107, 79, 0.35);
+  height: 15px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #0f5132 0px,
+      #198754 10px,
+      #0a3622 20px,
+      #e11d48 23px,
+      #facc15 26px,
+      #0f5132 29px
+    );
+  border-bottom: 3px solid #fde047;
+  box-shadow:
+    0 4px 16px rgba(15, 81, 50, 0.65),
+    0 0 16px rgba(250, 204, 21, 0.85);
+}
+
+.xmas-lights::after {
+  content: "";
+  position: absolute;
+  top: 11px;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background-image: radial-gradient(ellipse at 50% 0%, transparent 56%, rgba(253, 224, 71, 0.85) 59%, transparent 66%);
+  background-size: 48px 15px;
+  background-repeat: repeat-x;
 }
 
 .xmas-bulb {
   position: relative;
-  width: 12px;
-  height: 17px;
+  width: 14px;
+  height: 21px;
   border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
-  margin-top: 6px;
-  animation: xmas-twinkle 1.8s infinite ease-in-out;
+  margin-top: 13px;
+  animation: xmas-twinkle 1.25s infinite ease-in-out;
   flex-shrink: 0;
 }
 
@@ -69,110 +316,438 @@ body:not(.theme-dark):not(.theme-sepia):not(.theme-mint) {
   content: "";
   position: absolute;
   top: -5px;
-  left: 3px;
+  left: 4px;
   width: 6px;
   height: 6px;
-  background: #233b32;
+  background: #f59e0b;
   border-radius: 2px 2px 0 0;
 }
 
 .xmas-bulb:nth-child(5n + 1) {
-  background: #ff3b5c;
-  box-shadow: 0 2px 14px rgba(255, 59, 92, 0.9), 0 0 24px rgba(255, 59, 92, 0.45);
+  background: #ff244c;
+  box-shadow: 0 2px 18px #ff244c, 0 0 32px rgba(255, 36, 76, 0.85);
   animation-delay: 0s;
 }
 .xmas-bulb:nth-child(5n + 2) {
-  background: #2dd496;
-  box-shadow: 0 2px 14px rgba(45, 212, 150, 0.9), 0 0 24px rgba(45, 212, 150, 0.45);
-  animation-delay: 0.35s;
+  background: #10b981;
+  box-shadow: 0 2px 18px #10b981, 0 0 32px rgba(16, 185, 129, 0.85);
+  animation-delay: 0.25s;
 }
 .xmas-bulb:nth-child(5n + 3) {
-  background: #ffd147;
-  box-shadow: 0 2px 14px rgba(255, 209, 71, 0.95), 0 0 26px rgba(255, 209, 71, 0.55);
-  animation-delay: 0.7s;
+  background: #fde047;
+  box-shadow: 0 2px 20px #fde047, 0 0 36px rgba(253, 224, 71, 0.95);
+  animation-delay: 0.5s;
 }
 .xmas-bulb:nth-child(5n + 4) {
-  background: #ff8fb8;
-  box-shadow: 0 2px 14px rgba(255, 143, 184, 0.9), 0 0 24px rgba(255, 143, 184, 0.45);
-  animation-delay: 1.05s;
+  background: #ff66b2;
+  box-shadow: 0 2px 18px #ff66b2, 0 0 32px rgba(255, 102, 178, 0.85);
+  animation-delay: 0.75s;
 }
 .xmas-bulb:nth-child(5n + 5) {
-  background: #60a5fa;
-  box-shadow: 0 2px 14px rgba(96, 165, 250, 0.9), 0 0 24px rgba(96, 165, 250, 0.45);
-  animation-delay: 1.4s;
+  background: #38bdf8;
+  box-shadow: 0 2px 18px #38bdf8, 0 0 32px rgba(56, 189, 248, 0.85);
+  animation-delay: 1s;
+}
+
+.xmas-bauble-hang {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 12px;
+  transform-origin: top center;
+  animation: xmas-swing 2.9s ease-in-out infinite;
+}
+.xmas-bauble-hang:nth-child(even) {
+  animation-duration: 3.7s;
+  animation-delay: -1.2s;
+}
+.xmas-bauble-thread {
+  width: 2px;
+  height: 18px;
+  background: linear-gradient(180deg, #fde047, #eab308);
+  box-shadow: 0 0 6px rgba(253, 224, 71, 0.8);
+}
+.xmas-bauble-hang.long .xmas-bauble-thread {
+  height: 34px;
+}
+.xmas-bauble-icon {
+  font-size: 21px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 10px rgba(225, 29, 72, 0.55)) drop-shadow(0 0 8px rgba(253, 224, 71, 0.65));
+}
+
+@keyframes xmas-swing {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(9deg); }
 }
 
 @keyframes xmas-twinkle {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-  50% {
-    opacity: 0.42;
-    transform: scale(0.85);
-  }
+  0%, 100% { opacity: 1; transform: scale(1.16); }
+  50% { opacity: 0.42; transform: scale(0.82); }
 }
 
-/* Ông già Noel cưỡi tuần lộc bay ngang bầu trời */
+/* ---------- 5. CHÂN TRANG: LÀNG TUYẾT GIÁNG SINH CỔ TÍCH CHẠY NGANG MÀN HÌNH ---------- */
+.xmas-village-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  z-index: 9995;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 0 110px 4px;
+  background:
+    radial-gradient(ellipse 180px 34px at 12% 100%, #ffffff 72%, transparent 74%),
+    radial-gradient(ellipse 240px 40px at 36% 100%, #fff8fa 74%, transparent 76%),
+    radial-gradient(ellipse 220px 36px at 64% 100%, #ffffff 73%, transparent 75%),
+    radial-gradient(ellipse 200px 38px at 88% 100%, #fff8fa 74%, transparent 76%),
+    linear-gradient(180deg, transparent 42%, rgba(255, 255, 255, 0.94) 72%, #ffffff 100%);
+  filter: drop-shadow(0 -4px 14px rgba(201, 30, 58, 0.22));
+}
+
+body.xmas-theme-aurora .xmas-village-footer {
+  background:
+    radial-gradient(ellipse 180px 34px at 12% 100%, #e0f2fe 72%, transparent 74%),
+    radial-gradient(ellipse 240px 40px at 36% 100%, #f0f9ff 74%, transparent 76%),
+    radial-gradient(ellipse 220px 36px at 64% 100%, #e0f2fe 73%, transparent 75%),
+    radial-gradient(ellipse 200px 38px at 88% 100%, #f0f9ff 74%, transparent 76%),
+    linear-gradient(180deg, transparent 42%, rgba(224, 242, 254, 0.9) 72%, #f0f9ff 100%);
+  filter: drop-shadow(0 -6px 20px rgba(250, 204, 21, 0.35));
+}
+
+.xmas-village-item {
+  font-size: 26px;
+  line-height: 1;
+  transform: translateY(-4px);
+  filter: drop-shadow(0 3px 8px rgba(15, 23, 42, 0.25));
+}
+
+/* ---------- 6. ĐOÀN TUẦN LỘC ÔNG GIÀ NOEL BAY ĐÔI ---------- */
 .xmas-santa-fly {
   position: fixed;
-  top: 46px;
-  left: -260px;
+  top: 62px;
+  left: -360px;
   z-index: 9996;
   pointer-events: none;
-  font-size: 24px;
+  font-size: 29px;
   white-space: nowrap;
-  filter: drop-shadow(0 4px 10px rgba(201, 42, 66, 0.28));
-  animation: xmas-santa-ride 22s linear infinite;
+  filter: drop-shadow(0 6px 16px rgba(225, 29, 72, 0.5)) drop-shadow(0 0 14px rgba(253, 224, 71, 0.75));
+  animation: xmas-santa-ride 17s linear infinite;
 }
 
 @keyframes xmas-santa-ride {
-  0% {
-    transform: translateX(0) translateY(0);
-    opacity: 0;
-  }
-  5% {
-    opacity: 1;
-  }
-  25% {
-    transform: translateX(35vw) translateY(-10px);
-  }
-  50% {
-    transform: translateX(70vw) translateY(6px);
-  }
-  75% {
-    transform: translateX(105vw) translateY(-8px);
-    opacity: 1;
-  }
-  82%, 100% {
-    transform: translateX(125vw) translateY(0);
-    opacity: 0;
-  }
+  0% { transform: translateX(0) translateY(6px) rotate(-2deg); opacity: 0; }
+  5% { opacity: 1; }
+  25% { transform: translateX(36vw) translateY(-16px) rotate(2deg); }
+  50% { transform: translateX(72vw) translateY(10px) rotate(-2deg); }
+  78% { transform: translateX(108vw) translateY(-12px) rotate(2deg); opacity: 1; }
+  88%, 100% { transform: translateX(132vw) translateY(0); opacity: 0; }
 }
 
-/* Góc cây thông & quà lấp lánh */
-.xmas-corner-tree {
-  position: fixed;
+/* ---------- 7. HERO CARD HOÀNG GIA SIÊU ĐỒNG BÓNG ---------- */
+.hero-card {
+  position: relative;
+  margin-top: 18px !important;
+  border: 5px solid transparent !important;
+  background:
+    linear-gradient(180deg, #fffdf7 0%, #fff2f5 52%, #fef9e7 100%) padding-box,
+    repeating-linear-gradient(
+      45deg,
+      #e11d48 0px,
+      #e11d48 14px,
+      #fde047 14px,
+      #fde047 22px,
+      #ffffff 22px,
+      #ffffff 30px,
+      #145a3e 30px,
+      #145a3e 44px,
+      #fde047 44px,
+      #fde047 52px
+    ) border-box !important;
+  box-shadow:
+    0 20px 50px rgba(190, 18, 60, 0.28),
+    0 0 32px rgba(234, 179, 8, 0.42),
+    inset 0 0 40px rgba(254, 240, 138, 0.45) !important;
+  overflow: visible !important;
+}
+
+body.xmas-theme-aurora .hero-card {
+  background:
+    linear-gradient(160deg, rgba(22, 37, 62, 0.96) 0%, rgba(46, 16, 36, 0.95) 52%, rgba(13, 48, 38, 0.96) 100%) padding-box,
+    repeating-linear-gradient(
+      45deg,
+      #fb7185 0px,
+      #fb7185 14px,
+      #fde047 14px,
+      #fde047 24px,
+      #10b981 24px,
+      #10b981 38px,
+      #ffffff 38px,
+      #ffffff 46px
+    ) border-box !important;
+  box-shadow:
+    0 0 48px rgba(250, 204, 21, 0.45),
+    0 18px 50px rgba(225, 29, 72, 0.35),
+    inset 0 0 44px rgba(250, 204, 21, 0.18) !important;
+}
+
+/* Mái tuyết trắng dày xốp chảy rủ trên đỉnh Hero Card */
+.xmas-hero-snowcap {
+  position: absolute;
+  top: -16px;
+  left: 16px;
   right: 16px;
-  bottom: 14px;
-  z-index: 9996;
+  height: 22px;
+  background:
+    radial-gradient(circle at 14px 14px, #ffffff 13px, transparent 14px),
+    radial-gradient(circle at 38px 11px, #ffffff 15px, transparent 16px),
+    radial-gradient(circle at 66px 14px, #ffffff 12px, transparent 13px);
+  background-size: 78px 24px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 4px 6px rgba(190, 18, 60, 0.25));
   pointer-events: none;
-  font-size: 34px;
-  line-height: 1;
-  filter: drop-shadow(0 6px 14px rgba(30, 107, 79, 0.28));
-  animation: xmas-tree-glow 3s ease-in-out infinite;
+  z-index: 4;
 }
 
-@keyframes xmas-tree-glow {
-  0%, 100% {
-    transform: scale(1) rotate(-2deg);
-  }
-  50% {
-    transform: scale(1.07) rotate(2deg);
-  }
+/* Vương miện Vòng Nguyệt Quế Nơ Đỏ chính giữa đỉnh Hero Card */
+.xmas-hero-crown {
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 4px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #be123c 0%, #145a3e 50%, #be123c 100%);
+  border: 2.5px solid #fde047;
+  color: #fef08a;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(190, 18, 60, 0.45), 0 0 16px rgba(253, 224, 71, 0.8);
 }
 
-/* Canvas tuyết rơi */
+.hero-card::before {
+  content: "🎀🎄🔔";
+  position: absolute;
+  top: -22px;
+  left: 10px;
+  font-size: 28px;
+  z-index: 5;
+  filter: drop-shadow(0 4px 10px rgba(190, 18, 60, 0.4));
+}
+
+.hero-card::after {
+  content: "🔔🦌🎁";
+  position: absolute;
+  top: -22px;
+  right: 10px;
+  font-size: 28px;
+  z-index: 5;
+  filter: drop-shadow(0 4px 10px rgba(20, 90, 62, 0.4));
+}
+
+.xmas-banner-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  margin-bottom: 6px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #be123c 0%, #9f1239 45%, #145a3e 100%);
+  border: 2.5px solid #fde047;
+  color: #fffbeb;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.25px;
+  box-shadow:
+    0 8px 24px rgba(190, 18, 60, 0.35),
+    0 0 18px rgba(253, 224, 71, 0.65);
+}
+
+.xmas-countdown-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #7f1d1d;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 2px 10px rgba(253, 224, 71, 0.6);
+}
+
+/* ---------- 8. NÚT BẤM ACTION PILLS BIẾN THÀNH KẸO NHUNG ĐỎ & LÁ THÔNG VIỀN VÀNG ---------- */
+body.xmas-theme-royal .action-pills .pill-btn,
+body.xmas-theme-aurora .action-pills .pill-btn {
+  background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%) !important;
+  color: #fffbeb !important;
+  border: 2px solid #fde047 !important;
+  outline: 1.5px dashed rgba(255, 255, 255, 0.65) !important;
+  outline-offset: -5px;
+  box-shadow: 0 6px 16px rgba(190, 18, 60, 0.35), 0 0 10px rgba(250, 204, 21, 0.35) !important;
+}
+
+body.xmas-theme-royal .action-pills .pill-btn.lav,
+body.xmas-theme-aurora .action-pills .pill-btn.lav {
+  background: linear-gradient(135deg, #15803d 0%, #0f5132 100%) !important;
+  color: #fef9c3 !important;
+  border: 2px solid #fde047 !important;
+  outline: 1.5px dashed rgba(254, 240, 138, 0.65) !important;
+  box-shadow: 0 6px 16px rgba(20, 90, 62, 0.38), 0 0 10px rgba(250, 204, 21, 0.35) !important;
+}
+
+body.xmas-theme-royal .action-pills .pill-btn:hover,
+body.xmas-theme-aurora .action-pills .pill-btn:hover {
+  transform: translateY(-3px) scale(1.05) !important;
+  box-shadow: 0 10px 24px rgba(225, 29, 72, 0.5), 0 0 18px rgba(253, 224, 71, 0.85) !important;
+}
+
+/* Khung thông báo Pass & Khung lọc phủ viền kẹo hoàng kim */
+body.xmas-theme-royal .filter-box,
+body.xmas-theme-aurora .filter-box {
+  border: 2.5px solid #eab308 !important;
+  box-shadow: 0 10px 28px rgba(190, 18, 60, 0.14), 0 0 18px rgba(250, 204, 21, 0.22) !important;
+}
+
+.xmas-garland-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.22), rgba(225, 29, 72, 0.18), rgba(20, 90, 62, 0.2), transparent);
+  font-size: 18px;
+  letter-spacing: 3px;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 8px rgba(234, 179, 8, 0.45));
+}
+
+/* ---------- 9. THẺ TRUYỆN VIỀN KẸO GẬY + TUYẾT PHỦ + CON DẤU HOÀNG KIM ---------- */
+.story-card {
+  position: relative;
+  border: 3px solid transparent !important;
+  background:
+    linear-gradient(180deg, var(--bg-card), var(--bg-soft)) padding-box,
+    repeating-linear-gradient(
+      135deg,
+      #e11d48 0px,
+      #e11d48 12px,
+      #fde047 12px,
+      #fde047 18px,
+      #145a3e 18px,
+      #145a3e 30px,
+      #ffffff 30px,
+      #ffffff 36px
+    ) border-box !important;
+  outline: 2px dashed rgba(234, 179, 8, 0.55) !important;
+  outline-offset: -9px;
+  box-shadow:
+    0 14px 32px rgba(190, 18, 60, 0.16),
+    0 0 18px rgba(234, 179, 8, 0.22) !important;
+  overflow: visible !important;
+}
+
+body.xmas-theme-aurora .story-card {
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(250, 204, 21, 0.28),
+    inset 0 0 24px rgba(250, 204, 21, 0.08) !important;
+}
+
+.story-card::before {
+  content: "🎀❄️🌟";
+  position: absolute;
+  top: -15px;
+  right: 16px;
+  font-size: 21px;
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 3px 8px rgba(225, 29, 72, 0.45));
+}
+
+.story-card::after {
+  content: "⛄🎄🦌🎁";
+  position: absolute;
+  bottom: 8px;
+  right: 14px;
+  font-size: 18px;
+  opacity: 0.96;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 8px rgba(234, 179, 8, 0.45));
+}
+
+/* Khung bìa truyện viền Candy Cane Hoàng Kim Rực Cháy */
+.cover-link {
+  position: relative !important;
+  overflow: visible !important;
+  padding: 6px !important;
+  background: repeating-linear-gradient(
+    45deg,
+    #e11d48 0px,
+    #e11d48 9px,
+    #ffffff 9px,
+    #ffffff 16px,
+    #145a3e 16px,
+    #145a3e 25px,
+    #fde047 25px,
+    #fde047 32px
+  ) !important;
+  border: none !important;
+  box-shadow:
+    0 10px 26px rgba(225, 29, 72, 0.36),
+    0 0 18px rgba(253, 224, 71, 0.55) !important;
+}
+
+.cover-link img {
+  border-radius: 12px;
+}
+
+.cover-link::before {
+  content: "🎅👑";
+  position: absolute;
+  top: -18px;
+  left: -12px;
+  font-size: 26px;
+  z-index: 3;
+  transform: rotate(-14deg);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+.cover-link::after {
+  content: "🔔🎀";
+  position: absolute;
+  bottom: -12px;
+  right: -10px;
+  font-size: 22px;
+  z-index: 3;
+  transform: rotate(10deg);
+  pointer-events: none;
+  filter: drop-shadow(0 3px 8px rgba(234, 179, 8, 0.7));
+}
+
+.story-card:hover {
+  transform: translateY(-5px) scale(1.006);
+  box-shadow:
+    0 20px 42px rgba(225, 29, 72, 0.28),
+    0 0 28px rgba(253, 224, 71, 0.55) !important;
+}
+
+/* ---------- 10. VỆT BỤI SAO PHÉP THUẬT BAY THEO CON TRỎ CHUỘT & PHÁO CLICK ---------- */
 #xmas-snow-canvas {
   position: fixed;
   inset: 0;
@@ -182,213 +757,126 @@ body:not(.theme-dark):not(.theme-sepia):not(.theme-mint) {
   z-index: 9997;
 }
 
-/* Nút bật/tắt hiệu ứng Giáng Sinh */
-.xmas-toggle-btn {
+.xmas-cursor-star {
   position: fixed;
-  left: 16px;
-  bottom: 16px;
+  pointer-events: none;
+  z-index: 10000;
+  font-size: 15px;
+  user-select: none;
+  animation: xmas-trail-fade 0.75s ease-out forwards;
+}
+
+@keyframes xmas-trail-fade {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% + 24px)) scale(0.3) rotate(90deg); }
+}
+
+.xmas-click-spark {
+  position: fixed;
+  pointer-events: none;
+  z-index: 10000;
+  font-size: 21px;
+  user-select: none;
+  animation: xmas-spark-pop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes xmas-spark-pop {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -70px))) scale(1.35) rotate(var(--rot, 60deg));
+  }
+}
+
+/* ---------- 11. THANH ĐIỀU KHIỂN ĐỔI 2 CHẾ ĐỘ NOEL HOÀNG KIM ---------- */
+.xmas-controls-wrap {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
   z-index: 9999;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.xmas-mode-btn,
+.xmas-music-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 9px 15px;
+  padding: 9px 16px;
   border-radius: 999px;
-  border: 2px solid rgba(201, 42, 66, 0.38);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(255, 240, 243, 0.94));
-  color: var(--xmas-red);
+  border: 2.5px solid #fde047;
+  background: linear-gradient(135deg, #be123c 0%, #145a3e 100%);
+  color: #fffbeb;
   font-family: var(--font-body, 'Nunito', sans-serif);
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 6px 20px rgba(201, 42, 66, 0.2);
-  backdrop-filter: blur(8px);
+  box-shadow:
+    0 8px 24px rgba(190, 18, 60, 0.42),
+    0 0 14px rgba(253, 224, 71, 0.65);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.xmas-toggle-btn:hover {
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 10px 26px rgba(201, 42, 66, 0.28);
+body.xmas-theme-aurora .xmas-mode-btn {
+  background: linear-gradient(135deg, #1e1b4b 0%, #065f46 55%, #9f1239 100%);
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.75), 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
-.xmas-toggle-btn.is-off {
-  background: rgba(255, 255, 255, 0.9);
+.xmas-music-btn {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+}
+
+.xmas-music-btn.is-playing {
+  background: linear-gradient(135deg, #e11d48 0%, #f59e0b 100%);
+  animation: xmas-pulse-gold 1.4s infinite;
+}
+
+@keyframes xmas-pulse-gold {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.xmas-mode-btn:hover,
+.xmas-music-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 12px 28px rgba(225, 29, 72, 0.5), 0 0 20px rgba(253, 224, 71, 0.9);
+}
+
+.xmas-mode-btn.is-off {
+  background: rgba(255, 255, 255, 0.94);
   color: #7d6b72;
-  border-color: rgba(125, 107, 114, 0.28);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-color: rgba(125, 107, 114, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-body.theme-dark .xmas-toggle-btn {
-  background: rgba(36, 30, 34, 0.92);
-  color: #ffb3c1;
-  border-color: rgba(255, 179, 193, 0.35);
-}
-
-/* Hero Card lộng lẫy phong cách Giáng Sinh */
-.hero-card {
-  position: relative;
-  border: 2.5px solid #f0a8b8 !important;
-  box-shadow:
-    0 14px 36px rgba(201, 42, 66, 0.14),
-    0 6px 18px rgba(30, 107, 79, 0.1),
-    inset 0 0 28px rgba(255, 232, 238, 0.55) !important;
-  background-image:
-    radial-gradient(circle at top right, rgba(30, 107, 79, 0.1), transparent 44%),
-    radial-gradient(circle at bottom left, rgba(201, 42, 66, 0.1), transparent 44%),
-    radial-gradient(circle at top left, rgba(234, 179, 8, 0.08), transparent 36%) !important;
-  overflow: visible !important;
-}
-
-.hero-card::before {
-  content: "🎄✨";
-  position: absolute;
-  top: -14px;
-  left: 18px;
-  font-size: 22px;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.12));
-}
-
-.hero-card::after {
-  content: "🎁❄️";
-  position: absolute;
-  top: -14px;
-  right: 18px;
-  font-size: 22px;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.12));
-}
-
-.xmas-banner-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  padding: 7px 18px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #ffe4ea 0%, #fff8dc 50%, #e4f7ef 100%);
-  border: 1.5px solid rgba(201, 42, 66, 0.42);
-  color: var(--xmas-red);
-  font-size: 13.5px;
-  font-weight: 800;
-  letter-spacing: 0.25px;
-  box-shadow: 0 4px 14px rgba(201, 42, 66, 0.14);
-}
-
-/* Tuyết phủ nhẹ & trang trí LỐ LĂNG cho thẻ truyện và bìa truyện */
-.story-card {
-  position: relative;
-  border: 2px solid #f4a2b8 !important;
-  outline: 2.5px dashed rgba(30, 107, 79, 0.35) !important;
-  outline-offset: -7px;
-  background-image:
-    radial-gradient(circle at 96% 8%, rgba(201, 42, 66, 0.08), transparent 28%),
-    radial-gradient(circle at 4% 94%, rgba(30, 107, 79, 0.09), transparent 28%),
-    radial-gradient(circle at 92% 92%, rgba(234, 179, 8, 0.09), transparent 26%) !important;
-  overflow: visible !important;
-}
-
-.story-card::before {
-  content: "❄️⭐";
-  position: absolute;
-  top: -11px;
-  right: 14px;
-  font-size: 18px;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 6px rgba(234, 179, 8, 0.45));
-}
-
-.story-card::after {
-  content: "⛄🎄🎁";
-  position: absolute;
-  bottom: 8px;
-  right: 14px;
-  font-size: 16px;
-  opacity: 0.88;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 5px rgba(30, 107, 79, 0.25));
-}
-
-/* Khung bìa truyện viền kẹo gậy Candy Cane + Mũ Noel + Quà */
-.cover-link {
-  position: relative !important;
-  overflow: visible !important;
-  padding: 4px;
-  background: repeating-linear-gradient(
-    45deg,
-    #e11d48 0px,
-    #e11d48 8px,
-    #ffffff 8px,
-    #ffffff 16px,
-    #1e6b4f 16px,
-    #1e6b4f 24px,
-    #ffffff 24px,
-    #ffffff 32px
-  ) !important;
-  border: none !important;
-  box-shadow: 0 6px 18px rgba(201, 42, 66, 0.24) !important;
-}
-
-.cover-link img {
-  border-radius: 12px;
-}
-
-.cover-link::before {
-  content: "🎅";
-  position: absolute;
-  top: -14px;
-  left: -10px;
-  font-size: 24px;
-  z-index: 3;
-  transform: rotate(-14deg);
-  pointer-events: none;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.2));
-}
-
-.cover-link::after {
-  content: "🔔";
-  position: absolute;
-  bottom: -10px;
-  right: -8px;
-  font-size: 20px;
-  z-index: 3;
-  transform: rotate(12deg);
-  pointer-events: none;
-  filter: drop-shadow(0 3px 6px rgba(234, 179, 8, 0.45));
-}
-
-.story-card:hover {
-  border-color: rgba(201, 42, 66, 0.65) !important;
-  box-shadow:
-    0 12px 28px rgba(201, 42, 66, 0.18),
-    0 4px 12px rgba(30, 107, 79, 0.12) !important;
-  transform: translateY(-3px);
-}
-
-.pill-btn:hover {
-  border-color: rgba(201, 42, 66, 0.55) !important;
-  box-shadow: 0 6px 16px rgba(201, 42, 66, 0.16) !important;
+/* Tắt sạch khi người đọc chuyển về Pastel thường ngày */
+body.xmas-disabled .xmas-hero-snowcap,
+body.xmas-disabled .xmas-hero-crown,
+body.xmas-disabled .xmas-banner-pill,
+body.xmas-disabled .xmas-garland-bar,
+body.xmas-disabled .xmas-side-pillar,
+body.xmas-disabled .xmas-village-footer,
+body.xmas-disabled .hero-card::before,
+body.xmas-disabled .hero-card::after,
+body.xmas-disabled .story-card::before,
+body.xmas-disabled .story-card::after,
+body.xmas-disabled .cover-link::before,
+body.xmas-disabled .cover-link::after {
+  display: none !important;
 }
 
 /* Responsive trên điện thoại */
 @media (max-width: 640px) {
-  .xmas-lights {
-    height: 26px;
-  }
-  .xmas-bulb {
-    width: 9px;
-    height: 13px;
-  }
-  .xmas-santa-fly {
-    font-size: 18px;
-    top: 32px;
-  }
-  .xmas-corner-tree {
-    font-size: 26px;
-    right: 10px;
-    bottom: 10px;
-  }
-  .xmas-toggle-btn {
-    left: 10px;
-    bottom: 10px;
-    padding: 7px 12px;
-    font-size: 12px;
-  }
+  .xmas-lights { height: 44px; }
+  .xmas-bulb { width: 10px; height: 15px; margin-top: 10px; }
+  .xmas-bauble-icon { font-size: 15px; }
+  .xmas-santa-fly { font-size: 21px; top: 46px; }
+  .xmas-village-footer { padding: 0 12px 2px; height: 48px; }
+  .xmas-village-item { font-size: 19px; }
+  .xmas-controls-wrap { left: 8px; bottom: 8px; gap: 5px; }
+  .xmas-mode-btn, .xmas-music-btn { padding: 7px 12px; font-size: 11.5px; }
+  .xmas-hero-crown { font-size: 12px; top: -28px; padding: 3px 12px; }
 }
