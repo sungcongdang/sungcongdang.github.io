@@ -28,6 +28,8 @@ $coversDir = Join-Path $webRoot "assets\covers"
 $metaPath = Join-Path $dataDir "stories_meta.json"
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
+$Tags = @($Tags | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
+
 $csCode = @'
 using System;
 using System.Text;
