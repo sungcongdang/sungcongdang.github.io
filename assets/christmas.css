@@ -187,7 +187,7 @@ body.xmas-theme-aurora .hero-title {
   top: 46px;
   bottom: 72px;
   width: 74px;
-  z-index: 9994;
+  z-index: 940;
   pointer-events: none;
   display: flex;
   flex-direction: column;
@@ -261,7 +261,7 @@ body.xmas-theme-aurora .hero-title {
   justify-content: space-around;
   align-items: flex-start;
   pointer-events: none;
-  z-index: 9998;
+  z-index: 945;
   overflow: visible;
   padding: 0 6px;
   background: linear-gradient(180deg, rgba(12, 68, 46, 0.55) 0%, rgba(12, 68, 46, 0.16) 62%, transparent 100%);
@@ -394,7 +394,7 @@ body.xmas-theme-aurora .hero-title {
   right: 0;
   bottom: 0;
   height: 64px;
-  z-index: 9995;
+  z-index: 941;
   pointer-events: none;
   overflow: hidden;
   display: flex;
@@ -432,7 +432,7 @@ body.xmas-theme-aurora .xmas-village-footer {
   position: fixed;
   top: 62px;
   left: -360px;
-  z-index: 9996;
+  z-index: 942;
   pointer-events: none;
   font-size: 29px;
   white-space: nowrap;
@@ -754,13 +754,13 @@ body.xmas-theme-aurora .story-card {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 9997;
+  z-index: 944;
 }
 
 .xmas-cursor-star {
   position: fixed;
   pointer-events: none;
-  z-index: 10000;
+  z-index: 960;
   font-size: 15px;
   user-select: none;
   animation: xmas-trail-fade 0.75s ease-out forwards;
@@ -774,7 +774,7 @@ body.xmas-theme-aurora .story-card {
 .xmas-click-spark {
   position: fixed;
   pointer-events: none;
-  z-index: 10000;
+  z-index: 960;
   font-size: 21px;
   user-select: none;
   animation: xmas-spark-pop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -792,12 +792,23 @@ body.xmas-theme-aurora .story-card {
 .xmas-controls-wrap {
   position: fixed;
   left: 14px;
-  bottom: 14px;
-  z-index: 9999;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 950;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+/* Tự động ẩn nút Noel khi người đọc đang mở khung Bình luận đoạn / Modal để không che nút Gửi */
+body.scd-overlay-open .xmas-controls-wrap,
+body:has(.para-drawer-backdrop.open) .xmas-controls-wrap,
+body:has(.rev-modal-backdrop.open) .xmas-controls-wrap,
+body:has(.cong-modal-backdrop.open) .xmas-controls-wrap {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(16px);
 }
 
 .xmas-mode-btn,
@@ -876,7 +887,7 @@ body.xmas-disabled .cover-link::after {
   .xmas-santa-fly { font-size: 21px; top: 46px; }
   .xmas-village-footer { padding: 0 12px 2px; height: 48px; }
   .xmas-village-item { font-size: 19px; }
-  .xmas-controls-wrap { left: 8px; bottom: 8px; gap: 5px; }
+  .xmas-controls-wrap { left: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); gap: 5px; }
   .xmas-mode-btn, .xmas-music-btn { padding: 7px 12px; font-size: 11.5px; }
   .xmas-hero-crown { font-size: 12px; top: -28px; padding: 3px 12px; }
 }

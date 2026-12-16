@@ -442,6 +442,12 @@ function refreshReviewQualityUI() {
   }
 }
 
+function syncOverlayBodyClass() {
+  const revOpen = Boolean(document.querySelector('#scd-review-modal.open'));
+  const paraOpen = Boolean(document.querySelector('#scd-para-drawer.open'));
+  document.body.classList.toggle('scd-overlay-open', revOpen || paraOpen);
+}
+
 function openReviewModal() {
   const modal = document.getElementById('scd-review-modal');
   if (!modal) return;
@@ -456,11 +462,13 @@ function openReviewModal() {
 
   syncReviewModalEligibility();
   modal.classList.add('open');
+  syncOverlayBodyClass();
 }
 
 function closeReviewModal() {
   const modal = document.getElementById('scd-review-modal');
   if (modal) modal.classList.remove('open');
+  syncOverlayBodyClass();
 }
 
 function mountContainers() {
@@ -619,7 +627,7 @@ function mountContainers() {
             <div class="cmt-quick-emojis" id="para-quick-emojis">
               ${['❤️', '🥰', '😭', '🔥', '😂', '👑'].map(e => `<button type="button" class="cmt-emo-chip" data-pemo="${e}">${e}</button>`).join('')}
             </div>
-            <button type="submit" class="btn-read" id="btn-submit-para-cmt" style="padding:7px 14px;font-size:0.84rem;">Gửi (+3 Xu) ✨</button>
+            <button type="submit" class="btn-read" id="btn-submit-para-cmt" style="padding:7px 14px;font-size:0.84rem;margin-left:auto;">Gửi (+3 Xu) ✨</button>
           </div>
           <div id="para-cmt-status" style="font-size:0.78rem;font-weight:700;color:#c23b6e;margin-top:5px;"></div>
         </form>
@@ -1467,6 +1475,7 @@ function openParaDrawer(pIdx) {
 
   renderParaDrawerList(pIdx);
   drawer.classList.add('open');
+  syncOverlayBodyClass();
 }
 
 function closeParaDrawer() {
@@ -1474,6 +1483,7 @@ function closeParaDrawer() {
   if (drawer) drawer.classList.remove('open');
   activeParaIndex = null;
   document.querySelectorAll('#chapter-content p.para-active').forEach(el => el.classList.remove('para-active'));
+  syncOverlayBodyClass();
 }
 
 function renderParaDrawerList(pIdx) {
