@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Bảng Điều Khiển Tăng Trưởng (Riêng Tư) · Công Khống Đảng – Sủng Công Đảng</title>
+  <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css?v=6">
+  <style>
+    .dash-lock-card {
+      max-width: 560px;
+      margin: 34px auto;
+      background: linear-gradient(145deg, #fff8fb 0%, #f6f2ff 100%);
+      border: 2px solid #f0cde0;
+      border-radius: 22px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(194, 59, 110, 0.10);
+    }
+    .dash-lock-icon {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1.5px solid #f2dce5;
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 6px 18px rgba(217, 88, 132, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kpi-card.highlight {
+      background: linear-gradient(135deg, #fff0f6 0%, #f3e8ff 100%);
+      border-color: #e4b5d5;
+    }
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #7c6270;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi-val {
+      font-family: 'Comfortaa', cursive, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #3a1d2e;
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: 0.83rem;
+      color: #6b5560;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .growth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+    .growth-pill.up { background: #e6f9ef; color: #15803d; }
+    .growth-pill.down { background: #fee2e2; color: #b91c1c; }
+    .growth-pill.flat { background: #f3f4f6; color: #4b5563; }
+
+    .dash-panel {
+      background: #fff;
+      border: 1.5px solid #f2dce5;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(217, 88, 132, 0.05);
+    }
+    .dash-panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .dash-panel-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #3a2230;
+      margin: 0;
+    }
+    .chart-box {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+    .rank-table th {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 2px solid #f4dce7;
+      color: #7a5c6b;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+    .rank-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #f9ebf1;
+      vertical-align: middle;
+    }
+    .rank-table tr:hover td {
+      background: #fff9fc;
+    }
+    .bar-track {
+      width: 100%;
+      max-width: 140px;
+      height: 8px;
+      background: #f6e7ee;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ec4899, #8b5cf6);
+      border-radius: 999px;
+    }
+    .wp-connect-box {
+      background: #faf6ff;
+      border: 1.5px dashed #d8b4fe;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #4c1d95;
+    }
+    .wp-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .wp-input-row input {
+      flex: 1;
+      min-width: 200px;
+      padding: 8px 12px;
+      border: 1.5px solid #e2d4f0;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .status-note {
+      font-size: 0.86rem;
+      color: #b83b69;
+      margin: 8px 0 12px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero-card" style="padding:22px 24px;">
+      <div class="hero-badge">🔒 Khu Vực Riêng Tư · Chỉ Chủ Nhà Công Khống Đảng</div>
+      <h1 class="hero-title" style="font-size:1.62rem;">📈 Thống Kê Lượt View &amp; Tốc Độ Tăng Trưởng</h1>
+      <p class="hero-sub">
+        Theo dõi tổng lượt đọc, biểu đồ tăng trưởng hằng ngày và xếp hạng độ hot của <strong>Web GitHub (<code>sungcongdang.github.io</code>)</strong> + <strong>WordPress Công Khống Đảng (<code>rockefeller1310.wordpress.com</code>)</strong>.
+      </p>
+      <nav class="action-pills" style="margin-top:14px;justify-content:center;">
+        <a class="pill-btn" href="index.html">🏠 Về Thư Viện</a>
+        <a class="pill-btn lav" href="quan-ly-binh-luan.html">📬 Hộp Thư Bình Luận</a>
+        <button type="button" class="pill-btn" id="btn-auth">🔑 Đăng nhập Chủ nhà (Google)</button>
+        <button type="button" class="pill-btn lav" id="btn-refresh" style="display:none;">🔄 Làm mới số liệu thực tế</button>
+      </nav>
+    </header>
+
+    <div class="status-note" id="dash-status"></div>
+
+    <!-- LOCKED GATE (Shown to anyone who is NOT verified Owner) -->
+    <section id="gate-locked" class="dash-lock-card">
+      <div class="dash-lock-icon">🔐</div>
+      <h2 style="margin:0 0 8px;color:#3a1d2e;">Trang Quản Trị Nội Bộ</h2>
+      <p style="margin:0 0 18px;color:#6b5560;line-height:1.6;">
+        Toàn bộ số liệu lượt view, tốc độ tăng trưởng và lịch sử hệ thống được khóa riêng tư.<br>
+        Chị vui lòng đăng nhập bằng Gmail Chủ nhà để mở bảng điều khiển nhé!
+      </p>
+      <button type="button" class="btn-read" id="btn-gate-login" style="padding:11px 24px;font-size:0.98rem;cursor:pointer;">
+        🔑 Đăng nhập Gmail Chủ nhà
+      </button>
+    </section>
+
+    <!-- PRIVATE OWNER DASHBOARD (Hidden until verified Owner logs in) -->
+    <main id="dash-main" style="display:none;">
+      <!-- 1. 4 CORE KPI CARDS -->
+      <section class="kpi-grid">
+        <div class="kpi-card highlight">
+          <span class="kpi-label">🌐 Tổng View Toàn Nhà (GH + WP)</span>
+          <div class="kpi-val" id="kpi-combined-total">...</div>
+          <div class="kpi-sub">
+            <span>GitHub: <strong id="kpi-gh-sub">0</strong></span> ·
+            <span>WP: <strong id="kpi-wp-sub">0</strong></span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">⚡ Lượt Xem Hôm Nay (<span id="kpi-today-date">--/--</span>)</span>
+          <div class="kpi-val" id="kpi-today-total">...</div>
+          <div class="kpi-sub">
+            <span id="kpi-dod-badge" class="growth-pill flat">--%</span>
+            <span>so với hôm qua (<strong id="kpi-yesterday-val">0</strong>)</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">🚀 Tăng Trưởng 7 Ngày Qua</span>
+          <div class="kpi-val" id="kpi-7d-total">...</div>
+          <div class="kpi-sub">
+            <span id="kpi-wow-badge" class="growth-pill flat">--%</span>
+            <span>TB <strong id="kpi-7d-avg">0</strong> view/ngày</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">💬 Tương Tác Độc Giả (Firebase)</span>
+          <div class="kpi-val" id="kpi-engagement-total">...</div>
+          <div class="kpi-sub">
+            <span><strong id="kpi-cmt-count">0</strong> bình luận</span> ·
+            <span><strong id="kpi-react-count">0</strong> thả cảm xúc</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. GROWTH LINE CHART (14 / 30 DAYS) -->
+      <section class="dash-panel">
+        <div class="dash-panel-head">
+          <h2 class="dash-panel-title">📊 Biểu Đồ Tốc Độ Tăng Trưởng Hằng Ngày</h2>
+          <div style="display:flex;gap:6px;" id="range-tabs">
+            <button type="button" class="filter-tab active" data-days="14">14 ngày</button>
+            <button type="button" class="filter-tab" data-days="30">30 ngày</button>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <span><i class="legend-dot" style="background:#db2777;"></i>Tổng cộng (GH + WP)</span>
+          <span><i class="legend-dot" style="background:#8b5cf6;"></i>Web GitHub (Real-time)</span>
+          <span><i class="legend-dot" style="background:#0ea5e9;"></i>WordPress Công Khống Đảng</span>
+        </div>
+        <div class="chart-box" id="chart-container">
+          <div class="cmt-empty">Đang dựng biểu đồ tăng trưởng...</div>
+        </div>
+      </section>
+
+      <!-- 3. WORDPRESS JETPACK SYNC & SNAPSHOT CONTROLS -->
+      <section class="dash-panel">
+        <div class="dash-panel-head">
+          <h2 class="dash-panel-title">🔗 Đồng Bộ Lượt View WordPress (<code>rockefeller1310.wordpress.com</code>)</h2>
+          <span id="wp-sync-badge" class="inbox-badge-wait">Chưa đồng bộ hôm nay</span>
+        </div>
+        <p style="margin:0 0 8px;font-size:0.9rem;color:#5b4650;line-height:1.55;">
+          Số liệu Web GitHub được đếm <strong>tự động 100% theo thời gian thực</strong> mỗi khi độc giả mở trang/đọc chương.
+          Với WordPress <code>rockefeller1310.wordpress.com</code> (Blog ID <code>126368853</code>), chị có thể kết nối Token Jetpack Stats để tự động kéo view 30 ngày + tổng view toàn thời gian, hoặc nhập nhanh tổng view WP từ trang Stats để lưu mốc so sánh tốc độ tăng trưởng:
+        </p>
+
+        <div class="wp-connect-box">
+          <strong>Cách A — Tự động kéo từ WordPress.com Stats API (Khuyên dùng):</strong>
+          <div style="font-size:0.82rem;margin-top:3px;color:#6b21a8;">
+            Dán WordPress.com Bearer Token (chỉ lưu mã hóa trong kho Firebase riêng tư <code>owner_analytics</code> của chị, người ngoài không ai đọc được) rồi bấm <strong>Đồng bộ WP tự động</strong>.
+          </div>
+          <div class="wp-input-row">
+            <input type="password" id="inp-wp-token" placeholder="Dán WordPress.com OAuth / App Bearer Token (nếu có)...">
+            <button type="button" class="btn-read" id="btn-sync-wp-api" style="cursor:pointer;">⚡ Đồng bộ WP tự động</button>
+          </div>
+
+          <hr style="border:none;border-top:1px dashed #d8b4fe;margin:12px 0;">
+
+          <strong>Cách B — Chốt nhanh số Tổng View WordPress hôm nay (1 chạm, không cần Token):</strong>
+          <div style="font-size:0.82rem;margin-top:3px;color:#6b21a8;">
+            Nhập con số <em>Tổng lượt xem toàn thời gian</em> (hoặc lượt xem hôm nay) hiển thị trên Jetpack của <code>rockefeller1310</code> — hệ thống sẽ tự trừ mốc hôm trước để tính chính xác view tăng thêm mỗi ngày và vẽ lên biểu đồ!
+          </div>
+          <div class="wp-input-row">
+            <input type="number" id="inp-wp-total" placeholder="Tổng view toàn thời gian WP (VD: 450000)">
+            <input type="number" id="inp-wp-today" placeholder="View WP riêng hôm nay (tùy chọn)">
+            <button type="button" class="pill-btn lav" id="btn-save-wp-manual" style="cursor:pointer;">💾 Lưu mốc WordPress</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TOP STORIES RANKING & VELOCITY -->
+      <section class="dash-panel">
+        <div class="dash-panel-head">
+          <h2 class="dash-panel-title">🏆 Bảng Xếp Hạng Lượt Đọc &amp; Tăng Trưởng Từng Bộ Truyện (Web GitHub)</h2>
+          <input type="text" id="story-filter" class="search-input" placeholder="Tìm tên truyện..." style="max-width:240px;padding:7px 12px;">
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="rank-table">
+            <thead>
+              <tr>
+                <th style="width:46px;">#</th>
+                <th>Bộ truyện</th>
+                <th>Số chương</th>
+                <th>Hôm nay</th>
+                <th>Tăng so với mốc trước</th>
+                <th>Tổng lượt đọc</th>
+                <th style="width:150px;">Tỷ trọng</th>
+              </tr>
+            </thead>
+            <tbody id="story-rank-body">
+              <tr><td colspan="7" style="text-align:center;padding:20px;">Đang tải lượt đọc từng bộ truyện...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data/catalog.js"></script>
+  <script src="assets/views.js?v=5"></script>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, getDocs, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyCPp57c4DvJqmCnJTqHj5a_9xrrjZSVcWI',
+      authDomain: 'sung-cong-dang-web.firebaseapp.com',
+      projectId: 'sung-cong-dang-web',
+      messagingSenderId: '534678048350'
+    };
+    const OWNER_EMAILS = [
+      'anhnv.131013@gmail.com',
+      'anh.ntv@gmail.com',
+      'rockefeller1310@gmail.com'
+    ];
+    const WP_SITE_ID = '126368853'; // rockefeller1310.wordpress.com
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const statusEl = document.getElementById('dash-status');
+    const authBtn = document.getElementById('btn-auth');
+    const gateBtn = document.getElementById('btn-gate-login');
+    const refreshBtn = document.getElementById('btn-refresh');
+    const gateLocked = document.getElementById('gate-locked');
+    const dashMain = document.getElementById('dash-main');
+
+    let currentUser = null;
+    let chartDays = 14;
+    let cachedState = {
+      ghTotal: 0,
+      wpTotal: 0,
+      dailyMap: {},     // { 'YYYY-MM-DD': { gh: number, wp: number, ghTotalSnap?: number, wpTotalSnap?: number } }
+      storyRows: [],
+      prevStorySnap: {},
+      wpToken: ''
+    };
+
+    function isOwner(user) {
+      return Boolean(user && user.email && OWNER_EMAILS.includes(user.email.toLowerCase()));
+    }
+
+    function fmt(n) {
+      return Math.max(0, Math.round(Number(n) || 0)).toLocaleString('vi-VN');
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function vnDateStr(offsetDays = 0) {
+      const d = new Date(Date.now() + 7 * 3600 * 1000 + offsetDays * 86400 * 1000);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function shortDateLabel(iso) {
+      const parts = String(iso).split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}` : iso;
+    }
+
+    function setBadge(el, pct) {
+      if (!isFinite(pct) || pct === null) {
+        el.className = 'growth-pill flat';
+        el.textContent = 'Mới ghi nhận';
+        return;
+      }
+      if (pct > 0.4) {
+        el.className = 'growth-pill up';
+        el.textContent = `▲ +${pct.toFixed(1)}%`;
+      } else if (pct < -0.4) {
+        el.className = 'growth-pill down';
+        el.textContent = `▼ ${pct.toFixed(1)}%`;
+      } else {
+        el.className = 'growth-pill flat';
+        el.textContent = `▬ 0%`;
+      }
+    }
+
+    async function doLogin() {
+      try {
+        if (isOwner(currentUser)) {
+          if (confirm('Chị muốn đăng xuất khỏi Bảng Thống Kê Riêng Tư?')) await signOut(auth);
+          return;
+        }
+        const cred = await signInWithPopup(auth, new GoogleAuthProvider());
+        if (!isOwner(cred.user)) {
+          await signOut(auth);
+          statusEl.textContent = '⛔ Tài khoản này không có quyền truy cập trang thống kê nội bộ của Chủ nhà Công Khống Đảng!';
+        }
+      } catch (err) {
+        statusEl.textContent = 'Không mở được đăng nhập Google: ' + (err.code || err.message);
+      }
+    }
+
+    authBtn.addEventListener('click', doLogin);
+    gateBtn.addEventListener('click', doLogin);
+    refreshBtn.addEventListener('click', () => loadAllAnalytics(true));
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (isOwner(user)) {
+        gateLocked.style.display = 'none';
+        dashMain.style.display = 'block';
+        refreshBtn.style.display = 'inline-flex';
+        authBtn.textContent = `🌸 Chủ nhà: ${user.email} (Thoát)`;
+        statusEl.textContent = '✨ Đang đồng bộ dữ liệu thực tế từ Cloud Counter & Firebase...';
+        await loadAllAnalytics(false);
+      } else {
+        gateLocked.style.display = 'block';
+        dashMain.style.display = 'none';
+        refreshBtn.style.display = 'none';
+        authBtn.textContent = '🔑 Đăng nhập Chủ nhà (Google)';
+      }
+    });
+
+    async function loadPrivateFirestoreHistory() {
+      try {
+        const snap = await getDoc(doc(db, 'owner_analytics', 'history_v1'));
+        if (snap.exists()) {
+          return snap.data() || {};
+        }
+      } catch (e) {
+        console.warn('owner_analytics read note (check if firestore.rules deployed):', e);
+      }
+      // Fallback to localStorage on owner's browser so data never gets lost even before rules deploy
+      try {
+        return JSON.parse(localStorage.getItem('scd_owner_analytics_v1') || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    async function savePrivateFirestoreHistory(payload) {
+      try {
+        localStorage.setItem('scd_owner_analytics_v1', JSON.stringify(payload));
+      } catch (e) {}
+      try {
+        await setDoc(doc(db, 'owner_analytics', 'history_v1'), {
+          ...payload,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (e) {
+        console.warn('owner_analytics write fallback to localStorage:', e);
+      }
+    }
+
+    async function fetchWpStatsWithToken(token) {
+      if (!token) return null;
+      const headers = { Authorization: `Bearer ${token}` };
+      const [sumRes, visitsRes] = await Promise.all([
+        fetch(`https://public-api.wordpress.com/rest/v1.1/sites/${WP_SITE_ID}/stats`, { headers }),
+        fetch(`https://public-api.wordpress.com/rest/v1.1/sites/${WP_SITE_ID}/stats/visits?unit=day&quantity=30`, { headers })
+      ]);
+      if (!sumRes.ok) throw new Error('Token WordPress hết hạn hoặc chưa đúng (' + sumRes.status + ')');
+      const sumJson = await sumRes.json();
+      const visitsJson = visitsRes.ok ? await visitsRes.json() : null;
+      const totalViews = (sumJson && sumJson.stats && Number(sumJson.stats.views)) || 0;
+      const byDay = {};
+      if (visitsJson && Array.isArray(visitsJson.data)) {
+        // fields: ['period', 'views', 'visitors']
+        const fields = visitsJson.fields || ['period', 'views'];
+        const pIdx = fields.indexOf('period');
+        const vIdx = fields.indexOf('views');
+        visitsJson.data.forEach(row => {
+          if (row[pIdx]) byDay[String(row[pIdx])] = Number(row[vIdx]) || 0;
+        });
+      }
+      return { totalViews, byDay };
+    }
+
+    async function loadEngagementCounts() {
+      try {
+        const [cmtSnap, reactSnap] = await Promise.all([
+          getDocs(collection(db, 'comments')),
+          getDocs(collection(db, 'reactions'))
+        ]);
+        let reactSum = 0;
+        reactSnap.forEach(d => {
+          const data = d.data() || {};
+          ['heart', 'flutter', 'fire', 'cry', 'laugh'].forEach(k => {
+            reactSum += Number(data[k]) || 0;
+          });
+        });
+        return { comments: cmtSnap.size, reactions: reactSum };
+      } catch (e) {
+        return { comments: 0, reactions: 0 };
+      }
+    }
+
+    async function loadAllAnalytics(forceRefresh) {
+      if (!isOwner(currentUser)) return;
+      statusEl.textContent = '⏳ Đang kéo số liệu lượt đọc thời gian thực của 37 bộ truyện & lịch sử 30 ngày...';
+
+      const stories = (window.SCD_CATALOG && window.SCD_CATALOG.stories) || [];
+      const historyDoc = await loadPrivateFirestoreHistory();
+      const savedDaily = historyDoc.dailyMap || {};
+      const savedStorySnaps = historyDoc.storySnapshots || {}; // { 'YYYY-MM-DD': { slug: views } }
+      const wpToken = historyDoc.wpToken || '';
+      let wpTotal = Number(historyDoc.wpTotal) || 0;
+
+      if (wpToken && !document.getElementById('inp-wp-token').value) {
+        document.getElementById('inp-wp-token').value = wpToken;
+      }
+      if (wpTotal > 0 && !document.getElementById('inp-wp-total').value) {
+        document.getElementById('inp-wp-total').value = wpTotal;
+      }
+
+      // 1. Fetch GitHub Total Views + Last 30 days daily keys from Abacus
+      const dateList30 = [];
+      for (let i = 29; i >= 0; i--) dateList30.push(vnDateStr(-i));
+      const today = vnDateStr(0);
+      const yesterday = vnDateStr(-1);
+
+      const ghTotalPromise = window.SCDViews.fetchSiteViews(!!forceRefresh);
+      const dailyPromises = dateList30.map(d => {
+        // Only force-refresh today & yesterday to keep load fast
+        const shouldFetchLive = (d >= vnDateStr(-7)) || !(savedDaily[d] && typeof savedDaily[d].gh === 'number');
+        if (!shouldFetchLive) return Promise.resolve(savedDaily[d].gh || 0);
+        return window.SCDViews.fetchDailySiteViews(d, d === today ? !!forceRefresh : false);
+      });
+
+      const [ghTotal, ghDailyVals, engagement] = await Promise.all([
+        ghTotalPromise,
+        Promise.all(dailyPromises),
+        loadEngagementCounts()
+      ]);
+
+      // Merge daily map
+      const dailyMap = { ...savedDaily };
+      dateList30.forEach((d, idx) => {
+        const prev = dailyMap[d] || {};
+        const liveGh = Number(ghDailyVals[idx]) || 0;
+        dailyMap[d] = {
+          ...prev,
+          gh: Math.max(liveGh, Number(prev.gh) || 0),
+          wp: Number(prev.wp) || 0
+        };
+      });
+
+      // If today's gh_day counter just started today, also estimate delta from yesterday's ghTotalSnap if larger
+      if (dailyMap[yesterday] && dailyMap[yesterday].ghTotalSnap && ghTotal > dailyMap[yesterday].ghTotalSnap) {
+        const deltaTotal = ghTotal - dailyMap[yesterday].ghTotalSnap;
+        if (deltaTotal > dailyMap[today].gh) {
+          dailyMap[today].gh = deltaTotal;
+        }
+      }
+      dailyMap[today].ghTotalSnap = ghTotal;
+
+      // 2. If WP Token exists, try auto-pulling Jetpack stats
+      if (wpToken) {
+        try {
+          const wpLive = await fetchWpStatsWithToken(wpToken);
+          if (wpLive) {
+            wpTotal = Math.max(wpTotal, wpLive.totalViews);
+            Object.entries(wpLive.byDay).forEach(([d, v]) => {
+              if (!dailyMap[d]) dailyMap[d] = { gh: 0, wp: 0 };
+              dailyMap[d].wp = v;
+            });
+            document.getElementById('wp-sync-badge').className = 'inbox-badge-done';
+            document.getElementById('wp-sync-badge').textContent = '✓ Đã đồng bộ Jetpack API hôm nay';
+          }
+        } catch (err) {
+          document.getElementById('wp-sync-badge').className = 'inbox-badge-wait';
+          document.getElementById('wp-sync-badge').textContent = '⚠ Cần cập nhật lại Token WP';
+        }
+      } else if (wpTotal > 0) {
+        document.getElementById('wp-sync-badge').className = 'inbox-badge-done';
+        document.getElementById('wp-sync-badge').textContent = `✓ Đã lưu mốc WP (${fmt(wpTotal)} view)`;
+      }
+
+      // 3. Fetch per-story views + today's per-story views
+      const storyViews = await Promise.all(
+        stories.map(s => window.SCDViews.fetchStoryViews(s.slug, 'normal', 'dash'))
+      );
+      const storyTodayViews = await Promise.all(
+        stories.map(s => {
+          const clean = String(s.slug || '').toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+          return window.SCDViews.fetchRawKey(`gh_sday_${today}_${clean}`, false);
+        })
+      );
+
+      // Find latest previous snapshot date (< today) to compute story velocity
+      const prevSnapDates = Object.keys(savedStorySnaps).filter(d => d < today).sort();
+      const prevSnap = prevSnapDates.length > 0 ? (savedStorySnaps[prevSnapDates[prevSnapDates.length - 1]] || {}) : {};
+
+      const todayStorySnap = {};
+      const storyRows = stories.map((s, idx) => {
+        const totalV = Number(storyViews[idx]) || 0;
+        const todayV = Number(storyTodayViews[idx]) || 0;
+        todayStorySnap[s.slug] = totalV;
+        const prevV = typeof prevSnap[s.slug] === 'number' ? prevSnap[s.slug] : null;
+        const delta = prevV !== null ? Math.max(0, totalV - prevV) : todayV;
+        return {
+          slug: s.slug,
+          title: s.title,
+          chapterCount: s.chapterCount || 0,
+          status: s.status,
+          totalViews: totalV,
+          todayViews: todayV,
+          deltaViews: delta,
+          hasPrevSnap: prevV !== null
+        };
+      }).sort((a, b) => b.totalViews - a.totalViews || b.todayViews - a.todayViews);
+
+      // Save updated snapshot back to private storage (keep last 45 days compactly)
+      const trimmedSnaps = { ...savedStorySnaps, [today]: todayStorySnap };
+      Object.keys(trimmedSnaps).sort().slice(0, -45).forEach(oldK => delete trimmedSnaps[oldK]);
+
+      cachedState = {
+        ghTotal,
+        wpTotal,
+        dailyMap,
+        storyRows,
+        engagement,
+        wpToken
+      };
+
+      await savePrivateFirestoreHistory({
+        ghTotal,
+        wpTotal,
+        wpToken,
+        dailyMap,
+        storySnapshots: trimmedSnaps
+      });
+
+      renderDashboard();
+      statusEl.textContent = `✅ Cập nhật hoàn tất lúc ${new Date().toLocaleTimeString('vi-VN')} — Tự động lưu mốc lịch sử tăng trưởng hôm nay (${today}).`;
+    }
+
+    function renderDashboard() {
+      const { ghTotal, wpTotal, dailyMap, storyRows, engagement } = cachedState;
+      const today = vnDateStr(0);
+      const yesterday = vnDateStr(-1);
+
+      // 1. KPIs
+      const combinedTotal = ghTotal + wpTotal;
+      document.getElementById('kpi-combined-total').textContent = fmt(combinedTotal);
+      document.getElementById('kpi-gh-sub').textContent = fmt(ghTotal);
+      document.getElementById('kpi-wp-sub').textContent = wpTotal > 0 ? fmt(wpTotal) : 'Chưa nhập';
+
+      const todayObj = dailyMap[today] || { gh: 0, wp: 0 };
+      const yestObj = dailyMap[yesterday] || { gh: 0, wp: 0 };
+      const todaySum = (todayObj.gh || 0) + (todayObj.wp || 0);
+      const yestSum = (yestObj.gh || 0) + (yestObj.wp || 0);
+
+      document.getElementById('kpi-today-date').textContent = shortDateLabel(today);
+      document.getElementById('kpi-today-total').textContent = fmt(todaySum);
+      document.getElementById('kpi-yesterday-val').textContent = fmt(yestSum);
+      setBadge(document.getElementById('kpi-dod-badge'), yestSum > 0 ? ((todaySum - yestSum) / yestSum) * 100 : null);
+
+      let sum7 = 0, sumPrev7 = 0;
+      for (let i = 0; i < 7; i++) {
+        const d1 = dailyMap[vnDateStr(-i)] || { gh: 0, wp: 0 };
+        const d2 = dailyMap[vnDateStr(-(i + 7))] || { gh: 0, wp: 0 };
+        sum7 += (d1.gh || 0) + (d1.wp || 0);
+        sumPrev7 += (d2.gh || 0) + (d2.wp || 0);
+      }
+      document.getElementById('kpi-7d-total').textContent = fmt(sum7);
+      document.getElementById('kpi-7d-avg').textContent = fmt(Math.round(sum7 / 7));
+      setBadge(document.getElementById('kpi-wow-badge'), sumPrev7 > 0 ? ((sum7 - sumPrev7) / sumPrev7) * 100 : null);
+
+      const engTotal = (engagement.comments || 0) + (engagement.reactions || 0);
+      document.getElementById('kpi-engagement-total').textContent = fmt(engTotal);
+      document.getElementById('kpi-cmt-count').textContent = fmt(engagement.comments || 0);
+      document.getElementById('kpi-react-count').textContent = fmt(engagement.reactions || 0);
+
+      // 2. SVG Line Chart
+      renderChart();
+
+      // 3. Story Ranking Table
+      renderStoryTable();
+    }
+
+    function renderChart() {
+      const container = document.getElementById('chart-container');
+      const dates = [];
+      for (let i = chartDays - 1; i >= 0; i--) dates.push(vnDateStr(-i));
+
+      const seriesGh = dates.map(d => (cachedState.dailyMap[d] && cachedState.dailyMap[d].gh) || 0);
+      const seriesWp = dates.map(d => (cachedState.dailyMap[d] && cachedState.dailyMap[d].wp) || 0);
+      const seriesTot = dates.map((_, idx) => seriesGh[idx] + seriesWp[idx]);
+
+      const maxVal = Math.max(10, ...seriesTot);
+      const W = 820, H = 250, padL = 48, padR = 20, padT = 20, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xAt = (i) => padL + (dates.length <= 1 ? plotW / 2 : (i / (dates.length - 1)) * plotW);
+      const yAt = (v) => padT + plotH - (Math.min(maxVal, Math.max(0, v)) / maxVal) * plotH;
+
+      const makePath = (arr) => arr.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+
+      let gridHtml = '';
+      for (let g = 0; g <= 4; g++) {
+        const val = Math.round((maxVal * g) / 4);
+        const y = yAt(val).toFixed(1);
+        gridHtml += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#f3e3ec" stroke-dasharray="4 3"/>`;
+        gridHtml += `<text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="11" fill="#8c6f7d">${fmt(val)}</text>`;
+      }
+
+      const stepLabel = chartDays > 16 ? 3 : 1;
+      let xLabelsHtml = '';
+      dates.forEach((d, i) => {
+        if (i % stepLabel === 0 || i === dates.length - 1) {
+          xLabelsHtml += `<text x="${xAt(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#7c6270">${shortDateLabel(d)}</text>`;
+        }
+      });
+
+      const dotsHtml = seriesTot.map((v, i) => `
+        <circle cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="4" fill="#db2777">
+          <title>${dates[i]}: Tổng ${fmt(v)} view (GitHub: ${fmt(seriesGh[i])} | WP: ${fmt(seriesWp[i])})</title>
+        </circle>
+      `).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:540px;height:auto;display:block;">
+          ${gridHtml}
+          <path d="${makePath(seriesWp)}" fill="none" stroke="#0ea5e9" stroke-width="2.2" stroke-dasharray="5 3"/>
+          <path d="${makePath(seriesGh)}" fill="none" stroke="#8b5cf6" stroke-width="2.4"/>
+          <path d="${makePath(seriesTot)}" fill="none" stroke="#db2777" stroke-width="3"/>
+          ${dotsHtml}
+          ${xLabelsHtml}
+        </svg>
+      `;
+    }
+
+    function renderStoryTable() {
+      const tbody = document.getElementById('story-rank-body');
+      const q = (document.getElementById('story-filter').value || '').trim().toLowerCase();
+      const rows = cachedState.storyRows.filter(r => !q || r.title.toLowerCase().includes(q) || r.slug.includes(q));
+      const sumAllStories = Math.max(1, cachedState.storyRows.reduce((acc, r) => acc + r.totalViews, 0));
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:18px;color:#7c6270;">Không tìm thấy bộ truyện khớp từ khóa.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, idx) => {
+        const sharePct = ((r.totalViews / sumAllStories) * 100);
+        const deltaBadge = r.deltaViews > 0
+          ? `<span class="growth-pill up">+${fmt(r.deltaViews)}</span>`
+          : `<span class="growth-pill flat">+0</span>`;
+        return `
+          <tr>
+            <td><strong>#${idx + 1}</strong></td>
+            <td>
+              <a href="read.html#${encodeURIComponent(r.slug)}" target="_blank" rel="noopener" style="font-weight:700;color:#3a1d2e;text-decoration:none;">
+                ${esc(r.title)}
+              </a>
+            </td>
+            <td>${r.chapterCount} ch</td>
+            <td><strong>${fmt(r.todayViews)}</strong></td>
+            <td>${deltaBadge}</td>
+            <td><strong style="color:#c2185b;">${fmt(r.totalViews)}</strong></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.max(2, sharePct)).toFixed(1)}%;"></div></div>
+                <span style="font-size:0.78rem;color:#7c6270;">${sharePct.toFixed(1)}%</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('range-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-days]');
+      if (!btn) return;
+      chartDays = Number(btn.dataset.days) || 14;
+      document.querySelectorAll('#range-tabs .filter-tab').forEach(b => b.classList.toggle('active', b === btn));
+      renderChart();
+    });
+
+    document.getElementById('story-filter').addEventListener('input', renderStoryTable);
+
+    document.getElementById('btn-sync-wp-api').addEventListener('click', async () => {
+      if (!isOwner(currentUser)) return;
+      const token = (document.getElementById('inp-wp-token').value || '').trim();
+      if (!token) {
+        statusEl.textContent = '⚠ Chị dán WordPress Bearer Token vào ô trước nhé!';
+        return;
+      }
+      statusEl.textContent = '⏳ Đang kết nối API Jetpack Stats của rockefeller1310.wordpress.com...';
+      try {
+        const res = await fetchWpStatsWithToken(token);
+        const historyDoc = await loadPrivateFirestoreHistory();
+        const dailyMap = historyDoc.dailyMap || cachedState.dailyMap || {};
+        Object.entries(res.byDay).forEach(([d, v]) => {
+          if (!dailyMap[d]) dailyMap[d] = { gh: 0, wp: 0 };
+          dailyMap[d].wp = v;
+        });
+        await savePrivateFirestoreHistory({
+          ...historyDoc,
+          wpToken: token,
+          wpTotal: res.totalViews,
+          dailyMap
+        });
+        await loadAllAnalytics(false);
+        statusEl.textContent = `🎉 Đã kéo thành công Tổng view WordPress (${fmt(res.totalViews)}) và lịch sử 30 ngày từ rockefeller1310!`;
+      } catch (err) {
+        statusEl.textContent = '❌ Không kéo được từ API WordPress: ' + err.message;
+      }
+    });
+
+    document.getElementById('btn-save-wp-manual').addEventListener('click', async () => {
+      if (!isOwner(currentUser)) return;
+      const rawTotal = Number(document.getElementById('inp-wp-total').value) || 0;
+      const rawToday = document.getElementById('inp-wp-today').value;
+      if (rawTotal <= 0 && !rawToday) {
+        statusEl.textContent = '⚠ Chị nhập Tổng view WordPress hoặc View WP hôm nay trước khi bấm Lưu nhé!';
+        return;
+      }
+      const today = vnDateStr(0);
+      const yesterday = vnDateStr(-1);
+      const historyDoc = await loadPrivateFirestoreHistory();
+      const dailyMap = historyDoc.dailyMap || cachedState.dailyMap || {};
+      if (!dailyMap[today]) dailyMap[today] = { gh: 0, wp: 0 };
+
+      let wpTodayVal = rawToday !== '' ? Math.max(0, Number(rawToday) || 0) : (dailyMap[today].wp || 0);
+      // Auto-calculate today's WP views by subtracting yesterday's total WP snapshot if rawToday not entered
+      if (rawToday === '' && rawTotal > 0 && dailyMap[yesterday] && dailyMap[yesterday].wpTotalSnap > 0 && rawTotal >= dailyMap[yesterday].wpTotalSnap) {
+        wpTodayVal = rawTotal - dailyMap[yesterday].wpTotalSnap;
+      }
+      dailyMap[today].wp = wpTodayVal;
+      if (rawTotal > 0) dailyMap[today].wpTotalSnap = rawTotal;
+
+      await savePrivateFirestoreHistory({
+        ...historyDoc,
+        wpTotal: rawTotal > 0 ? rawTotal : (historyDoc.wpTotal || 0),
+        dailyMap
+      });
+      document.getElementById('inp-wp-today').value = '';
+      await loadAllAnalytics(false);
+      statusEl.textContent = `💾 Đã lưu mốc WordPress hôm nay (${today})!`;
+    });
+  </script>
+</body>
+</html>

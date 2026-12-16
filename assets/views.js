@@ -59,6 +59,23 @@
 
   const SITE_KEY = 'site_total_reads';
 
+  function vnTodayStr() {
+    try {
+      const vn = new Date(Date.now() + 7 * 3600 * 1000);
+      return vn.toISOString().slice(0, 10);
+    } catch (e) {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  function dailySiteKey(dateStr) {
+    return 'gh_day_' + (dateStr || vnTodayStr());
+  }
+
+  function dailyStoryKey(slug, dateStr) {
+    return 'gh_sday_' + (dateStr || vnTodayStr()) + '_' + cleanSlug(slug);
+  }
+
   function formatCount(n) {
     const num = Math.max(0, Number(n) || 0);
     return num.toLocaleString('vi-VN');
@@ -230,12 +247,29 @@
 
     // Record homepage visit (1x per session) and return total library views
     touchSite: function () {
+      const dKey = dailySiteKey();
+      if (!sessionHits[dKey]) {
+        sessionHits[dKey] = 1;
+        saveSession();
+        enqueue('hit', dKey, 'normal', 'daily', true);
+      }
       return hitOncePerSession(SITE_KEY, false);
     },
 
     fetchSiteViews: function (force) {
       if (force) delete memCache[SITE_KEY];
       return enqueue('get', SITE_KEY, 'high', 'site', false);
+    },
+
+    fetchDailySiteViews: function (dateStr, force) {
+      const k = dailySiteKey(dateStr);
+      if (force) delete memCache[k];
+      return enqueue('get', k, 'high', 'daily', false);
+    },
+
+    fetchRawKey: function (rawKey, force) {
+      if (force) delete memCache[rawKey];
+      return enqueue('get', rawKey, 'normal', 'analytics', false);
     },
 
     clearCache: function () {
@@ -271,7 +305,9 @@
       const [chVal, stVal] = await Promise.all([
         enqueue('hit', cKey, 'high', 'active', false),
         enqueue('hit', sKey, 'high', 'active', false),
-        enqueue('hit', SITE_KEY, 'high', 'active', true)
+        enqueue('hit', SITE_KEY, 'high', 'active', true),
+        enqueue('hit', dailySiteKey(), 'normal', 'daily', true),
+        enqueue('hit', dailyStoryKey(slug), 'normal', 'daily', true)
       ]);
       return { chapterViews: chVal, storyViews: stVal };
     },
@@ -284,6 +320,8 @@
       saveSession();
       enqueue('hit', sKey, 'high', 'ext', true);
       enqueue('hit', SITE_KEY, 'high', 'ext', true);
+      enqueue('hit', dailySiteKey(), 'normal', 'daily', true);
+      enqueue('hit', dailyStoryKey(slug), 'normal', 'daily', true);
     },
 
     cancelTag: cancelNormalByTag
