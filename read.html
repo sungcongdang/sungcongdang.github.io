@@ -271,7 +271,7 @@
         }
         if (!slug) {
           const params = new URLSearchParams(location.search);
-          slug = params.get('story') || '';
+          slug = params.get('story') || params.get('s') || '';
           ch = parseInt(params.get('ch') || '0', 10) || 0;
         }
         return { slug, ch };
@@ -390,7 +390,7 @@
             return;
           }
           const s = document.createElement('script');
-          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=20261209i`;
+          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=20261217d`;
           s.onload = () => {
             if (window.SCD_STORIES && window.SCD_STORIES[slug]) {
               resolve(window.SCD_STORIES[slug]);
@@ -399,7 +399,7 @@
             }
           };
           s.onerror = () => {
-            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=20261209i`)
+            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=20261217d`)
               .then(r => { if (!r.ok) throw new Error('404'); return r.json(); })
               .then(resolve)
               .catch(reject);
@@ -955,14 +955,15 @@
               if (!isNaN(startMs) && nowMs < startMs) {
                 const airStr = new Date(startMs).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
                 const hasMultiParts = Array.isArray(story.scheduleParts) && story.scheduleParts.length > 1;
-                document.getElementById('topbar-title').textContent = '⏰ Sắp ra mắt · ' + (story.title || '');
+                const coverUrl = story.cover ? (esc(story.cover) + '?v=20261217d') : '';
+                document.getElementById('topbar-title').textContent = '✍️ Đang trong quá trình biên tập · ' + (story.title || '');
                 document.getElementById('reader-shell').innerHTML = `
                   <div class="empty-state" style="max-width:680px;margin:24px auto;padding:28px 22px;">
-                    ${story.cover ? `<img src="${esc(story.cover)}" alt="${esc(story.title)}" style="width:260px;max-width:78%;border-radius:16px;box-shadow:0 10px 28px rgba(88,21,44,0.16);margin-bottom:16px;">` : '<div style="font-size:2.4rem;margin-bottom:8px;">⏰</div>'}
-                    <div style="display:inline-block;padding:4px 14px;border-radius:999px;background:#fef3c7;color:#b45309;font-weight:800;font-size:0.82rem;margin-bottom:10px;">⏰ SẮP RA MẮT · ${allChaps.length} CHƯƠNG</div>
+                    ${coverUrl ? `<img src="${coverUrl}" alt="${esc(story.title)}" style="width:260px;max-width:78%;border-radius:16px;box-shadow:0 10px 28px rgba(88,21,44,0.16);margin-bottom:16px;">` : '<div style="font-size:2.4rem;margin-bottom:8px;">✍️</div>'}
+                    <div style="display:inline-block;padding:5px 15px;border-radius:999px;background:#fef3c7;color:#b45309;font-weight:800;font-size:0.84rem;margin-bottom:10px;">✍️ ĐANG TRONG QUÁ TRÌNH BIÊN TẬP</div>
                     <h2 style="margin-bottom:8px;">${esc(story.title)}</h2>
                     <div style="font-weight:700;color:#7e2342;margin-bottom:12px;">Tác giả: ${esc(story.author || '')}</div>
-                    <p style="font-size:1rem;line-height:1.65;">Bộ truyện sẽ chính thức ra mắt vào lúc <strong>${esc(airStr)}</strong>${hasMultiParts ? ' (theo lộ trình phát sóng định kỳ)' : ' (trọn bộ ' + allChaps.length + ' chương)'}.</p>
+                    <p style="font-size:1.02rem;line-height:1.68;">Bộ truyện hiện <strong>đang trong quá trình biên tập</strong> và sẽ <strong>chính thức lên sóng vào lúc ${esc(airStr)}</strong>${hasMultiParts ? ' (theo lộ trình phát sóng định kỳ)' : ' (trọn bộ ' + allChaps.length + ' chương)'}.</p>
                     ${story.synopsis ? `<div style="margin:14px auto 0;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.85);border:1px solid #f0d0de;text-align:left;font-size:0.93rem;line-height:1.65;color:var(--text-main);"><strong>Giới thiệu:</strong> ${esc(story.synopsis)}</div>` : ''}
                     <p style="font-size:0.88rem;color:var(--text-muted);margin-top:14px;">Hẹn gặp bạn đúng <strong>${esc(airStr)}</strong> tại Thư viện Công Khống Đảng – Sủng Công Đảng nhé!</p>
                     <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;">

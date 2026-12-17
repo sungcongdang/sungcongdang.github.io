@@ -238,7 +238,7 @@
   </div>
 
   <script src="assets/views.js?v=5"></script>
-  <script src="data/catalog.js?v=20261217c"></script>
+  <script src="data/catalog.js?v=20261217d"></script>
   <script>
     (function () {
       const POPULAR_TAGS = [
@@ -497,15 +497,18 @@
               <span style="font-size:0.78rem;color:#9333ea;font-weight:700;">Cập nhật mới nhất trên web</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
-              ${done.map(s => `
-                <a href="${s.hasLocal ? ('read.html?s=' + encodeURIComponent(s.slug)) : esc(s.wpUrl || '#')}" ${s.hasLocal ? '' : 'target="_blank" rel="noopener"'} style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#fff;border:1px solid #f0d0de;text-decoration:none;color:inherit;">
-                  ${s.cover ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;flex-shrink:0;">` : '<span style="font-size:1.6rem;">📖</span>'}
-                  <div style="min-width:0;">
-                    <div style="display:inline-block;font-size:0.68rem;font-weight:800;padding:1px 7px;border-radius:999px;background:${s.isUpcoming ? '#fef3c7;color:#b45309' : '#fce7f3;color:#be185d'};margin-bottom:2px;">${s.isUpcoming ? ('⏰ SẮP RA MẮT · ' + esc(s.upcomingStr)) : ('🆕 MỚI LÊN KỆ · ' + (s.status !== 'hoan-thanh' ? 'Đang thực hiện · ' : '') + (s.chapterCount || 0) + ' chương')}</div>
-                    <div style="font-size:0.86rem;font-weight:800;color:#3b0764;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.title)}</div>
-                  </div>
-                </a>
-              `).join('')}
+              ${done.map(s => {
+                const coverSrc = s.cover ? (esc(s.cover) + '?v=' + encodeURIComponent(catalog.generatedAt || '20261217d')) : '';
+                return `
+                  <a href="${s.hasLocal ? ('read.html#' + encodeURIComponent(s.slug) + '/1') : esc(s.wpUrl || '#')}" ${s.hasLocal ? '' : 'target="_blank" rel="noopener"'} style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#fff;border:1px solid #f0d0de;text-decoration:none;color:inherit;">
+                    ${coverSrc ? `<img src="${coverSrc}" alt="${esc(s.title)}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;flex-shrink:0;">` : '<span style="font-size:1.6rem;">📖</span>'}
+                    <div style="min-width:0;">
+                      <div style="display:inline-block;font-size:0.68rem;font-weight:800;padding:1px 7px;border-radius:999px;background:${s.isUpcoming ? '#fef3c7;color:#b45309' : '#fce7f3;color:#be185d'};margin-bottom:2px;">${s.isUpcoming ? ('⏰ ĐANG BIÊN TẬP · LÊN SÓNG ' + esc(s.upcomingStr)) : ('🆕 MỚI LÊN KỆ · ' + (s.status !== 'hoan-thanh' ? 'Đang thực hiện · ' : '') + (s.chapterCount || 0) + ' chương')}</div>
+                      <div style="font-size:0.86rem;font-weight:800;color:#3b0764;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.title)}</div>
+                    </div>
+                  </a>
+                `;
+              }).join('')}
             </div>
           `;
         }
@@ -649,18 +652,19 @@
               : esc(s.wpUrl);
             const readTarget = s.hasLocal ? '' : ' target="_blank" rel="noopener"';
 
+            const coverVerSuffix = '?v=' + encodeURIComponent(catalog.generatedAt || '20261217d');
             const coverInner = s.cover
-              ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy">`
+              ? `<img src="${esc(s.cover) + coverVerSuffix}" alt="${esc(s.title)}" loading="lazy">`
               : `<div class="cover-placeholder"><div class="ph-brand">Sủng Công Đảng</div><div class="ph-title">${esc(s.title)}</div></div>`;
 
             const statusBadge = s.isUpcoming
-              ? '<span class="badge" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;">⏰ Sắp ra mắt</span>'
+              ? '<span class="badge" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;">✍️ Đang trong quá trình biên tập</span>'
               : (s.status === 'hoan-thanh'
                 ? '<span class="badge badge-done">✅ Hoàn thành</span>'
                 : '<span class="badge badge-ongoing">✍️ Đang tiến hành</span>');
 
             const sourceBadge = s.isUpcoming
-              ? `<span class="badge" style="background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8;">🔔 Hẹn sóng: ${esc(s.upcomingStr)} · ${s.chapterCount} chương</span>`
+              ? `<span class="badge" style="background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8;">⏰ Chính thức lên sóng: ${esc(s.upcomingStr)}</span>`
               : (s.hasLocal
                 ? `<span class="badge badge-local">⚡ Đọc ngay · ${s.chapterCount} chương</span>`
                 : '<span class="badge badge-wp">🌐 WordPress chính</span>');
@@ -684,13 +688,13 @@
               ? `<div class="story-warning">⚠️ ${esc(s.warning)}</div>`
               : '';
             const nextAirHtml = s.isUpcoming
-              ? `<div class="story-warning" style="background:rgba(245,158,11,0.10);border-color:rgba(245,158,11,0.38);color:#92400e;">⏰ <strong>THÔNG BÁO SẮP RA MẮT:</strong> Trọn bộ ${s.chapterCount} chương sẽ chính thức mở đọc vào lúc <strong>${esc(s.upcomingStr)}</strong>. Bạn có thể bấm <strong>Lưu tủ</strong> trước để đón đọc ngay khi lên sóng nhé!</div>`
+              ? `<div class="story-warning" style="background:rgba(245,158,11,0.10);border-color:rgba(245,158,11,0.38);color:#92400e;">✍️ <strong>ĐANG TRONG QUÁ TRÌNH BIÊN TẬP:</strong> Truyện sẽ <strong>chính thức lên sóng vào lúc ${esc(s.upcomingStr)}</strong> (trọn bộ ${s.chapterCount} chương). Bạn có thể bấm <strong>Lưu tủ</strong> trước để đón đọc ngay khi lên sóng nhé!</div>`
               : (s.nextAirPart
                 ? `<div class="story-warning" style="background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.28);color:#065f46;">⏰ Đang phát sóng theo ngày (09:00 sáng) · Tiếp theo: <strong>${esc(s.nextAirPart.label)}</strong></div>`
                 : '');
 
             const primaryBtnLabel = s.isUpcoming
-              ? `⏰ Ra mắt lúc ${esc(s.upcomingStr)} →`
+              ? `✍️ Đang biên tập · Lên sóng ${esc(s.upcomingStr)} →`
               : (s.hasLocal
                 ? (h && h.chapter ? `📖 Đọc tiếp (Chương ${h.chapter}) →` : '📖 Đọc truyện ngay →')
                 : '📚 Đọc tại WordPress ↗');
