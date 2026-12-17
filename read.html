@@ -955,13 +955,17 @@
               if (!isNaN(startMs) && nowMs < startMs) {
                 const airStr = new Date(startMs).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
                 const hasMultiParts = Array.isArray(story.scheduleParts) && story.scheduleParts.length > 1;
+                document.getElementById('topbar-title').textContent = '⏰ Sắp ra mắt · ' + (story.title || '');
                 document.getElementById('reader-shell').innerHTML = `
-                  <div class="empty-state">
-                    <div style="font-size:2.2rem;margin-bottom:8px;">⏰</div>
-                    <h2>${esc(story.title)}</h2>
-                    <p>Bộ truyện đã được lên lịch tự động lên sóng vào lúc <strong>${esc(airStr)}</strong>${hasMultiParts ? ' (theo lộ trình phát sóng định kỳ)' : ' (trọn bộ)'}.</p>
-                    <p style="font-size:0.88rem;color:var(--text-muted);margin-top:6px;">Hẹn gặp bạn đúng <strong>${esc(airStr)}</strong> tại Thư viện Công Khống Đảng – Sủng Công Đảng nhé!</p>
-                    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
+                  <div class="empty-state" style="max-width:680px;margin:24px auto;padding:28px 22px;">
+                    ${story.cover ? `<img src="${esc(story.cover)}" alt="${esc(story.title)}" style="width:260px;max-width:78%;border-radius:16px;box-shadow:0 10px 28px rgba(88,21,44,0.16);margin-bottom:16px;">` : '<div style="font-size:2.4rem;margin-bottom:8px;">⏰</div>'}
+                    <div style="display:inline-block;padding:4px 14px;border-radius:999px;background:#fef3c7;color:#b45309;font-weight:800;font-size:0.82rem;margin-bottom:10px;">⏰ SẮP RA MẮT · ${allChaps.length} CHƯƠNG</div>
+                    <h2 style="margin-bottom:8px;">${esc(story.title)}</h2>
+                    <div style="font-weight:700;color:#7e2342;margin-bottom:12px;">Tác giả: ${esc(story.author || '')}</div>
+                    <p style="font-size:1rem;line-height:1.65;">Bộ truyện sẽ chính thức ra mắt vào lúc <strong>${esc(airStr)}</strong>${hasMultiParts ? ' (theo lộ trình phát sóng định kỳ)' : ' (trọn bộ ' + allChaps.length + ' chương)'}.</p>
+                    ${story.synopsis ? `<div style="margin:14px auto 0;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.85);border:1px solid #f0d0de;text-align:left;font-size:0.93rem;line-height:1.65;color:var(--text-main);"><strong>Giới thiệu:</strong> ${esc(story.synopsis)}</div>` : ''}
+                    <p style="font-size:0.88rem;color:var(--text-muted);margin-top:14px;">Hẹn gặp bạn đúng <strong>${esc(airStr)}</strong> tại Thư viện Công Khống Đảng – Sủng Công Đảng nhé!</p>
+                    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;">
                       <a class="btn-read" href="index.html">← Về Thư viện đọc truyện</a>
                     </div>
                   </div>
