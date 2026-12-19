@@ -397,7 +397,7 @@
             return;
           }
           const s = document.createElement('script');
-          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=20261219a`;
+          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=20261219b`;
           s.onload = () => {
             if (window.SCD_STORIES && window.SCD_STORIES[slug]) {
               resolve(window.SCD_STORIES[slug]);
@@ -406,7 +406,7 @@
             }
           };
           s.onerror = () => {
-            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=20261219a`)
+            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=20261219b`)
               .then(r => { if (!r.ok) throw new Error('404'); return r.json(); })
               .then(resolve)
               .catch(reject);
@@ -418,7 +418,7 @@
       function renderStoryHeader(story) {
         const header = document.getElementById('story-header');
         const coverHtml = story.cover
-          ? `<img src="${esc(story.cover)}?v=20261219a" alt="${esc(story.title)}">`
+          ? `<img src="${esc(story.cover)}?v=20261219b" alt="${esc(story.title)}">`
           : `<div class="cover-placeholder"><div class="ph-brand">Sủng Công Đảng</div><div class="ph-title">${esc(story.title)}</div></div>`;
 
         const statusBadge = story.status === 'hoan-thanh'
