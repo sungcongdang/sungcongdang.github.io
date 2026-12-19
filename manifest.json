@@ -1,17 +1,78 @@
 {
+  "id": "/?app=scd-pwa",
   "name": "Thư Viện Sủng Công Đảng – Công Khống Đảng",
   "short_name": "Sủng Công Đảng",
-  "description": "Thư viện đọc truyện Đam mỹ Chủ Công · Thụ Sủng Công · Ngôn tình sủng nam không quảng cáo của nhà Nguyễn Anh.",
-  "start_url": "./index.html",
+  "description": "Ứng dụng đọc truyện Đam mỹ Chủ Công · Thụ Sủng Công · Ngôn tình sủng nam offline, không quảng cáo của Công Khống Đảng – Sủng Công Đảng.",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#fff8fb",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#fdf8f4",
   "theme_color": "#f7b7cd",
+  "categories": ["books", "entertainment", "lifestyle"],
   "icons": [
     {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "assets/icon-192.svg",
-      "sizes": "192x192 512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Thư viện truyện",
+      "short_name": "Thư viện",
+      "description": "Mở kệ sách Công Khống Đảng – Sủng Công Đảng",
+      "url": "./index.html?source=shortcut",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Tủ truyện của tôi",
+      "short_name": "Tủ truyện",
+      "description": "Mở nhanh danh sách truyện đã lưu & tải offline",
+      "url": "./index.html?tab=favorites",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Nuôi Công Tích Xu",
+      "short_name": "Nuôi Công",
+      "description": "Tặng quà và tương tác cùng Công bảo",
+      "url": "./cua-hang-sung-cong.html",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Test Gu Truyện",
+      "short_name": "Test Gu",
+      "description": "Trắc nghiệm tìm truyện hợp gu Sủng Công",
+      "url": "./quiz-gu-truyen.html",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

@@ -2,12 +2,18 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Đọc Truyện · Công Khống Đảng – Sủng Công Đảng</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#f7b7cd">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sủng Công Đảng">
+  <link rel="icon" href="assets/icons/favicon-64.png" type="image/png">
   <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/icon-192.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <script src="assets/pwa.js?v=1" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Comfortaa:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -24,6 +30,7 @@
       <a class="topbar-back" href="index.html">← Thư viện</a>
       <div class="topbar-title" id="topbar-title">Đang tải truyện...</div>
       <div class="topbar-tools">
+        <button type="button" class="icon-pill pwa-hide-in-standalone" data-pwa-install title="Cài đặt App đọc truyện Offline">📲 App</button>
         <button type="button" class="icon-pill" id="btn-jump-toc" title="Mở mục lục">📑 Mục lục</button>
         <button type="button" class="icon-pill" id="btn-top-aa" title="Chỉnh cỡ chữ & màu nền">Aa</button>
       </div>
@@ -448,11 +455,35 @@
             ${schedHtml}
             <div class="story-actions" style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button type="button" class="btn-read" id="btn-start-read">${startLabel}</button>
+              <button type="button" class="btn-wp-secondary btn-offline-dl" id="btn-reader-offline">📥 Tải đọc Offline</button>
               <button type="button" class="btn-review-cta" id="btn-header-review">🌟 Viết Review (+100 Xu)</button>
               <a class="btn-wp-secondary" href="${esc(story.wpUrl || 'https://rockefeller1310.wordpress.com/')}" target="_blank" rel="noopener">💬 Mục lục WordPress ↗</a>
             </div>
           </div>
         `;
+
+        const btnOff = document.getElementById('btn-reader-offline');
+        if (btnOff && window.SCDPwa) {
+          window.SCDPwa.isStoryCachedOffline(story.slug).then(cached => {
+            if (cached) {
+              btnOff.classList.add('saved');
+              btnOff.textContent = '✅ Đã lưu Offline';
+            }
+          });
+          btnOff.addEventListener('click', async () => {
+            btnOff.disabled = true;
+            btnOff.textContent = '⏳ Đang lưu...';
+            const ok = await window.SCDPwa.downloadStoryOffline(story.slug, story.cover);
+            btnOff.disabled = false;
+            if (ok) {
+              btnOff.classList.add('saved');
+              btnOff.textContent = '✅ Đã lưu Offline';
+              window.SCDPwa.showToast('📥 Đã lưu trọn bộ truyện này vào máy để đọc Offline!');
+            } else {
+              btnOff.textContent = '📥 Tải đọc Offline';
+            }
+          });
+        }
 
         document.getElementById('btn-start-read').addEventListener('click', () => {
           document.getElementById('chapter-top').scrollIntoView({ behavior: 'smooth' });
