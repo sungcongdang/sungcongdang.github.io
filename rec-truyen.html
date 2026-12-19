@@ -803,15 +803,15 @@
     function refreshApiBadge() {
       const hasGem = Boolean(sharedKeys.geminiKey);
       const hasOr  = Boolean(sharedKeys.openrouterKey);
-      if (hasGem && hasOr) {
+      if (hasOr) {
         elApiBadge.className = 'rbadge rbadge-score';
-        elApiBadge.textContent = '✓ Đã sẵn sàng: Gemini Search + DeepSeek V3.2 (18+)';
+        elApiBadge.textContent = '✓ Sẵn sàng 100%: Cào Web Online + DeepSeek V3.2 (18+)';
       } else if (hasGem) {
         elApiBadge.className = 'rbadge rbadge-score';
-        elApiBadge.textContent = '✓ Đã có Gemini Key (Có thể thêm OpenRouter cho TXT 18+)';
+        elApiBadge.textContent = '✓ Đã có Gemini Key (Nên thêm OpenRouter Key để không giới hạn)';
       } else {
         elApiBadge.className = 'rbadge rbadge-bad';
-        elApiBadge.textContent = '⚠ Chưa điền Gemini API Key — Bấm Cài đặt để nhập 1 lần';
+        elApiBadge.textContent = '⚠ Chưa điền API Key — Bấm Cài đặt để nhập 1 lần';
         elSettingsPanel.style.display = 'block';
       }
     }
@@ -943,32 +943,81 @@
     }
 
     async function callGeminiWithSearch(promptText) {
-      const key = sharedKeys.geminiKey;
-      if (!key) throw new Error('Chưa điền Gemini API Key trong mục ⚙️ Cài đặt!');
-
-      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-      let lastErr = '';
-      for (const mdl of models) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(key)}`;
-        const resp = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: promptText }] }],
-            tools: [{ google_search: {} }],
-            generationConfig: { temperature: 0.15 }
-          })
-        });
-        const raw = await resp.text();
-        let data = null;
-        try { data = JSON.parse(raw); } catch (_) {}
-        if (resp.ok && data && data.candidates && data.candidates[0]?.content?.parts) {
-          const out = data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim();
-          if (out) return { text: out, model: mdl };
-        }
-        lastErr = data?.error?.message || `HTTP ${resp.status}`;
+      const orKey  = sharedKeys.openrouterKey;
+      const gemKey = sharedKeys.geminiKey;
+      if (!orKey && !gemKey) {
+        throw new Error('Chưa có API Key nào trong mục ⚙️ Cài đặt!');
       }
-      throw new Error('Lỗi Gemini Search API: ' + lastErr);
+
+      let lastErr = '';
+
+      // ƯU TIÊN 1: OpenRouter Online Web Search (Gemini 3.8 Flash Online / DeepSeek V3.2 Online / Perplexity Sonar)
+      // Không bao giờ bị giới hạn quota Free Tier của AI Studio và không bị lỗi model 2.0/2.5 ngừng hỗ trợ!
+      if (orKey) {
+        const orSearchModels = [
+          'google/gemini-3.8-flash:online',
+          'google/gemini-3.6-flash:online',
+          'deepseek/deepseek-v3.2:online',
+          'perplexity/sonar'
+        ];
+        for (const om of orSearchModels) {
+          try {
+            const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Authorization': 'Bearer ' + orKey,
+                'Content-Type': 'application/json',
+                'HTTP-Referer': 'https://sungcongdang.github.io',
+                'X-Title': 'SungCongDang_Internal_RecScanner'
+              },
+              body: JSON.stringify({
+                model: om,
+                temperature: 0.15,
+                messages: [
+                  { role: 'user', content: promptText }
+                ]
+              })
+            });
+            const data = await resp.json();
+            const content = data?.choices?.[0]?.message?.content;
+            if (resp.ok && content && String(content).trim()) {
+              return { text: String(content).trim(), model: om };
+            }
+            lastErr = data?.error?.message || `OpenRouter HTTP ${resp.status}`;
+          } catch (e) {
+            lastErr = e.message || String(e);
+          }
+        }
+      }
+
+      // ƯU TIÊN 2: Google AI Studio trực tiếp (Thế hệ Gemini 3.8 / 3.6 / 3.5 mới nhất 2026)
+      if (gemKey) {
+        const gemModels = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
+        for (const mdl of gemModels) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(gemKey)}`;
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: promptText }] }],
+                tools: [{ google_search: {} }],
+                generationConfig: { temperature: 0.15 }
+              })
+            });
+            const data = await resp.json();
+            if (resp.ok && data?.candidates?.[0]?.content?.parts) {
+              const out = data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim();
+              if (out) return { text: out, model: mdl };
+            }
+            lastErr = data?.error?.message || `Gemini HTTP ${resp.status}`;
+          } catch (e) {
+            lastErr = e.message || String(e);
+          }
+        }
+      }
+
+      throw new Error('Không thể gọi Search API: ' + lastErr);
     }
 
     async function callDeepAuditorLLM(sysPrompt, userPrompt) {
@@ -1003,36 +1052,40 @@
         }
       }
 
-      // Ưu tiên 2: Gemini 2.5 Flash với BLOCK_NONE
+      // Ưu tiên 2: Gemini 3.8 / 3.6 / 3.1 Flash-Lite với BLOCK_NONE
       if (!sharedKeys.geminiKey) {
-        throw new Error('Vui lòng nhập Gemini API Key hoặc OpenRouter API Key ở mục ⚙️ Cài đặt!');
+        throw new Error('Vui lòng nhập OpenRouter API Key hoặc Gemini API Key ở mục ⚙️ Cài đặt!');
       }
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(sharedKeys.geminiKey)}`;
-      const resp = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sysPrompt }] },
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: { temperature: 0.0, responseMimeType: 'application/json' },
-          safetySettings: [
-            { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
-            { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
-            { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
-            { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' }
-          ]
-        })
-      });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+      const gemAuditModels = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+      let lastGemErr = '';
+      for (const gm of gemAuditModels) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(gm)}:generateContent?key=${encodeURIComponent(sharedKeys.geminiKey)}`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig: { temperature: 0.0, responseMimeType: 'application/json' },
+            safetySettings: [
+              { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+              { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+              { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+              { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' }
+            ]
+          })
+        });
+        const data = await resp.json();
+        if (resp.ok) {
+          if (data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason === 'PROHIBITED_CONTENT') {
+            throw new Error('Truyện có từ ngữ 18+ quá nặng bị Google Gemini chặn kiểm duyệt — Hãy dùng OpenRouter Key (DeepSeek V3.2) để đọc xuyên 100% cảnh H!');
+          }
+          const out = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+          if (out) return { text: out, engine: gm };
+        }
+        lastGemErr = data?.error?.message || `HTTP ${resp.status}`;
       }
-      if (data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason === 'PROHIBITED_CONTENT') {
-        throw new Error('Truyện có từ ngữ 18+ quá nặng bị Google Gemini chặn kiểm duyệt — Chị hãy dán thêm OpenRouter Key (DeepSeek V3.2) vào mục ⚙️ Cài đặt để đọc xuyên 100% cảnh H nhé!');
-      }
-      const out = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
-      if (!out) throw new Error('Gemini trả về kết quả rỗng.');
-      return { text: out, engine: 'gemini-2.5-flash' };
+      throw new Error('Lỗi gọi AI phân tích TXT: ' + lastGemErr);
     }
 
     // =========================================================================
@@ -1156,8 +1209,8 @@ Trả về DUY NHẤT JSON thuần theo cấu trúc:
     }
 
     elBtnScrape.addEventListener('click', async () => {
-      if (!sharedKeys.geminiKey) {
-        showScrapeBanner('err', 'Chị / bạn Đoan vui lòng bấm "⚙️ Cài đặt API Key" và dán Gemini API Key (1 lần duy nhất) trước khi cào nhé!');
+      if (!sharedKeys.openrouterKey && !sharedKeys.geminiKey) {
+        showScrapeBanner('err', 'Chị / bạn Đoan vui lòng bấm "⚙️ Cài đặt API Key" và dán API Key trước khi cào nhé!');
         elSettingsPanel.style.display = 'block';
         return;
       }
