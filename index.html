@@ -238,7 +238,7 @@
   </div>
 
   <script src="assets/views.js?v=5"></script>
-  <script src="data/catalog.js?v=20261217e"></script>
+  <script src="data/catalog.js?v=20261219a"></script>
   <script>
     (function () {
       const POPULAR_TAGS = [
@@ -570,7 +570,7 @@
           list.innerHTML = items.map(({ story, h }) => {
             const chNum = h.chapter || 1;
             const imgHtml = story.cover
-              ? `<img src="${esc(story.cover)}" alt="${esc(story.title)}">`
+              ? `<img src="${esc(story.cover)}?v=20261219a" alt="${esc(story.title)}">`
               : `<div style="width:46px;height:46px;border-radius:10px;background:#ffe9f1;display:flex;align-items:center;justify-content:center;font-weight:800;color:#d95884;">📖</div>`;
             return `
               <a class="continue-item" href="read.html#${esc(story.slug)}/${chNum}">

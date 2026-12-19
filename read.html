@@ -390,7 +390,7 @@
             return;
           }
           const s = document.createElement('script');
-          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=20261217h`;
+          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=20261219a`;
           s.onload = () => {
             if (window.SCD_STORIES && window.SCD_STORIES[slug]) {
               resolve(window.SCD_STORIES[slug]);
@@ -399,7 +399,7 @@
             }
           };
           s.onerror = () => {
-            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=20261217h`)
+            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=20261219a`)
               .then(r => { if (!r.ok) throw new Error('404'); return r.json(); })
               .then(resolve)
               .catch(reject);
@@ -411,7 +411,7 @@
       function renderStoryHeader(story) {
         const header = document.getElementById('story-header');
         const coverHtml = story.cover
-          ? `<img src="${esc(story.cover)}" alt="${esc(story.title)}">`
+          ? `<img src="${esc(story.cover)}?v=20261219a" alt="${esc(story.title)}">`
           : `<div class="cover-placeholder"><div class="ph-brand">Sủng Công Đảng</div><div class="ph-title">${esc(story.title)}</div></div>`;
 
         const statusBadge = story.status === 'hoan-thanh'
@@ -955,7 +955,7 @@
               if (!isNaN(startMs) && nowMs < startMs) {
                 const airStr = new Date(startMs).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
                 const hasMultiParts = Array.isArray(story.scheduleParts) && story.scheduleParts.length > 1;
-                const coverUrl = story.cover ? (esc(story.cover) + '?v=20261217d') : '';
+                const coverUrl = story.cover ? (esc(story.cover) + '?v=20261219a') : '';
                 document.getElementById('topbar-title').textContent = '✍️ Đang trong quá trình biên tập · ' + (story.title || '');
                 document.getElementById('reader-shell').innerHTML = `
                   <div class="empty-state" style="max-width:680px;margin:24px auto;padding:28px 22px;">
