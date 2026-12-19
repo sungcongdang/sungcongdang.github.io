@@ -420,6 +420,7 @@ service cloud.firestore {
              isOptionalStringMax(data, 'love_ratio', 300) &&
              isOptionalNumberOrString(data, 'gongkong_score', 120) &&
              isOptionalStringMax(data, 'status_text', 300) &&
+             isOptionalStringMax(data, 'finish_year', 80) &&
              (!('tags' in data) ||
               data.tags == null ||
               (data.tags is list && data.tags.size() <= 80) ||

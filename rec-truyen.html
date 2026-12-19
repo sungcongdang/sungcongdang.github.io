@@ -536,6 +536,11 @@
           </div>
 
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <select id="eraFilter" class="rec-select" style="width:auto;font-weight:700;" title="Chọn độ mới của truyện cần săn">
+              <option value="recent" selected>🔥 Truyện mới (2023–2026, né bộ cổ)</option>
+              <option value="ultra_new">🆕 Siêu mới (Chỉ 2025–2026)</option>
+              <option value="all">📚 Mọi năm (Kể cả kinh điển cũ)</option>
+            </select>
             <select id="batchSize" class="rec-select" style="width:auto;font-weight:700;">
               <option value="4">4 truyện sạch / lần</option>
               <option value="6" selected>6 truyện sạch / lần</option>
@@ -1114,98 +1119,202 @@
       });
     });
 
-    function buildStage1Prompt(customReq, platforms, candidateCount, excludedTitles) {
+    // Kho các bộ truyện kinh điển quá quen thuộc đã có bản edit rộng rãi ở VN từ nhiều năm trước -> Tự động né ở chế độ Truyện mới
+    const OLD_CLASSIC_FAMOUS_CN = [
+      '主角又想抢我剧本', '虫族之脱离团宠', '虫族唯一的雄虫', '趁虚而入', '余烬之光',
+      '闪婚暴发户Omega后', '金主有点病', '我被病态主角缠上了', '我好像是龙傲天的亲爹',
+      '前男友都觉得自己是真爱', '寒欲', '惩罚军服', '当年万里觅封侯', '将进酒',
+      '万人迷反派今天也在崩人设', '每天都在艰难求生', '渣攻今天也在哭', '路人甲爱情故事'
+    ];
+
+    function translatePlatformVi(pf) {
+      const s = String(pf || '').trim();
+      if (/晋江|jjwxc|tấn giang/i.test(s)) return 'Tấn Giang';
+      if (/长佩|changpei|gongzicp|trường bội/i.test(s)) return 'Trường Bội';
+      if (/海棠|龙马|haitang|hải đường/i.test(s)) return 'Hải Đường';
+      if (/废文|sosad|feiwen|phế văn/i.test(s)) return 'Phế Văn';
+      return s || 'Nguyên sang';
+    }
+
+    const CN_TAG_DICT = {
+      '主攻': 'Chủ công', '主受': 'Chủ thụ', '主受偏攻': 'Chủ thụ sủng công',
+      '受宠攻': 'Thụ sủng công', '受追攻': 'Thụ truy công', '攻控': 'Công khống',
+      '极端攻控': 'Công khống cực đoan', '万人迷攻': 'Vạn nhân mê công', '万人迷': 'Vạn nhân mê',
+      '快穿': 'Xuyên nhanh', '穿书': 'Xuyên sách', '穿越': 'Xuyên không', '重生': 'Trọng sinh',
+      '系统': 'Hệ thống', '病娇受': 'Bệnh kiều thụ', '病娇': 'Bệnh kiều', '痴汉受': 'Si hán thụ',
+      '痴汉': 'Si hán', '忠犬受': 'Trung khuyển thụ', '忠犬': 'Trung khuyển',
+      '治愈攻': 'Chữa lành công', '治愈': 'Chữa lành', '美攻': 'Mỹ công', '美强': 'Mỹ cường',
+      '美弱攻': 'Mỹ nhược công', '弱攻': 'Nhược công', '弱攻强受': 'Nhược công cường thụ',
+      '病弱攻': 'Bệnh nhược công', '强受': 'Cường thụ', '年下': 'Niên hạ', '年上': 'Niên thượng',
+      '甜文': 'Ngọt văn', '甜宠': 'Ngọt sủng', '情有独钟': 'Tình hữu độc chung',
+      '天作之合': 'Thiên tác chi hợp', '破镜重圆': 'Gương vỡ lại lành', '轻松': 'Nhẹ nhàng',
+      '爽文': 'Sảng văn', '修罗场': 'Tu la tràng', '团宠': 'Đoàn sủng', '虫族': 'Trùng tộc',
+      '雄虫': 'Hùng trùng', 'ABO': 'ABO', '生子': 'Sinh tử', '攻生子': 'Công sinh tử',
+      '双性': 'Song tính', '高H': 'Cao H', '肉文': 'Cao H', '总攻': 'Tổng công',
+      'NP': 'NP', '1v1': '1x1', 'HE': 'HE', '古代': 'Cổ đại', '仙侠': 'Tiên hiệp',
+      '修真': 'Tu chân', '现代': 'Hiện đại', '豪门': 'Hào môn', '娱乐圈': 'Giới giải trí',
+      '星际': 'Tinh tế', '末世': 'Mạt thế', '无限流': 'Vô hạn lưu', '灵异': 'Linh dị',
+      '受洁': 'Thụ khiết', '双洁': 'Song khiết', '素股': 'Tố cổ (đùi giao)', '腿交': 'Đùi giao'
+    };
+
+    function cleanViTag(t) {
+      const raw = String(t || '').trim();
+      if (!raw) return '';
+      if (CN_TAG_DICT[raw]) return CN_TAG_DICT[raw];
+      return raw;
+    }
+
+    function hasHeavyChineseText(str) {
+      const cjk = (String(str || '').match(/[\u4e00-\u9fff]/g) || []).length;
+      return cjk > 10;
+    }
+
+    function buildStage1Prompt(customReq, platforms, candidateCount, excludedTitles, eraMode) {
       const pfMap = {
-        jjwxc: 'Tấn Giang (晋江文学城 jjwxc.net)',
-        changpei: 'Trường Bội (长佩文学 gongzicp.com)',
-        haitang: 'Hải Đường (海棠文学城 / Long Mã)',
-        feiwen: 'Phế Văn (废文网 sosad.fun)'
+        jjwxc: 'Tấn Giang (jjwxc.net)',
+        changpei: 'Trường Bội (gongzicp.com)',
+        haitang: 'Hải Đường (Long Mã)',
+        feiwen: 'Phế Văn (sosad.fun)'
       };
       const pfNames = platforms.map(k => pfMap[k]).filter(Boolean);
       const pfStr = pfNames.length ? pfNames.join(', ') : Object.values(pfMap).join(', ');
-      const exBlock = excludedTitles.length
-        ? `\nCẤM TRÙNG LẶP TUYỆT ĐỐI với ${excludedTitles.length} truyện đã có trong kho sau:\n[${excludedTitles.slice(0, 220).join(' | ')}]\n`
+      const mergedExcluded = Array.from(new Set([
+        ...excludedTitles,
+        ...(eraMode !== 'all' ? OLD_CLASSIC_FAMOUS_CN : [])
+      ]));
+      const exBlock = mergedExcluded.length
+        ? `\nCẤM TRÙNG LẶP & CẤM LẤY LẠI CÁC BỘ CŨ QUÁ QUEN THUỘC SAU:\n[${mergedExcluded.slice(0, 240).join(' | ')}]\n`
         : '';
+
+      let eraRule = '';
+      if (eraMode === 'ultra_new') {
+        eraRule = `\n🔥 YÊU CẦU ĐỘ MỚI (BẮT BUỘC): CHỈ TÌM TRUYỆN MỚI HOÀN THÀNH TRONG NĂM **2025 – 2026** (ưu tiên truy vấn Google Search kèm từ khóa \`2025 完结 受宠攻\` hoặc \`2026 完结 攻控 推文\`). TUYỆT ĐỐI KHÔNG lấy các bộ cũ từ 2017–2023 đã quá quen mặt!`;
+      } else if (eraMode === 'recent') {
+        eraRule = `\n🔥 YÊU CẦU ĐỘ MỚI (BẮT BUỘC): Ưu tiên săn **TRUYỆN MỚI HOÀN THÀNH GẦN ĐÂY (2023 – 2026)** từ các bài 推文 mới nhất trên Xiaohongshu / Douban 攻控组 / Weibo / Tieba 受宠攻吧 (truy vấn kèm \`2024 2025 2026 完结 受宠攻 推文\`), tránh lặp lại các bộ cổ lỗ sĩ năm 2017–2020 ai cũng biết rồi!`;
+      }
+
       const reqBlock = customReq
         ? `\n🔥 YÊU CẦU GU CỤ THỂ (ƯU TIÊN SỐ 1): "${customReq}"`
-        : `\n🔥 CHẾ ĐỘ MẶC ĐỊNH: Ưu tiên các bộ Thụ sủng công / Thụ truy công / Mỹ cường sủng công / Vạn nhân mê công (cán cân tình cảm Thụ yêu Công 75:25 đến 100:0).`;
+        : `\n🔥 CHẾ ĐỘ MẶC ĐỊNH: Săn các bộ Thụ sủng công / Thụ truy công / Mỹ cường sủng công / Vạn nhân mê công mới lạ, chất lượng cao (Thụ yêu Công 75:25 đến 100:0).`;
 
-      return `Bạn là Tổng Biên Tập Tuyển Truyện cho nhà **Công Khống Đảng – Sủng Công Đảng** (极端攻控 / 受宠攻党).
-Hãy dùng Google Search tìm từ các 书单 uy tín của cộng đồng Sủng Công / Công Khống (Douban 攻控组, Tieba 受宠攻吧/攻控吧, Zhihu 受宠攻推文, Weibo 受宠攻/受追攻书单) để lấy ra **${candidateCount} bộ tiểu thuyết đam mỹ nguyên sang tiếng Trung CÓ THẬT 100% và ĐÃ HOÀN THÀNH (已完结)**.
+      return `Bạn là Tổng Biên Tập người Việt Nam chuyên tuyển truyện cho nhà **Công Khống Đảng – Sủng Công Đảng**.
+Hãy dùng công cụ tìm kiếm web tra từ các danh sách đề cử mới của phe Sủng Công / Công Khống (Douban 攻控组, Tieba 受宠攻吧/攻控吧, Zhihu/Weibo/Xiaohongshu 受宠攻推文) để lấy ra **${candidateCount} bộ tiểu thuyết đam mỹ nguyên sang tiếng Trung CÓ THẬT 100% và ĐÃ HOÀN THÀNH (已完结)**.
 
-HIẾN PHÁP SỦNG CÔNG CỐT LÕI (ĐỌC KỸ ĐỂ KHÔNG LỘN VAI & KHÔNG LẤY NHẦM SỦNG THỤ):
-1. **PHÂN BIỆT RẠCH RÒI GÓC NHÌN vs AI SỦNG AI:**
-   - Truyện gắn mác \`主攻\` (Chủ công) NHƯNG thực chất Công đi cưng chiều, dỗ dành, cung phụng một Thụ kiêu ngạo đỏng đảnh (\`攻宠受\`, \`爹系攻宠作精受\`, \`追妻火葬场\`, \`舔狗攻\`, \`宠妻\`, truyện của 巫哲, 水千丞, 卡比丘, 稚楚, 淮上...) -> **LÀ ĐẠI LÔI SỦNG THỤ, CẤM TUYỆT ĐỐI!**
-   - Ngược lại: Truyện góc nhìn **Chủ công (\`主攻\`) HOẶC Chủ thụ (\`主受\`) ĐỀU ĐƯỢC CHẤP NHẬN** miễn là **Thụ khiết 100% và Thụ yêu / si mê / chiều chuộng / hy sinh cho Công nhiều hơn rõ rệt (70:30 -> 100:0)**!
-2. **CHỐNG NHẦM VAI CÔNG – THỤ:**
-   - Trong mô-típ *Mỹ nhược công × Cường thụ / Kim chủ thụ*: Người đẹp mảnh mai, bệnh yếu hoặc được Thụ bồng bế/cưng chiều như bảo vật chính là **CÔNG (攻 — người nằm trên / lỗ nguyên khiết 100%)**, còn kẻ quyền lực si tình quỳ dưới chân chính là **THỤ (受)**. Phải xác định đúng 100% tên ai là Công, tên ai là Thụ!
-   - Combo Điểm Manh hệ Nhược công (\`弱攻 / 美弱攻\`): \`tố cổ / đùi giao (素股/腿交)\`, \`công sinh tử (攻生子 không bị đút vào lỗ)\`, Thụ bế Công, gọi Công là bảo bối/lão bà... hoàn toàn ĐẠT CHUẨN 100% miễn **0% phản công / 0% hỗ công (không ai đút vào lỗ của Công)**.
-3. Nguồn: ${pfStr}. Trạng thái: ĐÃ HOÀN (\`已完结\`). Không phản công, không hỗ công, Thụ song khiết 100%.${exBlock}${reqBlock}
+HIẾN PHÁP SỦNG CÔNG CỐT LÕI:
+1. **PHÂN BIỆT GÓC NHÌN vs AI SỦNG AI:**
+   - CẤM TUYỆT ĐỐI các bộ gắn mác \`主攻\` nhưng Công đi chiều chuộng Thụ tác tinh đỏng đảnh (\`攻宠受\`, \`爹系攻宠受\`, \`追妻火葬场\`, \`舔狗攻\`, truyện của 巫哲, 水千丞, 卡比丘, 稚楚, 淮上...).
+   - Chấp nhận cả góc nhìn **Chủ công** lẫn **Chủ thụ sủng công** miễn **Thụ khiết 100% và Thụ yêu, chiều chuộng, hy sinh cho Công nhiều hơn rõ rệt (75:25 -> 100:0)**.
+2. **CHỐNG NHẦM VAI CÔNG – THỤ:** Xác định chính xác 100% ai là CÔNG (người ở vị thế Công, lỗ nguyên khiết 100%) và ai là THỤ (người nằm dưới si tình chiều Công).
+3. Nguồn: ${pfStr}. Trạng thái: ĐÃ HOÀN.${eraRule}${exBlock}${reqBlock}
 
-Trả về DUY NHẤT JSON thuần (không kèm lời dẫn ngoài JSON) theo cấu trúc:
+⚠️ QUY TẮC NGÔN NGỮ BẮT BUỘC 100%:
+- CHỈ DUY NHẤT 2 trường \`title_cn\` và \`author_cn\` được viết chữ Hán gốc!
+- TOÀN BỘ các trường còn lại (\`title_vi\`, \`author_vi\`, \`platform\`, \`perspective\`, \`seme_name\`, \`uke_name\`, \`tags\`, \`summary\`) **BẮT BUỘC PHẢI DỊCH SANG TIẾNG VIỆT THUẦN VIỆT 100%**, TUYỆT ĐỐI KHÔNG ĐỂ NGUYÊN ĐOẠN VĂN HAY TAG BẰNG TIẾNG TRUNG!
+
+Trả về DUY NHẤT JSON thuần theo cấu trúc:
 {
   "recommendations": [
     {
-      "title_cn": "Tên gốc tiếng Trung chính xác (không để dấu 《》)",
-      "title_vi": "Tên dịch / Hán Việt chuẩn",
-      "author_cn": "Tên tác giả tiếng Trung chính xác",
+      "title_cn": "Tên gốc tiếng Trung (không để dấu 《》)",
+      "title_vi": "Tên dịch tiếng Việt mượt mà (hoặc Hán Việt chuẩn)",
+      "author_cn": "Tên tác giả tiếng Trung",
       "author_vi": "Tên tác giả Hán Việt",
       "platform": "Tấn Giang | Trường Bội | Hải Đường | Phế Văn",
-      "perspective": "Chủ công (主攻) | Chủ thụ sủng công (主受偏攻) | Đa góc nhìn",
-      "source_url": "URL trang gốc nếu tìm thấy chính xác, không đoán mò",
-      "seme_name": "Tên nhân vật CÔNG + thuộc tính (VD: Tạ Thanh Yến - Mỹ bệnh nhược kiêu ngạo công)",
-      "uke_name": "Tên nhân vật THỤ + thuộc tính (VD: Hoắc Trầm - Quyền thần điên phê trung khuyển thụ)",
-      "love_ratio": "VD: Thụ → Công 95:5",
-      "status_text": "Đã hoàn (已完结)",
-      "tags": "Chuỗi tag ngăn cách dấu phẩy",
-      "summary": "Tóm tắt 2-3 câu nêu rõ Thụ si mê, theo đuổi và chiều chuộng Công ra sao"
+      "finish_year": "Năm hoàn thành ước tính (VD: Hoàn 2025, Hoàn 2024...)",
+      "perspective": "Chủ công | Chủ thụ sủng công | Đa góc nhìn",
+      "source_url": "URL trang gốc nếu xác thực đúng 100%, không đoán mò",
+      "seme_name": "VIẾT TIẾNG VIỆT 100%: Tên Hán Việt của Công + thuộc tính tiếng Việt (VD: Tạ Thanh Yến — Mỹ bệnh nhược kiêu ngạo công)",
+      "uke_name": "VIẾT TIẾNG VIỆT 100%: Tên Hán Việt của Thụ + thuộc tính tiếng Việt (VD: Hoắc Trầm — Quyền thần si hán trung khuyển thụ, khiết 100%)",
+      "love_ratio": "Thụ → Công 95:5",
+      "status_text": "Đã hoàn",
+      "tags": "VIẾT TIẾNG VIỆT 100% ngăn cách dấu phẩy (VD: Chủ công, Xuyên nhanh, Bệnh kiều thụ, Thụ sủng công, Ngọt sủng, 1x1, HE)",
+      "summary": "VIẾT TIẾNG VIỆT 100% (2-3 câu): Tóm tắt cốt truyện và bằng chứng cụ thể Thụ si mê, theo đuổi, cưng chiều Công ra sao"
     }
   ]
 }`;
     }
 
-    function buildSingleBookAuditPrompt(cand, customReq) {
+    function buildSingleBookAuditPrompt(cand, customReq, eraMode) {
       const t = cand.title_cn || '';
       const a = cand.author_cn || '';
-      const p = cand.platform || '';
+      const p = translatePlatformVi(cand.platform || '');
       const reqLine = customReq ? `Yêu cầu gu cụ thể: "${customReq}".` : 'Tiêu chuẩn: Thụ sủng công / Thụ truy công / Vạn nhân mê công (Thụ yêu Công >= 75:25), Thụ khiết 100%, Không phản/hỗ công.';
+      const eraCheck = eraMode === 'ultra_new'
+        ? '\n5. **Kiểm tra Năm hoàn thành:** Người dùng đang chọn lọc "Siêu mới 2025–2026". Nếu truyện này hoàn thành từ trước năm 2024 -> đánh `pass: false` (ghi lý do: Truyện cũ hoàn trước 2024)!'
+        : (eraMode === 'recent' ? '\n5. **Kiểm tra Năm hoàn thành:** Nếu đây là truyện quá cũ hoàn từ năm 2021 trở về trước -> đánh `pass: false` (ghi lý do: Truyện cũ hoàn từ 2021 trở về trước, ưu tiên nhường chỗ cho truyện mới 2022–2026)!' : '');
 
-      return `Bạn là **Thẩm Định Viên Dò Mìn Công Khống Cực Đoan (极端攻控排雷官)**.
-Hãy dùng Google Search tra cứu ĐÍCH DANH cuốn tiểu thuyết sau (ví dụ truy vấn: "${t}" "${a}" 排雷 OR 攻控 OR 受控 OR 受宠攻 OR 攻宠受):
+      return `Bạn là **Thẩm Định Viên Dò Mìn Công Khống Cực Đoan** (người Việt Nam).
+Hãy dùng tìm kiếm web tra cứu ĐÍCH DANH cuốn tiểu thuyết sau (truy vấn: "${t}" "${a}" 排雷 OR 攻控 OR 受控 OR 受宠攻 OR 攻宠受):
 - Tên truyện: 《${t}》 — Tác giả: ${a} (${p})
-- Vai dự kiến từ Lượt 1: CÔNG = ${cand.seme_name || '?'} | THỤ = ${cand.uke_name || '?'}
+- Vai dự kiến: CÔNG = ${cand.seme_name || '?'} | THỤ = ${cand.uke_name || '?'}
 - ${reqLine}
 
-5 BƯỚC KIỂM ĐỊNH SINH TỬ (CHỐNG NHẦM VAI CÔNG – THỤ & CHẶN SỦNG THỤ TRÁ HÌNH):
-1. **Kiểm chứng Tồn tại & Đã hoàn:** Truyện 《${t}》 của ${a} có thật 100% và đã hoàn kết (\`完结\`) chưa? (Nếu AI bịa tên, râu ông nọ cắm cằm bà kia, hoặc chưa hoàn -> \`pass: false\`).
-2. **XÁC ĐỊNH CHÍNH XÁC AI LÀ CÔNG (攻) – AI LÀ THỤ (受):**
-   - Đối chiếu văn án gốc & review \`排雷\` để chốt đúng tên người làm CÔNG và người làm THỤ (Cấm tuyệt đối nhầm Cường thụ/Kim chủ thụ thành Công, hoặc nhầm Mỹ nhược công thành Thụ!).
-   - Nếu là Hỗ công (\`互攻\`), Phản công (\`反攻\`), Công bị đút vào lỗ, Vô CP hoặc Ngôn tình ngược nam -> \`pass: false\`!
-   - *(Lưu ý Điểm Manh hệ Nhược công: Nếu Công là mỹ nhược công có đùi giao/tố cổ \`素股/腿交\` hoặc \`攻生子\` mà lỗ của Công nguyên khiết 100% không bị đút vào + Thụ đội Công lên đầu -> ĐẠT CHUẨN 100%!)*.
-3. **GÓC NHÌN vs CÁN CÂN TÌNH CẢM (QUAN TRỌNG NHẤT):**
-   - Góc nhìn \`主攻\` hay \`主受\` **ĐỀU ĐƯỢC DUYỆT** nếu xác nhận **Thụ khiết 100% và Thụ yêu / sủng / chiều / quỵ lụy vì Công nhiều hơn rõ rệt**!
-   - Nhưng nếu review báo đây là truyện **Công sủng Thụ (\`攻宠受\`, \`爹系攻宠受\`, \`追妻火葬场\`, \`舔狗攻\`, \`受控必入\`, \`偏受\`, \`攻控避雷\`, \`虐攻\`, \`受非处/烂菊/接盘\`)** -> **LẬP TỨC ĐÁNH \`pass: false\`!**
-4. Nếu trên mạng hoàn toàn không có bằng chứng Thụ yêu/sủng Công hơn -> Thà bỏ sót hơn lọt mìn, đánh \`pass: false\`.
+CÁC BƯỚC KIỂM ĐỊNH SINH TỬ:
+1. **Tồn tại & Đã hoàn + Năm hoàn thành:** Truyện 《${t}》 của ${a} có thật 100% và đã hoàn kết chưa? Ghi rõ năm hoàn thành vào \`finish_year\` (VD: "Hoàn 2025" hoặc "Hoàn 2024"). Nếu bịa tên hoặc chưa hoàn -> \`pass: false\`.
+2. **XÁC ĐỊNH ĐÚNG VAI CÔNG – THỤ:** Đối chiếu văn án & review \`排雷\` để chốt đúng tên Hán Việt ai là CÔNG, ai là THỤ (cấm nhầm Kim chủ cường thụ thành Công hay Mỹ nhược công thành Thụ!). Nếu Hỗ công (\`互攻\`), Phản công (\`反攻\`), Công bị đút vào lỗ -> \`pass: false\`! (Combo Điểm Manh nhược công đùi giao/tố cổ không đút vào lỗ + Thụ sủng Công thì ĐẠT 100%).
+3. **CHẶN SỦNG THỤ TRÁ HÌNH:** Chấp nhận cả góc nhìn Chủ công lẫn Chủ thụ sủng công nếu Thụ khiết 100% và Thụ yêu/chiều Công nhiều hơn rõ rệt. Nếu review báo \`攻宠受 / 爹系攻宠受 / 追妻火葬场 / 舔狗攻 / 受控必入 / 偏受 / 攻控避雷 / 虐攻 / 受非处\` -> \`pass: false\` ngay!
+4. Nếu hoàn toàn không tìm thấy bằng chứng Thụ yêu/sủng Công hơn -> \`pass: false\`.${eraCheck}
 
-Trả về DUY NHẤT JSON thuần theo cấu trúc:
+⚠️ BẮT BUỘC VIẾT TIẾNG VIỆT 100% CHO MỌI TRƯỜNG HIỂN THỊ:
+- Chỉ \`title_cn\` và \`author_cn\` để chữ Hán.
+- \`title_vi\`, \`author_vi\`, \`platform\` (ghi rõ Tấn Giang / Trường Bội / Hải Đường / Phế Văn), \`perspective\`, \`seme_name\`, \`uke_name\`, \`tags\`, \`summary\`, \`reject_reason\` **BẮT BUỘC PHẢI VIẾT BẰNG TIẾNG VIỆT 100%, CẤM ĐỂ ĐOẠN VĂN TIẾNG TRUNG**!
+
+Trả về DUY NHẤT JSON thuần:
 {
   "pass": true,
   "gongkong_score": 92,
-  "reject_reason": "Ghi rõ lý do nếu pass=false, để chuỗi rỗng nếu pass=true",
+  "reject_reason": "Lý do bằng tiếng Việt nếu pass=false, để rỗng nếu pass=true",
   "title_cn": "${t}",
   "title_vi": "${cand.title_vi || ''}",
   "author_cn": "${a}",
   "author_vi": "${cand.author_vi || ''}",
   "platform": "${p}",
-  "perspective": "Chủ công (主攻) | Chủ thụ sủng công (主受偏攻)",
-  "source_url": "URL trang gốc chuẩn xác nếu tìm thấy",
-  "seme_name": "Tên chuẩn xác của CÔNG + thuộc tính",
-  "uke_name": "Tên chuẩn xác của THỤ (hoặc Dàn Thụ) + thuộc tính & xác nhận độ khiết",
-  "love_ratio": "VD: Thụ → Công 90:10",
-  "status_text": "Đã hoàn (已完结)",
-  "tags": "Các tag chuẩn xác ngăn cách dấu phẩy",
-  "summary": "2-3 câu bằng chứng cụ thể từ review/văn án chứng minh Thụ yêu chiều Công hơn mạng & sạch lôi"
+  "finish_year": "VD: Hoàn 2025",
+  "perspective": "Chủ công | Chủ thụ sủng công",
+  "source_url": "URL trang gốc chuẩn xác nếu có",
+  "seme_name": "TIẾNG VIỆT 100%: Tên Hán Việt của CÔNG + thuộc tính tính cách tiếng Việt",
+  "uke_name": "TIẾNG VIỆT 100%: Tên Hán Việt của THỤ + thuộc tính tiếng Việt & xác nhận khiết 100%",
+  "love_ratio": "Thụ → Công 95:5",
+  "status_text": "Đã hoàn",
+  "tags": "TIẾNG VIỆT 100%, ngăn cách bằng dấu phẩy (VD: Chủ công, Hiện đại, Bệnh kiều thụ, Thụ sủng công, Ngọt sủng, HE)",
+  "summary": "TIẾNG VIỆT 100% (2-3 câu mượt mà): Bằng chứng cụ thể từ văn án & review độc giả chứng minh Thụ si mê, chiều chuộng Công ra sao và xác nhận sạch lôi"
 }`;
+    }
+
+    async function ensureVietnameseCardFields(items) {
+      const needTrans = items.filter(it =>
+        hasHeavyChineseText(it.summary) ||
+        hasHeavyChineseText(it.seme_name) ||
+        hasHeavyChineseText(it.uke_name) ||
+        hasHeavyChineseText(it.tags)
+      );
+      if (!needTrans.length) return items;
+
+      try {
+        const payload = needTrans.map((it, idx) => ({
+          idx,
+          title_cn: it.title_cn,
+          seme_name: it.seme_name || '',
+          uke_name: it.uke_name || '',
+          tags: it.tags || '',
+          summary: it.summary || ''
+        }));
+        const sys = 'Bạn là Biên tập viên dịch thuật tiểu thuyết đam mỹ Sủng Công chuyên nghiệp. Hãy dịch toàn bộ thông tin nhân vật Công/Thụ, tags và đoạn tóm tắt từ tiếng Trung sang tiếng Việt mượt mà, thuần Việt, chuẩn thuật ngữ đam mỹ (tên nhân vật để Hán Việt chuẩn, tuyệt đối không để sót câu tiếng Trung). Trả về DUY NHẤT JSON thuần: {"translated":[{"idx":0,"seme_name":"...","uke_name":"...","tags":"...","summary":"..."}]}';
+        const res = await callDeepAuditorLLM(sys, JSON.stringify(payload));
+        const j = extractFirstJson(res.text);
+        if (Array.isArray(j?.translated)) {
+          for (const tr of j.translated) {
+            const target = needTrans[tr.idx];
+            if (target) {
+              if (tr.seme_name) target.seme_name = tr.seme_name;
+              if (tr.uke_name)  target.uke_name  = tr.uke_name;
+              if (tr.tags)      target.tags      = tr.tags;
+              if (tr.summary)   target.summary   = tr.summary;
+            }
+          }
+        }
+      } catch (_) {}
+      return items;
     }
 
     elBtnScrape.addEventListener('click', async () => {
@@ -1216,6 +1325,7 @@ Trả về DUY NHẤT JSON thuần theo cấu trúc:
       }
 
       const platforms  = Array.from(document.querySelectorAll('.pf-cb:checked')).map(cb => cb.value);
+      const eraMode    = document.getElementById('eraFilter').value || 'recent';
       const batchSize  = Number(document.getElementById('batchSize').value || 6);
       const customReq  = elCustomReq.value.trim();
       const strictDual = document.getElementById('strictDual').checked;
@@ -1232,12 +1342,17 @@ Trả về DUY NHẤT JSON thuần theo cấu trúc:
           if (st.title_cn) existingTitles.push(st.title_cn);
           if (st.norm_title_cn) existingNormMap.set(st.norm_title_cn, st);
         }
+        if (eraMode !== 'all') {
+          for (const oldCn of OLD_CLASSIC_FAMOUS_CN) {
+            existingNormMap.set(normalizeCn(oldCn), true);
+          }
+        }
 
         const candTarget = strictDual ? (batchSize + 4) : batchSize;
         labelEl.textContent = 'Bước 1/2: Đang săn ứng viên Công Khống...';
-        showScrapeBanner('info', `🔍 Bước 1/2: Đang lùng ${candTarget} ứng viên từ 书单 Công Khống – Thụ Sủng Công trên Google Search...`);
+        showScrapeBanner('info', `🔍 Bước 1/2: Đang lùng ${candTarget} ứng viên từ 书单 Công Khống – Thụ Sủng Công (${eraMode === 'ultra_new' ? 'chỉ lấy 2025–2026' : (eraMode === 'recent' ? 'ưu tiên truyện mới 2023–2026' : 'mọi năm')})...`);
 
-        const s1Prompt = buildStage1Prompt(customReq, platforms, candTarget, existingTitles);
+        const s1Prompt = buildStage1Prompt(customReq, platforms, candTarget, existingTitles, eraMode);
         const s1Res    = await callGeminiWithSearch(s1Prompt);
         const s1Json   = extractFirstJson(s1Res.text);
         const rawList  = Array.isArray(s1Json?.recommendations) ? s1Json.recommendations : (Array.isArray(s1Json) ? s1Json : []);
@@ -1276,18 +1391,18 @@ Trả về DUY NHẤT JSON thuần theo cấu trúc:
         }
 
         // Bước 2: Thẩm định độc lập từng cuốn (chia cụm 3 cuốn song song trực tiếp từ trình duyệt -> cực nhanh & 0% timeout!)
-        const approved = [];
+        let approved = [];
         if (strictDual && preFiltered.length > 0) {
           const chunkSize = 3;
           for (let i = 0; i < preFiltered.length && approved.length < batchSize; i += chunkSize) {
             const slice = preFiltered.slice(i, i + chunkSize);
             const doneCount = Math.min(i + slice.length, preFiltered.length);
             labelEl.textContent = `Bước 2/2: Hậu kiểm 排雷 (${doneCount}/${preFiltered.length})...`;
-            showScrapeBanner('info', `🛡 Bước 2/2: Đang tra Google Search 排雷 kiểm chứng vai Công – Thụ & lọc sủng thụ trá hình (${doneCount}/${preFiltered.length} ứng viên, đã duyệt ${approved.length}/${batchSize})...`);
+            showScrapeBanner('info', `🛡 Bước 2/2: Đang tra web 排雷 kiểm chứng vai Công – Thụ, năm hoàn thành & lọc sủng thụ trá hình (${doneCount}/${preFiltered.length} ứng viên, đã duyệt ${approved.length}/${batchSize})...`);
 
             const tasks = slice.map(async (cand) => {
               try {
-                const p2 = buildSingleBookAuditPrompt(cand, customReq);
+                const p2 = buildSingleBookAuditPrompt(cand, customReq, eraMode);
                 const r2 = await callGeminiWithSearch(p2);
                 return { cand, audited: extractFirstJson(r2.text) };
               } catch (_) {
@@ -1317,6 +1432,12 @@ Trả về DUY NHẤT JSON thuần theo cấu trúc:
           approved.push(...preFiltered.slice(0, batchSize));
         }
 
+        // BƯỚC KHÓA NGÔN NGỮ: Nếu Search AI lỡ để sót chữ Trung trong summary/tags/vai nhân vật -> Tự động dịch sạch sang tiếng Việt 100%!
+        if (approved.length > 0) {
+          labelEl.textContent = 'Đang chuẩn hóa tiếng Việt 100%...';
+          approved = await ensureVietnameseCardFields(approved);
+        }
+
         // Lưu các truyện sạch vượt qua khiên vào Firestore
         let addedCount = 0;
         const baseNow = Date.now();
@@ -1331,6 +1452,9 @@ Trả về DUY NHẤT JSON thuần theo cấu trúc:
           const cpRoles  = (semeName || ukeName)
             ? `Công: ${semeName || 'Đang cập nhật'} × Thụ: ${ukeName || 'Đang cập nhật'}`
             : String(it.cp_roles || '').trim();
+          const normTags = String(it.tags || '').split(/[,，/]+/).map(cleanViTag).filter(Boolean).join(', ');
+          const pfVi     = translatePlatformVi(it.platform);
+          const finYear  = String(it.finish_year || '').trim();
 
           const docRef = await addDoc(collection(db, 'rec_stories'), {
             title_cn: tCn,
@@ -1339,16 +1463,17 @@ Trả về DUY NHẤT JSON thuần theo cấu trúc:
             author_cn: String(it.author_cn || '').trim(),
             norm_author_cn: normalizeCn(it.author_cn || ''),
             author_vi: String(it.author_vi || '').trim(),
-            platform: String(it.platform || 'Nguyên sang').trim(),
-            perspective: String(it.perspective || 'Chủ công / Thụ sủng công').trim(),
+            platform: pfVi,
+            finish_year: finYear,
+            perspective: String(it.perspective || 'Chủ công').replace(/\s*\([^)]*[\u4e00-\u9fff]+[^)]*\)/g, '').trim(),
             source_url: sanitizeUrl(it.source_url),
             seme_name: semeName,
             uke_name: ukeName,
             cp_roles: cpRoles,
             love_ratio: String(it.love_ratio || '90:10').trim(),
             gongkong_score: Math.max(85, Math.min(100, Number(it.gongkong_score || 92))),
-            status_text: String(it.status_text || 'Đã hoàn (已完结)').trim(),
-            tags: String(it.tags || '').trim(),
+            status_text: finYear ? `Đã hoàn (${finYear.replace(/^Hoàn\s*/i, '')})` : 'Đã hoàn',
+            tags: normTags,
             summary: String(it.summary || '').trim(),
             query_note: customReq || 'Auto: Thụ sủng công / Thụ truy công / Vạn nhân mê công',
             is_picked: false,
@@ -1440,7 +1565,8 @@ Trả về DUY NHẤT JSON thuần theo cấu trúc:
       elStoryList.innerHTML = filtered.map(item => {
         const isNew    = newlyAddedDocIds.has(item.docId);
         const isPicked = Boolean(item.is_picked);
-        const tagsArr  = String(item.tags || '').split(/[,，/]+/).map(s => s.trim()).filter(Boolean);
+        const tagsArr  = String(item.tags || '').split(/[,，/]+/).map(cleanViTag).filter(Boolean);
+        const pfDisplay = translatePlatformVi(item.platform);
         const qOrigin  = 'https://www.google.com/search?q=' + encodeURIComponent(`《${item.title_cn}》 ${item.author_cn || ''} ${item.platform || ''}`);
         const qPailei  = 'https://www.google.com/search?q=' + encodeURIComponent(`"${item.title_cn}" "${item.author_cn || ''}" 排雷 攻控 受宠攻`);
         const qRawTxt  = 'https://www.google.com/search?q=' + encodeURIComponent(`"${item.title_cn}" "${item.author_cn || ''}" txt 完结`);
@@ -1452,12 +1578,12 @@ Trả về DUY NHẤT JSON thuần theo cấu trúc:
           <article class="rec-story-card ${isNew ? 'is-new' : ''} ${isPicked ? 'is-picked' : ''}" data-id="${escapeHtml(item.docId)}">
             <div class="rec-card-head">
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-                ${isNew ? `<span class="rbadge rbadge-new">✨ MỚI</span>` : ''}
+                ${isNew ? `<span class="rbadge rbadge-new">✨ VỪA CÀO</span>` : ''}
                 <span class="rec-title-cn">《${escapeHtml(item.title_cn)}》</span>
                 ${item.title_vi ? `<span class="rec-title-vi">— ${escapeHtml(item.title_vi)}</span>` : ''}
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                <span class="rbadge rbadge-pf">${escapeHtml(item.platform || 'Nguyên sang')}</span>
+                <span class="rbadge rbadge-pf">${escapeHtml(pfDisplay)}</span>
                 ${item.perspective ? `<span class="rbadge rbadge-pov">${escapeHtml(item.perspective)}</span>` : ''}
                 <span class="rbadge rbadge-love">💗 ${escapeHtml(item.love_ratio || '90:10')}</span>
                 <span class="rbadge rbadge-score">🛡 ${Number(item.gongkong_score || 90)}/100</span>
@@ -1468,12 +1594,12 @@ Trả về DUY NHẤT JSON thuần theo cấu trúc:
             <div style="font-size:0.86rem;color:#6b5560;margin-bottom:6px;">
               ✍️ Tác giả: <strong style="color:#2f1f28;">${escapeHtml(item.author_cn || 'Đang cập nhật')}</strong>
               ${item.author_vi ? `(${escapeHtml(item.author_vi)})` : ''}
-              • 📌 ${escapeHtml(item.status_text || 'Đã hoàn (已完结)')}
+              • 📌 ${escapeHtml(item.status_text || 'Đã hoàn')}
             </div>
 
             <div class="role-anchor-box">
-              <div class="role-pill-seme">👑 <strong>CÔNG (攻):</strong> ${escapeHtml(semeDisplay)}</div>
-              <div class="role-pill-uke">🙇 <strong>THỤ (受):</strong> ${escapeHtml(ukeDisplay)}</div>
+              <div class="role-pill-seme">👑 <strong>CÔNG:</strong> ${escapeHtml(semeDisplay)}</div>
+              <div class="role-pill-uke">🙇 <strong>THỤ:</strong> ${escapeHtml(ukeDisplay)}</div>
             </div>
 
             ${tagsArr.length ? `
