@@ -9,12 +9,23 @@ rules_version = '2';
 //       * anhnv.131013@gmail.com
 //       * anh.ntv@gmail.com
 //       * rockefeller1310@gmail.com
+//   - Trusted Rec-Truyen Collaborator (rec_* collections ONLY):
+//       * phamduynhadoan@gmail.com (plus dynamic whitelist in /rec_config/access.allowedEmails)
 //   - Readers browse, react, like, and comment without signing in (zero PII stored).
 //
 // Collection: /comments/{commentId}
-//Collection: /reactions/{targetKey}
+// Collection: /reactions/{targetKey}
 // Collection: /users/{userId}
 // Collection: /owner_analytics/{docId}  (STRICT OWNER-ONLY READ & WRITE — Private Growth Dashboard)
+// Collection: /rec_config/{docId}       (PRIVATE REC-TRUYEN CONFIG: 'keys' writable by RecMembers, 'access' & others owner-only)
+//   - /rec_config/keys: map of API keys & model settings (<= 15 fields, string/bool/int/timestamp/map)
+//   - /rec_config/access: { allowedEmails: list<string> (<= 50), updatedAt/updatedBy optional }
+// Collection: /rec_stories/{storyId}    (PRIVATE REC-TRUYEN DATABASE & SCAN REPORTS — RecMembers read/write)
+//   - Fields (<= 35 keys): title_cn, norm_title_cn, title_vi, author_cn, norm_author_cn, author_vi,
+//     platform, source_url, perspective, seme_name, uke_name, cp_roles, love_ratio, gongkong_score,
+//     status_text, tags, summary, audit_proof, query_note, is_picked, picked_by, is_blacklisted,
+//     blacklist_reason, scan_verdict, scan_report_json (up to ~250KB string or map), scanned_at,
+//     added_by, created_at, updated_at, etc.
 // ===============================================================
 
 service cloud.firestore {
@@ -40,6 +51,30 @@ service cloud.firestore {
              ];
     }
 
+    function isDynamicRecMember() {
+      let accessPath = /databases/$(database)/documents/rec_config/access;
+      return exists(accessPath) &&
+             ('allowedEmails' in get(accessPath).data) &&
+             (get(accessPath).data.allowedEmails is list) &&
+             (request.auth.token.email in get(accessPath).data.allowedEmails);
+    }
+
+    function isRecMember() {
+      return isAuthenticated() &&
+             'email' in request.auth.token &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email_verified == true &&
+             (
+               request.auth.token.email in [
+                 'anhnv.131013@gmail.com',
+                 'anh.ntv@gmail.com',
+                 'rockefeller1310@gmail.com',
+                 'phamduynhadoan@gmail.com'
+               ] ||
+               isDynamicRecMember()
+             );
+    }
+
     function hasRequiredFields(fields) {
       return request.resource.data.keys().hasAll(fields);
     }
@@ -52,6 +87,35 @@ service cloud.firestore {
       return data[field] is string &&
              data[field].size() >= minLen &&
              data[field].size() <= maxLen;
+    }
+
+    function isOptionalStringMax(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalBool(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is bool);
+    }
+
+    function isOptionalNumberOrString(data, field, maxStrLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             ((data[field] is int || data[field] is float) &&
+              data[field] >= -1000000 &&
+              data[field] <= 1000000000) ||
+             (data[field] is string && data[field].size() <= maxStrLen);
+    }
+
+    function isOptionalTimestampOrDateStr(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is timestamp) ||
+             (data[field] is int && data[field] >= 0) ||
+             (data[field] is string && data[field].size() <= 80);
     }
 
     // ===============================================================
@@ -306,6 +370,79 @@ service cloud.firestore {
     }
 
     // ===============================================================
+    // Domain Validators: /rec_config/{docId} & /rec_stories/{storyId}
+    // ===============================================================
+
+    function isValidRecKeysDoc(data) {
+      return data.keys().size() >= 1 &&
+             data.keys().size() <= 15 &&
+             isOptionalStringMax(data, 'geminiKey', 500) &&
+             isOptionalStringMax(data, 'geminiApiKey', 500) &&
+             isOptionalStringMax(data, 'openrouterKey', 500) &&
+             isOptionalStringMax(data, 'openRouterKey', 500) &&
+             isOptionalStringMax(data, 'openrouterApiKey', 500) &&
+             isOptionalStringMax(data, 'deepseekKey', 500) &&
+             isOptionalStringMax(data, 'geminiModel', 120) &&
+             isOptionalStringMax(data, 'openrouterModel', 120) &&
+             isOptionalStringMax(data, 'scanModel', 120) &&
+             isOptionalStringMax(data, 'updatedBy', 160) &&
+             isOptionalStringMax(data, 'updated_by', 160) &&
+             isOptionalTimestampOrDateStr(data, 'updatedAt') &&
+             isOptionalTimestampOrDateStr(data, 'updated_at');
+    }
+
+    function isValidRecAccessDoc(data) {
+      return data.keys().size() >= 1 &&
+             data.keys().size() <= 10 &&
+             (!('allowedEmails' in data) ||
+              (data.allowedEmails is list && data.allowedEmails.size() <= 50)) &&
+             isOptionalStringMax(data, 'updatedBy', 160) &&
+             isOptionalStringMax(data, 'updated_by', 160) &&
+             isOptionalTimestampOrDateStr(data, 'updatedAt') &&
+             isOptionalTimestampOrDateStr(data, 'updated_at');
+    }
+
+    function isValidRecStoryDoc(data) {
+      return data.keys().size() >= 1 &&
+             data.keys().size() <= 35 &&
+             isOptionalStringMax(data, 'title_cn', 500) &&
+             isOptionalStringMax(data, 'norm_title_cn', 500) &&
+             isOptionalStringMax(data, 'title_vi', 500) &&
+             isOptionalStringMax(data, 'author_cn', 300) &&
+             isOptionalStringMax(data, 'norm_author_cn', 300) &&
+             isOptionalStringMax(data, 'author_vi', 300) &&
+             isOptionalStringMax(data, 'platform', 120) &&
+             isOptionalStringMax(data, 'source_url', 2000) &&
+             isOptionalStringMax(data, 'perspective', 120) &&
+             isOptionalStringMax(data, 'seme_name', 300) &&
+             isOptionalStringMax(data, 'uke_name', 300) &&
+             isOptionalStringMax(data, 'cp_roles', 600) &&
+             isOptionalStringMax(data, 'love_ratio', 300) &&
+             isOptionalNumberOrString(data, 'gongkong_score', 120) &&
+             isOptionalStringMax(data, 'status_text', 300) &&
+             (!('tags' in data) ||
+              data.tags == null ||
+              (data.tags is list && data.tags.size() <= 80) ||
+              (data.tags is string && data.tags.size() <= 2000)) &&
+             isOptionalStringMax(data, 'summary', 20000) &&
+             isOptionalStringMax(data, 'audit_proof', 30000) &&
+             isOptionalStringMax(data, 'query_note', 10000) &&
+             isOptionalBool(data, 'is_picked') &&
+             isOptionalStringMax(data, 'picked_by', 200) &&
+             isOptionalBool(data, 'is_blacklisted') &&
+             isOptionalStringMax(data, 'blacklist_reason', 5000) &&
+             isOptionalStringMax(data, 'scan_verdict', 300) &&
+             (!('scan_report_json' in data) ||
+              data.scan_report_json == null ||
+              (data.scan_report_json is string && data.scan_report_json.size() <= 300000) ||
+              (data.scan_report_json is map && data.scan_report_json.keys().size() <= 60)) &&
+             isOptionalTimestampOrDateStr(data, 'scanned_at') &&
+             isOptionalStringMax(data, 'added_by', 200) &&
+             isOptionalTimestampOrDateStr(data, 'created_at') &&
+             isOptionalTimestampOrDateStr(data, 'updated_at');
+    }
+
+    // ===============================================================
     // Collection Rules
     // ===============================================================
 
@@ -333,6 +470,22 @@ service cloud.firestore {
     // Strict private owner analytics collection (ONLY verified owner emails can read or write)
     match /owner_analytics/{docId} {
       allow read, write: if isOwner();
+    }
+
+    // Private Rec-Truyen configuration ('keys' writable by RecMembers; 'access' & others STRICT OWNER-ONLY)
+    match /rec_config/{docId} {
+      allow read: if isRecMember();
+      allow create, update: if (docId == 'keys' && isRecMember() && isValidRecKeysDoc(request.resource.data)) ||
+                               (docId == 'access' && isOwner() && isValidRecAccessDoc(request.resource.data)) ||
+                               (docId != 'keys' && docId != 'access' && isOwner() && request.resource.data.keys().size() <= 20);
+      allow delete: if (docId == 'keys' && isRecMember()) || isOwner();
+    }
+
+    // Private Rec-Truyen story recommendations & landmine scan reports (ONLY verified RecMembers)
+    match /rec_stories/{storyId} {
+      allow read: if isRecMember();
+      allow create, update: if isRecMember() && isValidRecStoryDoc(request.resource.data);
+      allow delete: if isRecMember();
     }
 
     // Default deny for all other collections and paths

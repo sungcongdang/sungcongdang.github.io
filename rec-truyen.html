@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Trạm Săn &amp; Thẩm Định Truyện Sủng Công (Nội Bộ) · Công Khống Đảng</title>
+  <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css?v=6">
+  <style>
+    :root {
+      --rec-card: #ffffff;
+      --rec-border: #f1d3e1;
+      --rec-rose: #d63d76;
+      --rec-rose-soft: #fff0f6;
+      --rec-lav: #7c3aed;
+      --rec-lav-soft: #f5f0ff;
+      --rec-green: #0f766e;
+      --rec-green-soft: #ecfdf5;
+      --rec-amber: #b45309;
+      --rec-amber-soft: #fffbeb;
+      --rec-red: #dc2626;
+      --rec-red-soft: #fef2f2;
+    }
+
+    .lock-gate-card {
+      max-width: 580px;
+      margin: 32px auto;
+      background: linear-gradient(145deg, #fff8fb 0%, #f6f2ff 100%);
+      border: 2px solid #f0cde0;
+      border-radius: 22px;
+      padding: 34px 26px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(194, 59, 110, 0.11);
+    }
+    .lock-gate-icon { font-size: 3.1rem; margin-bottom: 10px; }
+
+    .rec-panel {
+      background: var(--rec-card);
+      border: 1.5px solid var(--rec-border);
+      border-radius: 20px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(214, 61, 118, 0.06);
+    }
+    .rec-panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .rec-panel-title {
+      font-family: 'Comfortaa', sans-serif;
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #3a1d2e;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .rec-input, .rec-select, .rec-textarea {
+      width: 100%;
+      padding: 9px 13px;
+      border: 1.5px solid #ead0de;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      color: #2f2027;
+      background: #fffdfd;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .rec-input:focus, .rec-select:focus, .rec-textarea:focus {
+      outline: none;
+      border-color: var(--rec-rose);
+      box-shadow: 0 0 0 3px rgba(214, 61, 118, 0.12);
+    }
+    .rec-textarea { min-height: 78px; resize: vertical; line-height: 1.55; }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 10px 0 14px;
+    }
+    .preset-chip {
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #fff5f9;
+      border: 1px solid #f4c8dc;
+      color: #b02e60;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .preset-chip:hover {
+      background: #ffe3ef;
+      transform: translateY(-1px);
+    }
+    .preset-chip.clear {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+
+    .shield-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: linear-gradient(135deg, #f3faf7 0%, #f5f3ff 100%);
+      border: 1.5px solid #c7eadb;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 0.87rem;
+      color: #1f4d3d;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .shield-notice input { margin-top: 3px; width: 16px; height: 16px; accent-color: #0f766e; }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pf-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.89rem;
+      font-weight: 700;
+      color: #4a3240;
+    }
+    .pf-checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .pf-checks input { accent-color: var(--rec-rose); width: 15px; height: 15px; }
+
+    .btn-primary-rec {
+      background: linear-gradient(135deg, #e11d74 0%, #9333ea 100%);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.94rem;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(225, 29, 116, 0.25);
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn-primary-rec:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary-rec:disabled { opacity: 0.65; cursor: wait; }
+
+    .btn-soft {
+      background: #fff5f9;
+      color: #b02e60;
+      border: 1.5px solid #f3c6da;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .btn-soft:hover { background: #ffe4f0; }
+    .btn-soft.lav { background: #f5f0ff; color: #6d28d9; border-color: #ddd0fa; }
+    .btn-soft.lav:hover { background: #ede4ff; }
+    .btn-soft.green { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .btn-soft.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+    .progress-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      font-size: 0.89rem;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    .progress-banner.info { display: block; background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e40af; }
+    .progress-banner.ok   { display: block; background: #ecfdf5; border: 1.5px solid #a7f3d0; color: #065f46; }
+    .progress-banner.err  { display: block; background: #fef2f2; border: 1.5px solid #fecaca; color: #991b1b; }
+
+    .rec-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 16px 0 14px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .story-cards-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .rec-story-card {
+      background: #fff;
+      border: 1.5px solid #f1d6e3;
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 5px 16px rgba(214, 61, 118, 0.05);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .rec-story-card.is-new {
+      border-color: #e11d74;
+      box-shadow: 0 0 0 2px rgba(225, 29, 116, 0.14), 0 8px 24px rgba(225, 29, 116, 0.10);
+    }
+    .rec-story-card.is-picked {
+      border-left: 5px solid #10b981;
+      background: #fcfffd;
+    }
+
+    .rec-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .rec-title-cn { font-size: 1.18rem; font-weight: 800; color: #2d1622; }
+    .rec-title-vi { font-size: 0.96rem; font-weight: 700; color: #c22968; }
+
+    .rbadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .rbadge-new { background: #e11d74; color: #fff; }
+    .rbadge-pf  { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .rbadge-pov { background: #f5f0ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+    .rbadge-love { background: #fff0f6; color: #be185d; border: 1px solid #fbcfe8; }
+    .rbadge-score { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .rbadge-warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .rbadge-bad  { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+    .role-anchor-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: linear-gradient(135deg, #fff7fb 0%, #f8f5ff 100%);
+      border: 1px solid #eed2e8;
+      border-radius: 13px;
+      padding: 10px 13px;
+      margin: 9px 0;
+      font-size: 0.87rem;
+    }
+    @media (max-width: 680px) {
+      .role-anchor-box { grid-template-columns: 1fr; }
+    }
+    .role-pill-seme {
+      color: #831843;
+      line-height: 1.45;
+    }
+    .role-pill-uke {
+      color: #4c1d95;
+      line-height: 1.45;
+    }
+
+    .tag-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .tag-mini {
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #faf3f7;
+      color: #6b4c5b;
+      border: 1px solid #f0dbe6;
+      padding: 2px 9px;
+      border-radius: 8px;
+    }
+
+    .rec-summary {
+      font-size: 0.92rem;
+      color: #35232c;
+      line-height: 1.62;
+      margin: 8px 0 12px;
+    }
+
+    .rec-card-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px dashed #eed5e2;
+      font-size: 0.8rem;
+      color: #7c6370;
+    }
+    .rec-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Modal Quét TXT & Xem Phiếu Dò Lôi */
+    .rec-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 14, 26, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1200;
+      padding: 16px;
+    }
+    .rec-modal-backdrop.open { display: flex; }
+    .rec-modal-card {
+      background: #fff;
+      border: 2px solid #f0cde0;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 880px;
+      max-height: 91vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      box-shadow: 0 24px 60px rgba(45, 16, 32, 0.28);
+    }
+    .rec-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid #f5e0ec;
+      margin-bottom: 14px;
+    }
+    .rec-modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) {
+      .rec-modal-grid { grid-template-columns: 1fr; }
+    }
+    .rec-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #6b4e5d;
+      margin-bottom: 4px;
+    }
+
+    .report-sheet {
+      background: #fffbfd;
+      border: 1.5px solid #efd2e1;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-top: 14px;
+      font-size: 0.91rem;
+      line-height: 1.62;
+      color: #2f1f28;
+    }
+    .report-item { margin-bottom: 10px; }
+    .report-item strong { color: #9d174d; }
+    .mine-ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+      color: #b91c1c;
+    }
+    .mine-ul li { margin-bottom: 5px; }
+
+    .role-verify-banner {
+      background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%);
+      border: 1.5px solid #e9c6df;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 10px 0;
+    }
+
+    .collapsible-body { display: none; margin-top: 12px; }
+    .collapsible-body.open { display: block; }
+
+    .spin-dot {
+      width: 15px;
+      height: 15px;
+      border: 2.5px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: recspin 0.75s linear infinite;
+      display: none;
+    }
+    .loading .spin-dot { display: inline-block; }
+    @keyframes recspin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero-card" style="padding:22px 24px;">
+      <div class="hero-badge">🔒 Trạm Nội Bộ Riêng Tư · Chỉ Chủ Nhà &amp; Nhã Đoan</div>
+      <h1 class="hero-title" style="font-size:1.62rem;">🛡 Máy Săn &amp; Thẩm Định Truyện Thụ Sủng Công (v4.0)</h1>
+      <p class="hero-sub">
+        Kho dùng chung thời gian thực trên Cloud Firebase cho <strong>Chị Chủ Nhà &amp; Nhã Đoan</strong> — tích hợp <strong>Khóa Định Vị Vai Công – Thụ (Role-Lock Anchor)</strong> chống lộn vai Kim chủ Thụ / Mỹ nhược Công, chấp nhận cả góc nhìn Chủ công &amp; Chủ thụ miễn <strong>Thụ khiết 100% &amp; yêu chiều Công hơn mạng</strong>.
+      </p>
+      <nav class="action-pills" style="margin-top:14px;justify-content:center;">
+        <a class="pill-btn" href="index.html">🏠 Về Thư Viện</a>
+        <button type="button" class="pill-btn lav" id="btnToggleSettings" style="display:none;cursor:pointer;">⚙️ Cài đặt API Key &amp; Quyền</button>
+        <button type="button" class="pill-btn" id="btnHeaderAuth" style="cursor:pointer;">🔑 Đăng nhập Google</button>
+      </nav>
+    </header>
+
+    <div id="topAuthNote" style="text-align:center;font-size:0.87rem;color:#b83b69;font-weight:700;margin:8px 0 12px;"></div>
+
+    <!-- CỔNG KHÓA BẢO MẬT (HIỆN VỚI MỌI NGƯỜI CHƯA ĐĂNG NHẬP ĐÚNG GMAIL ĐƯỢC CẤP QUYỀN) -->
+    <section id="gateLocked" class="lock-gate-card">
+      <div class="lock-gate-icon">🔐</div>
+      <h2 style="margin:0 0 8px;color:#3a1d2e;font-family:'Comfortaa',sans-serif;">Khu Vực Nội Bộ Đã Khóa</h2>
+      <p style="margin:0 0 18px;color:#6b5560;line-height:1.65;font-size:0.95rem;">
+        Trang công cụ cào đề cử &amp; quét lôi toàn văn <code>.TXT</code> này chỉ mở riêng cho <strong>Gmail Chủ nhà</strong> và <strong>Nhã Đoan</strong>.<br>
+        Người lạ dù có đường dẫn cũng không thể xem kho truyện hay sử dụng API.
+      </p>
+      <button type="button" class="btn-primary-rec" id="btnGateLogin">
+        🔑 Đăng nhập bằng Google để mở khóa
+      </button>
+      <div id="gateErrMsg" style="margin-top:12px;color:#dc2626;font-size:0.87rem;font-weight:700;"></div>
+    </section>
+
+    <!-- GIAO DIỆN CHÍNH (CHỈ HIỆN SAU KHI XÁC THỰC ĐÚNG GMAIL TRONG FIRESTORE) -->
+    <main id="appMain" style="display:none;">
+
+      <!-- BẢNG CÀI ĐẶT API KEY DÙNG CHUNG & QUẢN LÝ EMAIL (LƯU KÍN TRONG FIRESTORE /rec_config) -->
+      <section class="rec-panel" id="settingsPanel" style="display:none;">
+        <div class="rec-panel-head">
+          <h2 class="rec-panel-title">⚙️ Két Sắt API Key Dùng Chung &amp; Danh Sách Thành Viên</h2>
+          <button type="button" class="btn-soft" id="btnCloseSettings">Thu gọn ▲</button>
+        </div>
+        <p style="font-size:0.86rem;color:#6b5560;margin:0 0 12px;line-height:1.55;">
+          API Key được lưu trực tiếp trong két sắt bảo mật <code>/rec_config/keys</code> trên Google Firestore (<strong>không bao giờ nằm trong mã nguồn GitHub</strong>). Chỉ cần 1 người lưu là cả hai chị em dùng chung trên mọi máy tính / điện thoại!
+        </p>
+        <div class="rec-modal-grid">
+          <div class="rec-field">
+            <label for="inpGeminiKey">1. Google Gemini API Key (Bắt buộc cho nút Cào Google Search):</label>
+            <input type="password" id="inpGeminiKey" class="rec-input" placeholder="AIzaSy... (Lấy miễn phí tại aistudio.google.com/apikey)">
+          </div>
+          <div class="rec-field">
+            <label for="inpOpenRouterKey">2. OpenRouter API Key — DeepSeek V3.2 (Khuyên dùng khi Quét .TXT 18+ cao H):</label>
+            <input type="password" id="inpOpenRouterKey" class="rec-input" placeholder="sk-or-v1-... (Đọc xuyên 100% cảnh H Hải Đường không bị lọc)">
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+          <button type="button" class="btn-primary-rec" id="btnSaveKeys" style="padding:8px 18px;font-size:0.87rem;">💾 Lưu API Key dùng chung</button>
+          <button type="button" class="btn-soft lav" id="btnToggleShowKeys">👁 Hiện / Ẩn mã Key</button>
+          <span id="keySaveStatus" style="font-size:0.85rem;font-weight:700;color:#047857;"></span>
+        </div>
+
+        <!-- Quản lý thêm bạn bè (Chỉ hiện với Owner) -->
+        <div id="ownerAccessBox" style="display:none;margin-top:14px;padding-top:12px;border-top:1px dashed #ead0de;">
+          <label style="display:block;font-size:0.83rem;font-weight:800;color:#6d28d9;margin-bottom:5px;">
+            👑 Quản lý Gmail dùng chung (Đã cấp quyền cứng cho Chủ nhà &amp; <code>phamduynhadoan@gmail.com</code>; có thể thêm Gmail bạn khác cách nhau dấu phẩy):
+          </label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <input type="text" id="inpExtraEmails" class="rec-input" style="flex:1;min-width:240px;" placeholder="VD: banmoi1@gmail.com, banmoi2@gmail.com">
+            <button type="button" class="btn-soft lav" id="btnSaveEmails">💾 Cập nhật danh sách Gmail</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRẠM 1: CÀO & HẬU KIỂM ĐỀ CỬ 2 TẦNG (KHÔNG BAO GIỜ TIMEOUT) -->
+      <section class="rec-panel">
+        <div class="rec-panel-head">
+          <h2 class="rec-panel-title">⚡ Máy Cào &amp; Hậu Kiểm Đề Cử Chuẩn Hiến Pháp Sủng Công</h2>
+          <span id="apiReadyBadge" class="rbadge rbadge-warn">Đang kiểm tra API Key...</span>
+        </div>
+
+        <label style="display:block;font-size:0.86rem;font-weight:700;color:#5b4250;margin-bottom:6px;">
+          Yêu cầu gu cụ thể đợt cào này <span style="font-weight:400;color:#8a6e7b;">(Để trống = Auto săn Thụ sủng công / Thụ truy công / Vạn nhân mê công 70:30 → 100:0, đã hoàn 100%)</span>:
+        </label>
+        <textarea id="customReq" class="rec-textarea" placeholder="VD: mỹ nhược công cường thụ si tình sủng công (chấp nhận đùi giao/tố cổ), hoặc kim chủ thụ bao dưỡng nhưng quỳ lụy công, hoặc vạn nhân mê công tu la tràng..."></textarea>
+
+        <div class="preset-chips">
+          <span class="preset-chip" data-preset="Mỹ nhược công / bệnh nhược công × Cường thụ si tình đội công lên đầu (chấp nhận combo điểm manh tố cổ / đùi giao / công sinh tử không phản công)">+ Mỹ/Bệnh nhược công</span>
+          <span class="preset-chip" data-preset="Vạn nhân mê công, nhiều thụ tranh sủng tu la tràng (修罗场), thụ yêu công điên cuồng 100-0">+ Vạn nhân mê Tu la tràng</span>
+          <span class="preset-chip" data-preset="Thụ truy công, thụ đơn phương yêu thầm / trung khuyển si hán phục tùng công 100-0">+ Thụ truy công 100-0</span>
+          <span class="preset-chip" data-preset="Công chết trước hoặc tử độn, thụ hóa điên / hối hận đau đớn tột cùng / tuẫn tình vì công">+ Công tử độn thụ hóa điên</span>
+          <span class="preset-chip" data-preset="Hải Đường / Phế Văn cao H sủng công, thụ khiết si mê tự nguyện quỳ hầu hạ công, không phản công">+ Cao H Hải Đường/Phế Văn</span>
+          <span class="preset-chip" data-preset="Cổ trang / Tiên hiệp / Trùng tộc (Hùng tử công), thụ cường đại bảo vệ và sủng công vô điều kiện">+ Cổ trang / Trùng tộc</span>
+          <span class="preset-chip" data-preset="Khoái xuyên (Xuyên nhanh) vạn nhân mê công, mỗi thế giới thụ đều lụy công tận xương">+ Khoái xuyên sủng công</span>
+          <span class="preset-chip clear" data-clear="1">✕ Xóa ô yêu cầu (Về Auto)</span>
+        </div>
+
+        <label class="shield-notice">
+          <input type="checkbox" id="strictDual" checked>
+          <span>
+            <strong>Khiên Kép 2 Tầng Chống Nhầm Vai &amp; Chặn Sủng Thụ Trá Hình (Khuyên bật):</strong>
+            Tự động chạy tuần tự ngay trên trình duyệt (0% lỗi mạng/timeout): <strong>(1)</strong> Săn ứng viên từ 书单 <code>极端攻控 / 受宠攻吧</code> ➔ <strong>(2)</strong> Tra Google Search <code>排雷</code> từng cuốn một để <strong>xác định rõ Tên Công × Tên Thụ</strong>, duyệt cả góc nhìn Chủ công lẫn Chủ thụ si tình, nhưng <strong>chém thẳng tay</strong> truyện <em>Công chiều Thụ tác tinh (爹系攻宠受 / 舔狗攻 / 追妻)</em>, Hỗ/Phản công &amp; Tác giả Blacklist!
+          </span>
+        </label>
+
+        <div class="controls-row">
+          <div class="pf-checks">
+            <span>Nguồn:</span>
+            <label><input type="checkbox" class="pf-cb" value="jjwxc" checked> Tấn Giang (晋江)</label>
+            <label><input type="checkbox" class="pf-cb" value="changpei" checked> Trường Bội (长佩)</label>
+            <label><input type="checkbox" class="pf-cb" value="haitang" checked> Hải Đường (海棠)</label>
+            <label><input type="checkbox" class="pf-cb" value="feiwen" checked> Phế Văn (废文)</label>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <select id="batchSize" class="rec-select" style="width:auto;font-weight:700;">
+              <option value="4">4 truyện sạch / lần</option>
+              <option value="6" selected>6 truyện sạch / lần</option>
+              <option value="8">8 truyện sạch / lần</option>
+            </select>
+            <button type="button" id="btnScrape" class="btn-primary-rec">
+              <span class="spin-dot"></span>
+              <span class="btn-label">⚡ Cào &amp; Hậu Kiểm Ngay</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="scrapeBanner" class="progress-banner"></div>
+      </section>
+
+      <!-- THANH CÔNG CỤ LỌC KHO CHUNG & NÚT QUÉT FILE .TXT ĐỘC LẬP -->
+      <div class="rec-toolbar">
+        <div style="font-size:0.92rem;color:#5b4250;font-weight:700;">
+          📚 Kho sạch dùng chung: <strong id="statCleanCount" style="color:#d63d76;font-size:1.08rem;">0</strong> bộ
+          • 🚫 Sổ Đen vĩnh viễn: <strong id="statBlCount" style="color:#dc2626;">0</strong> bộ
+        </div>
+        <div class="filter-group">
+          <input type="text" id="inpSearch" class="rec-input" placeholder="Tìm tên Trung, Việt, tác giả, Công/Thụ, tag..." style="width:230px;">
+          <select id="selPlatform" class="rec-select" style="width:auto;">
+            <option value="">Tất cả nguồn</option>
+            <option value="Tấn Giang">Tấn Giang</option>
+            <option value="Trường Bội">Trường Bội</option>
+            <option value="Hải Đường">Hải Đường</option>
+            <option value="Phế Văn">Phế Văn</option>
+            <option value="File TXT">File TXT tải lên</option>
+          </select>
+          <select id="selStatus" class="rec-select" style="width:auto;">
+            <option value="">Mọi trạng thái</option>
+            <option value="unpicked">Chưa lấy Raw</option>
+            <option value="picked">Đã lấy Raw</option>
+            <option value="scanned_ok">Đã quét TXT: Đạt 100%</option>
+          </select>
+          <button type="button" class="btn-soft lav" id="btnOpenStandaloneTxt">🔬 Quét Lôi File .TXT Bất Kỳ</button>
+          <button type="button" class="btn-soft green" id="btnExportCsv">⬇ Xuất Excel (.CSV)</button>
+        </div>
+      </div>
+
+      <!-- DANH SÁCH THẺ TRUYỆN ĐỒNG BỘ REAL-TIME -->
+      <section id="storyList" class="story-cards-list">
+        <div class="rec-panel" style="text-align:center;color:#847078;padding:40px 20px;">
+          Đang tải kho truyện dùng chung từ Cloud Firestore...
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL QUÉT LÔI CHUYÊN SÂU FILE .TXT (CÓ BƯỚC KHÓA VAI CÔNG - THỤ CHỐNG NHẦM LẪN 100%) -->
+  <div id="txtModal" class="rec-modal-backdrop">
+    <div class="rec-modal-card">
+      <div class="rec-modal-head">
+        <h2 id="modalHeading" style="margin:0;font-size:1.12rem;color:#3a1d2e;font-family:'Comfortaa',sans-serif;">
+          🔬 Trạm Quét Lôi Toàn Văn .TXT (Khóa Vai Công – Thụ + 10 Thiết Luật Vòng 0)
+        </h2>
+        <button type="button" class="btn-soft" id="btnCloseModal">✕ Đóng</button>
+      </div>
+
+      <div id="modalFormWrap">
+        <div style="background:#fdf4f8;border:1px solid #f3cde0;border-radius:12px;padding:10px 13px;font-size:0.84rem;color:#5b3b4c;margin-bottom:12px;line-height:1.55;">
+          💡 <strong>Cơ chế mới chống lộn vai Công – Thụ 100%:</strong>
+          Nếu chị / bạn Đoan chưa biết tên Công – Thụ, bấm <strong>"🔍 Tự nhận diện &amp; Kiểm tra vai Công – Thụ trước"</strong> để AI đọc văn án + các cảnh giường chiếu xác định rõ <em>Ai là người đút vào / nằm trên (CÔNG)</em> và <em>Ai là người nằm dưới / chịu xâm nhập (THỤ)</em> (không bị đánh lừa bởi mô-típ Kim chủ cường thụ × Mỹ nhược công!). Sau khi chốt đúng tên 2 người (hoặc chọn Đổi ngược 1 chạm), hệ thống mới quét 100% cảnh 18+ và 10 Thiết Luật!
+        </div>
+
+        <input type="hidden" id="scanDocId" value="">
+        <div class="rec-field" style="margin-bottom:11px;">
+          <label for="txtFileInput">1. Chọn file truyện <code>.txt</code> (Raw tiếng Trung UTF-8 / GBK / GB18030 hoặc bản Convert QT / tiếng Việt):</label>
+          <input type="file" id="txtFileInput" class="rec-input" accept=".txt,text/plain">
+        </div>
+
+        <div class="rec-modal-grid">
+          <div class="rec-field">
+            <label for="scanTitleCn">Tên truyện:</label>
+            <input type="text" id="scanTitleCn" class="rec-input" placeholder="Tự lấy từ thẻ hoặc tên file .txt">
+          </div>
+          <div class="rec-field">
+            <label for="scanAuthorCn">Tên tác giả (để soi Blacklist tác giả mìn):</label>
+            <input type="text" id="scanAuthorCn" class="rec-input" placeholder="VD: 边路">
+          </div>
+          <div class="rec-field">
+            <label for="scanSemeName" style="color:#be185d;">👑 Tên CÔNG CHÍNH (Người ở vị thế Công / lỗ nguyên khiết 100%):</label>
+            <input type="text" id="scanSemeName" class="rec-input" placeholder="Điền tên Công (hoặc bấm nút Tự nhận diện bên dưới)">
+          </div>
+          <div class="rec-field">
+            <label for="scanUkeName" style="color:#6d28d9;">🙇 Tên THỤ CHÍNH (Người yêu chiều Công / nằm dưới):</label>
+            <input type="text" id="scanUkeName" class="rec-input" placeholder="Điền tên Thụ (hoặc để trống nếu NP nhiều Thụ)">
+          </div>
+        </div>
+
+        <div id="roleDetectBox" class="role-verify-banner" style="display:none;"></div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+          <button type="button" class="btn-soft lav" id="btnAutoDetectRoles">
+            🔍 Bước 1 (Khuyên dùng): Tự nhận diện Vai Công – Thụ từ file .TXT
+          </button>
+          <button type="button" class="btn-soft" id="btnSwapRoles" title="Đảo nhanh tên Công và Thụ nếu thấy ngược">
+            ⇄ Đảo ngược Công ↔ Thụ
+          </button>
+          <label id="saveNewWrap" style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:700;color:#4a3240;margin-left:auto;cursor:pointer;">
+            <input type="checkbox" id="scanSaveNew" checked style="accent-color:#d63d76;width:15px;height:15px;">
+            <span>Lưu truyện &amp; phiếu dò lôi vào kho chung</span>
+          </label>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button type="button" class="btn-primary-rec" id="btnRunFullTxtScan">
+            <span class="spin-dot"></span>
+            <span class="btn-label">🚀 Quét Toàn Văn 100% Theo Vai Đã Khóa</span>
+          </button>
+          <span id="txtProgressMsg" style="font-size:0.86rem;font-weight:700;color:#6d28d9;"></span>
+        </div>
+      </div>
+
+      <div id="txtReportOut"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, query, orderBy, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+
+    // =========================================================================
+    // 1. CẤU HÌNH FIREBASE & DANH SÁCH THÀNH VIÊN CỐ ĐỊNH
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyCPp57c4DvJqmCnJTqHj5a_9xrrjZSVcWI',
+      authDomain: 'sung-cong-dang-web.firebaseapp.com',
+      projectId: 'sung-cong-dang-web',
+      messagingSenderId: '534678048350'
+    };
+
+    const OWNER_EMAILS = [
+      'anhnv.131013@gmail.com',
+      'anh.ntv@gmail.com',
+      'rockefeller1310@gmail.com'
+    ];
+    const CORE_MEMBER_EMAILS = [
+      ...OWNER_EMAILS,
+      'phamduynhadoan@gmail.com'
+    ];
+
+    const app  = initializeApp(FIREBASE_CONFIG);
+    const db   = getFirestore(app);
+    const auth = getAuth(app);
+
+    let currentUser = null;
+    let isOwnerUser = false;
+    let sharedKeys  = { geminiKey: '', openrouterKey: '' };
+    let allStories  = [];
+    let newlyAddedDocIds = new Set();
+    let unsubStories = null;
+    let cachedDecodedTxt = { fileName: '', text: '', preScan: null };
+
+    // =========================================================================
+    // 2. BỘ LỌC CỨNG BLACKLIST TÁC GIẢ & TỪ ĐIỂN 10 THIẾT LUẬT VÒNG 0 (CHUẨN SỦNG CÔNG ĐẢNG)
+    // =========================================================================
+    const AUTHOR_BLACKLIST_RE = /(巫哲|水千丞|淮上|非天夜翔|墨香铜臭|西子绪|稚楚|吴梦准|漫漫何其多|卡比丘|priest|珵焉|麦香鸡呢|回南雀|潭石|麟潜|千十九|金刚圈|vu triết|thủy thiên thừa|hoài thượng|phi thiên dạ tường|mặc hương đồng khứu|tây tử tự|trĩ sở|ngô mộng chuẩn|mạn mạn hà kỳ đa|ca bỉ khâu)/i;
+
+    // LƯU Ý QUAN TRỌNG: KHÔNG chặn `主受` (Chủ thụ) vì Chủ thụ mà Thụ khiết 100% + Thụ yêu/sủng Công hơn vẫn ĐẠT CHUẨN!
+    // Chỉ chặn cứng Sủng thụ (`攻宠受`, `爹系攻宠`, `追妻火葬场`, `舔狗攻`, `反攻`, `互攻`, `受非处`)
+    const HARD_SHOUKONG_MINE_RE = /(攻宠受|爹系攻宠|极度宠受|宠溺受|宠妻狂魔|追妻火葬场|舔狗攻|卑微攻|妻管严|怕老婆|工资卡上交|被惯坏的.*受|受控必入|偏受|攻控避雷|虐攻不虐受|反攻|互攻|上下不分|受非处|菊不洁|烂菊|công sủng thụ|công cưng chiều thụ|chiều hư thụ|truy thê hỏa táng tràng|liếm cẩu công|sợ vợ|nộp thẻ lương|\bphản công\b|\bhỗ công\b|thụ bất khiết|lạn cúc)/i;
+
+    function checkHardLandmine(titleCn, authorCn, tags, summary, cpRoles, customReq) {
+      if (authorCn && AUTHOR_BLACKLIST_RE.test(authorCn)) {
+        const m = authorCn.match(AUTHOR_BLACKLIST_RE);
+        return `Tác giả nằm trong Blacklist thiên thụ / ngược công / hỗ công (${m[0]})`;
+      }
+      const combined = `${titleCn} | ${tags} | ${cpRoles} | ${summary}`;
+      const m = combined.match(HARD_SHOUKONG_MINE_RE);
+      if (m) {
+        const kw = m[0];
+        const negRe = new RegExp(`(không|vô|cấm|0%|无|非|不|拒绝)\\s*${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
+        if (!negRe.test(combined) && !/sủng thụ/i.test(customReq || '')) {
+          return `Phát hiện dấu hiệu mìn Sủng thụ / Phản-Hỗ công / Bất khiết (${kw})`;
+        }
+      }
+      return null;
+    }
+
+    function normalizeCn(str) {
+      return String(str || '')
+        .trim()
+        .replace(/[《》〈〉「」『』【】\[\]\(\)（）\s\p{P}]+/gu, '')
+        .toLowerCase();
+    }
+
+    function cleanBookTitleCn(str) {
+      return String(str || '')
+        .trim()
+        .replace(/^[《「『【\s]+|[》」』】\s]+$/gu, '')
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function sanitizeUrl(u) {
+      const s = String(u || '').trim();
+      if (!/^https?:\/\//i.test(s)) return '';
+      if (s.includes('vertexaisearch.cloud.google.com/grounding-api-redirect')) return '';
+      return s;
+    }
+
+    // =========================================================================
+    // 3. XÁC THỰC GOOGLE & KẾT NỐI FIRESTORE REAL-TIME
+    // =========================================================================
+    const elGateLocked    = document.getElementById('gateLocked');
+    const elAppMain       = document.getElementById('appMain');
+    const elGateErr       = document.getElementById('gateErrMsg');
+    const elTopNote       = document.getElementById('topAuthNote');
+    const elBtnHeaderAuth = document.getElementById('btnHeaderAuth');
+    const elBtnSettings   = document.getElementById('btnToggleSettings');
+    const elSettingsPanel = document.getElementById('settingsPanel');
+    const elApiBadge      = document.getElementById('apiReadyBadge');
+
+    async function handleGoogleLogin() {
+      elGateErr.textContent = '';
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        elGateErr.textContent = 'Đăng nhập chưa hoàn tất: ' + (err.message || err);
+      }
+    }
+
+    document.getElementById('btnGateLogin').addEventListener('click', handleGoogleLogin);
+    elBtnHeaderAuth.addEventListener('click', async () => {
+      if (currentUser) {
+        await signOut(auth);
+      } else {
+        await handleGoogleLogin();
+      }
+    });
+
+    elBtnSettings.addEventListener('click', () => {
+      elSettingsPanel.style.display = elSettingsPanel.style.display === 'none' ? 'block' : 'none';
+    });
+    document.getElementById('btnCloseSettings').addEventListener('click', () => {
+      elSettingsPanel.style.display = 'none';
+    });
+
+    document.getElementById('btnToggleShowKeys').addEventListener('click', () => {
+      const i1 = document.getElementById('inpGeminiKey');
+      const i2 = document.getElementById('inpOpenRouterKey');
+      const nextType = i1.type === 'password' ? 'text' : 'password';
+      i1.type = nextType;
+      i2.type = nextType;
+    });
+
+    function refreshApiBadge() {
+      const hasGem = Boolean(sharedKeys.geminiKey);
+      const hasOr  = Boolean(sharedKeys.openrouterKey);
+      if (hasGem && hasOr) {
+        elApiBadge.className = 'rbadge rbadge-score';
+        elApiBadge.textContent = '✓ Đã sẵn sàng: Gemini Search + DeepSeek V3.2 (18+)';
+      } else if (hasGem) {
+        elApiBadge.className = 'rbadge rbadge-score';
+        elApiBadge.textContent = '✓ Đã có Gemini Key (Có thể thêm OpenRouter cho TXT 18+)';
+      } else {
+        elApiBadge.className = 'rbadge rbadge-bad';
+        elApiBadge.textContent = '⚠ Chưa điền Gemini API Key — Bấm Cài đặt để nhập 1 lần';
+        elSettingsPanel.style.display = 'block';
+      }
+    }
+
+    async function loadSharedConfig() {
+      const keysSnap = await getDoc(doc(db, 'rec_config', 'keys'));
+      if (keysSnap.exists()) {
+        const d = keysSnap.data();
+        sharedKeys.geminiKey     = String(d.geminiKey || '').trim();
+        sharedKeys.openrouterKey = String(d.openrouterKey || '').trim();
+        document.getElementById('inpGeminiKey').value     = sharedKeys.geminiKey;
+        document.getElementById('inpOpenRouterKey').value = sharedKeys.openrouterKey;
+      }
+      refreshApiBadge();
+
+      if (isOwnerUser) {
+        document.getElementById('ownerAccessBox').style.display = 'block';
+        const accSnap = await getDoc(doc(db, 'rec_config', 'access'));
+        if (accSnap.exists() && Array.isArray(accSnap.data().allowedEmails)) {
+          const extras = accSnap.data().allowedEmails.filter(e => !CORE_MEMBER_EMAILS.includes(e));
+          document.getElementById('inpExtraEmails').value = extras.join(', ');
+        }
+      } else {
+        document.getElementById('ownerAccessBox').style.display = 'none';
+      }
+    }
+
+    document.getElementById('btnSaveKeys').addEventListener('click', async () => {
+      const gk = document.getElementById('inpGeminiKey').value.trim();
+      const ok = document.getElementById('inpOpenRouterKey').value.trim();
+      const st = document.getElementById('keySaveStatus');
+      st.textContent = 'Đang lưu...';
+      try {
+        await setDoc(doc(db, 'rec_config', 'keys'), {
+          geminiKey: gk,
+          openrouterKey: ok,
+          updatedBy: currentUser.email,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        sharedKeys.geminiKey = gk;
+        sharedKeys.openrouterKey = ok;
+        refreshApiBadge();
+        st.textContent = '✓ Đã lưu vào Két sắt dùng chung!';
+        setTimeout(() => { st.textContent = ''; }, 3000);
+      } catch (err) {
+        st.textContent = '✕ Lỗi lưu Key: ' + err.message;
+      }
+    });
+
+    document.getElementById('btnSaveEmails').addEventListener('click', async () => {
+      if (!isOwnerUser) return;
+      const raw = document.getElementById('inpExtraEmails').value;
+      const parsed = raw.split(/[,;\s]+/).map(s => s.trim().toLowerCase()).filter(s => s.includes('@'));
+      const fullList = Array.from(new Set([...CORE_MEMBER_EMAILS, ...parsed]));
+      try {
+        await setDoc(doc(db, 'rec_config', 'access'), {
+          allowedEmails: fullList,
+          updatedAt: serverTimestamp()
+        });
+        alert('Đã cập nhật danh sách Gmail dùng chung (' + fullList.length + ' tài khoản)!');
+      } catch (err) {
+        alert('Lỗi lưu danh sách Gmail: ' + err.message);
+      }
+    });
+
+    function subscribeStories() {
+      if (unsubStories) unsubStories();
+      const q = query(collection(db, 'rec_stories'), orderBy('created_at', 'desc'));
+      unsubStories = onSnapshot(q, (snap) => {
+        const items = [];
+        snap.forEach(d => items.push({ docId: d.id, ...d.data() }));
+        allStories = items;
+        renderStories();
+      }, (err) => {
+        document.getElementById('storyList').innerHTML =
+          `<div class="rec-panel" style="color:#b91c1c;text-align:center;">Không có quyền truy cập kho dữ liệu: ${escapeHtml(err.message)}</div>`;
+      });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        isOwnerUser = false;
+        if (unsubStories) { unsubStories(); unsubStories = null; }
+        elGateLocked.style.display = 'block';
+        elAppMain.style.display    = 'none';
+        elBtnSettings.style.display = 'none';
+        elBtnHeaderAuth.textContent = '🔑 Đăng nhập Google';
+        elTopNote.textContent = '';
+        return;
+      }
+
+      const email = (user.email || '').toLowerCase();
+      isOwnerUser = OWNER_EMAILS.includes(email);
+
+      // Kiểm tra quyền truy cập thực tế vào Firestore /rec_config/keys
+      try {
+        currentUser = user;
+        await loadSharedConfig();
+        elGateLocked.style.display  = 'none';
+        elAppMain.style.display     = 'block';
+        elBtnSettings.style.display = 'inline-flex';
+        elBtnHeaderAuth.textContent = `🚪 Đăng xuất (${email.split('@')[0]})`;
+        elTopNote.textContent       = `✨ Xin chào ${user.displayName || email} (${isOwnerUser ? 'Chủ nhà' : 'Thành viên nội bộ'}) — Kho dữ liệu đang đồng bộ thời gian thực!`;
+        subscribeStories();
+      } catch (permErr) {
+        await signOut(auth);
+        elGateErr.textContent = `Tài khoản "${email}" không nằm trong danh sách nội bộ được cấp quyền (Chỉ dành riêng cho Chủ nhà & Nhã Đoan).`;
+      }
+    });
+
+    // =========================================================================
+    // 4. GIAO TIẾP TRỰC TIẾP GEMINI API (GOOGLE SEARCH) & OPENROUTER DEEPSEEK V3.2
+    // =========================================================================
+    function extractFirstJson(text) {
+      const t = String(text || '').trim();
+      if (!t) return null;
+      try { return JSON.parse(t); } catch (_) {}
+      const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fence) {
+        try { return JSON.parse(fence[1].trim()); } catch (_) {}
+      }
+      const firstObj = t.indexOf('{');
+      const lastObj  = t.lastIndexOf('}');
+      if (firstObj !== -1 && lastObj > firstObj) {
+        try { return JSON.parse(t.slice(firstObj, lastObj + 1)); } catch (_) {}
+      }
+      return null;
+    }
+
+    async function callGeminiWithSearch(promptText) {
+      const key = sharedKeys.geminiKey;
+      if (!key) throw new Error('Chưa điền Gemini API Key trong mục ⚙️ Cài đặt!');
+
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+      let lastErr = '';
+      for (const mdl of models) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(key)}`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: promptText }] }],
+            tools: [{ google_search: {} }],
+            generationConfig: { temperature: 0.15 }
+          })
+        });
+        const raw = await resp.text();
+        let data = null;
+        try { data = JSON.parse(raw); } catch (_) {}
+        if (resp.ok && data && data.candidates && data.candidates[0]?.content?.parts) {
+          const out = data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim();
+          if (out) return { text: out, model: mdl };
+        }
+        lastErr = data?.error?.message || `HTTP ${resp.status}`;
+      }
+      throw new Error('Lỗi Gemini Search API: ' + lastErr);
+    }
+
+    async function callDeepAuditorLLM(sysPrompt, userPrompt) {
+      // Ưu tiên 1: OpenRouter DeepSeek V3.2 (Không bị bộ lọc nhạy cảm 18+ chặn cảnh H Hải Đường/Phế Văn)
+      if (sharedKeys.openrouterKey) {
+        const orModels = ['deepseek/deepseek-v3.2', 'deepseek/deepseek-chat-v3-0324', 'deepseek/deepseek-chat'];
+        for (const m of orModels) {
+          try {
+            const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Authorization': 'Bearer ' + sharedKeys.openrouterKey,
+                'Content-Type': 'application/json',
+                'HTTP-Referer': 'https://sungcongdang.github.io',
+                'X-Title': 'SungCongDang_Internal_RecScanner'
+              },
+              body: JSON.stringify({
+                model: m,
+                temperature: 0.0,
+                messages: [
+                  { role: 'system', content: sysPrompt },
+                  { role: 'user', content: userPrompt }
+                ]
+              })
+            });
+            const data = await resp.json();
+            const content = data?.choices?.[0]?.message?.content;
+            if (resp.ok && content) {
+              return { text: content, engine: m };
+            }
+          } catch (_) {}
+        }
+      }
+
+      // Ưu tiên 2: Gemini 2.5 Flash với BLOCK_NONE
+      if (!sharedKeys.geminiKey) {
+        throw new Error('Vui lòng nhập Gemini API Key hoặc OpenRouter API Key ở mục ⚙️ Cài đặt!');
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(sharedKeys.geminiKey)}`;
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          generationConfig: { temperature: 0.0, responseMimeType: 'application/json' },
+          safetySettings: [
+            { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+            { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+            { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+            { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' }
+          ]
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+      }
+      if (data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason === 'PROHIBITED_CONTENT') {
+        throw new Error('Truyện có từ ngữ 18+ quá nặng bị Google Gemini chặn kiểm duyệt — Chị hãy dán thêm OpenRouter Key (DeepSeek V3.2) vào mục ⚙️ Cài đặt để đọc xuyên 100% cảnh H nhé!');
+      }
+      const out = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+      if (!out) throw new Error('Gemini trả về kết quả rỗng.');
+      return { text: out, engine: 'gemini-2.5-flash' };
+    }
+
+    // =========================================================================
+    // 5. ĐỘNG CƠ CÀO & HẬU KIỂM 2 TẦNG CHỐNG NHẦM VAI CÔNG – THỤ (CHẠY TỪNG BƯỚC TRÊN CLIENT)
+    // =========================================================================
+    const elCustomReq = document.getElementById('customReq');
+    const elBtnScrape = document.getElementById('btnScrape');
+    const elBanner    = document.getElementById('scrapeBanner');
+
+    function showScrapeBanner(type, msg) {
+      elBanner.className = 'progress-banner ' + type;
+      elBanner.textContent = msg;
+    }
+
+    document.querySelectorAll('.preset-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        if (chip.dataset.clear) {
+          elCustomReq.value = '';
+          elCustomReq.focus();
+          return;
+        }
+        const p = chip.dataset.preset || '';
+        const cur = elCustomReq.value.trim();
+        elCustomReq.value = cur ? `${cur}; ${p}` : p;
+        elCustomReq.focus();
+      });
+    });
+
+    function buildStage1Prompt(customReq, platforms, candidateCount, excludedTitles) {
+      const pfMap = {
+        jjwxc: 'Tấn Giang (晋江文学城 jjwxc.net)',
+        changpei: 'Trường Bội (长佩文学 gongzicp.com)',
+        haitang: 'Hải Đường (海棠文学城 / Long Mã)',
+        feiwen: 'Phế Văn (废文网 sosad.fun)'
+      };
+      const pfNames = platforms.map(k => pfMap[k]).filter(Boolean);
+      const pfStr = pfNames.length ? pfNames.join(', ') : Object.values(pfMap).join(', ');
+      const exBlock = excludedTitles.length
+        ? `\nCẤM TRÙNG LẶP TUYỆT ĐỐI với ${excludedTitles.length} truyện đã có trong kho sau:\n[${excludedTitles.slice(0, 220).join(' | ')}]\n`
+        : '';
+      const reqBlock = customReq
+        ? `\n🔥 YÊU CẦU GU CỤ THỂ (ƯU TIÊN SỐ 1): "${customReq}"`
+        : `\n🔥 CHẾ ĐỘ MẶC ĐỊNH: Ưu tiên các bộ Thụ sủng công / Thụ truy công / Mỹ cường sủng công / Vạn nhân mê công (cán cân tình cảm Thụ yêu Công 75:25 đến 100:0).`;
+
+      return `Bạn là Tổng Biên Tập Tuyển Truyện cho nhà **Công Khống Đảng – Sủng Công Đảng** (极端攻控 / 受宠攻党).
+Hãy dùng Google Search tìm từ các 书单 uy tín của cộng đồng Sủng Công / Công Khống (Douban 攻控组, Tieba 受宠攻吧/攻控吧, Zhihu 受宠攻推文, Weibo 受宠攻/受追攻书单) để lấy ra **${candidateCount} bộ tiểu thuyết đam mỹ nguyên sang tiếng Trung CÓ THẬT 100% và ĐÃ HOÀN THÀNH (已完结)**.
+
+HIẾN PHÁP SỦNG CÔNG CỐT LÕI (ĐỌC KỸ ĐỂ KHÔNG LỘN VAI & KHÔNG LẤY NHẦM SỦNG THỤ):
+1. **PHÂN BIỆT RẠCH RÒI GÓC NHÌN vs AI SỦNG AI:**
+   - Truyện gắn mác \`主攻\` (Chủ công) NHƯNG thực chất Công đi cưng chiều, dỗ dành, cung phụng một Thụ kiêu ngạo đỏng đảnh (\`攻宠受\`, \`爹系攻宠作精受\`, \`追妻火葬场\`, \`舔狗攻\`, \`宠妻\`, truyện của 巫哲, 水千丞, 卡比丘, 稚楚, 淮上...) -> **LÀ ĐẠI LÔI SỦNG THỤ, CẤM TUYỆT ĐỐI!**
+   - Ngược lại: Truyện góc nhìn **Chủ công (\`主攻\`) HOẶC Chủ thụ (\`主受\`) ĐỀU ĐƯỢC CHẤP NHẬN** miễn là **Thụ khiết 100% và Thụ yêu / si mê / chiều chuộng / hy sinh cho Công nhiều hơn rõ rệt (70:30 -> 100:0)**!
+2. **CHỐNG NHẦM VAI CÔNG – THỤ:**
+   - Trong mô-típ *Mỹ nhược công × Cường thụ / Kim chủ thụ*: Người đẹp mảnh mai, bệnh yếu hoặc được Thụ bồng bế/cưng chiều như bảo vật chính là **CÔNG (攻 — người nằm trên / lỗ nguyên khiết 100%)**, còn kẻ quyền lực si tình quỳ dưới chân chính là **THỤ (受)**. Phải xác định đúng 100% tên ai là Công, tên ai là Thụ!
+   - Combo Điểm Manh hệ Nhược công (\`弱攻 / 美弱攻\`): \`tố cổ / đùi giao (素股/腿交)\`, \`công sinh tử (攻生子 không bị đút vào lỗ)\`, Thụ bế Công, gọi Công là bảo bối/lão bà... hoàn toàn ĐẠT CHUẨN 100% miễn **0% phản công / 0% hỗ công (không ai đút vào lỗ của Công)**.
+3. Nguồn: ${pfStr}. Trạng thái: ĐÃ HOÀN (\`已完结\`). Không phản công, không hỗ công, Thụ song khiết 100%.${exBlock}${reqBlock}
+
+Trả về DUY NHẤT JSON thuần (không kèm lời dẫn ngoài JSON) theo cấu trúc:
+{
+  "recommendations": [
+    {
+      "title_cn": "Tên gốc tiếng Trung chính xác (không để dấu 《》)",
+      "title_vi": "Tên dịch / Hán Việt chuẩn",
+      "author_cn": "Tên tác giả tiếng Trung chính xác",
+      "author_vi": "Tên tác giả Hán Việt",
+      "platform": "Tấn Giang | Trường Bội | Hải Đường | Phế Văn",
+      "perspective": "Chủ công (主攻) | Chủ thụ sủng công (主受偏攻) | Đa góc nhìn",
+      "source_url": "URL trang gốc nếu tìm thấy chính xác, không đoán mò",
+      "seme_name": "Tên nhân vật CÔNG + thuộc tính (VD: Tạ Thanh Yến - Mỹ bệnh nhược kiêu ngạo công)",
+      "uke_name": "Tên nhân vật THỤ + thuộc tính (VD: Hoắc Trầm - Quyền thần điên phê trung khuyển thụ)",
+      "love_ratio": "VD: Thụ → Công 95:5",
+      "status_text": "Đã hoàn (已完结)",
+      "tags": "Chuỗi tag ngăn cách dấu phẩy",
+      "summary": "Tóm tắt 2-3 câu nêu rõ Thụ si mê, theo đuổi và chiều chuộng Công ra sao"
+    }
+  ]
+}`;
+    }
+
+    function buildSingleBookAuditPrompt(cand, customReq) {
+      const t = cand.title_cn || '';
+      const a = cand.author_cn || '';
+      const p = cand.platform || '';
+      const reqLine = customReq ? `Yêu cầu gu cụ thể: "${customReq}".` : 'Tiêu chuẩn: Thụ sủng công / Thụ truy công / Vạn nhân mê công (Thụ yêu Công >= 75:25), Thụ khiết 100%, Không phản/hỗ công.';
+
+      return `Bạn là **Thẩm Định Viên Dò Mìn Công Khống Cực Đoan (极端攻控排雷官)**.
+Hãy dùng Google Search tra cứu ĐÍCH DANH cuốn tiểu thuyết sau (ví dụ truy vấn: "${t}" "${a}" 排雷 OR 攻控 OR 受控 OR 受宠攻 OR 攻宠受):
+- Tên truyện: 《${t}》 — Tác giả: ${a} (${p})
+- Vai dự kiến từ Lượt 1: CÔNG = ${cand.seme_name || '?'} | THỤ = ${cand.uke_name || '?'}
+- ${reqLine}
+
+5 BƯỚC KIỂM ĐỊNH SINH TỬ (CHỐNG NHẦM VAI CÔNG – THỤ & CHẶN SỦNG THỤ TRÁ HÌNH):
+1. **Kiểm chứng Tồn tại & Đã hoàn:** Truyện 《${t}》 của ${a} có thật 100% và đã hoàn kết (\`完结\`) chưa? (Nếu AI bịa tên, râu ông nọ cắm cằm bà kia, hoặc chưa hoàn -> \`pass: false\`).
+2. **XÁC ĐỊNH CHÍNH XÁC AI LÀ CÔNG (攻) – AI LÀ THỤ (受):**
+   - Đối chiếu văn án gốc & review \`排雷\` để chốt đúng tên người làm CÔNG và người làm THỤ (Cấm tuyệt đối nhầm Cường thụ/Kim chủ thụ thành Công, hoặc nhầm Mỹ nhược công thành Thụ!).
+   - Nếu là Hỗ công (\`互攻\`), Phản công (\`反攻\`), Công bị đút vào lỗ, Vô CP hoặc Ngôn tình ngược nam -> \`pass: false\`!
+   - *(Lưu ý Điểm Manh hệ Nhược công: Nếu Công là mỹ nhược công có đùi giao/tố cổ \`素股/腿交\` hoặc \`攻生子\` mà lỗ của Công nguyên khiết 100% không bị đút vào + Thụ đội Công lên đầu -> ĐẠT CHUẨN 100%!)*.
+3. **GÓC NHÌN vs CÁN CÂN TÌNH CẢM (QUAN TRỌNG NHẤT):**
+   - Góc nhìn \`主攻\` hay \`主受\` **ĐỀU ĐƯỢC DUYỆT** nếu xác nhận **Thụ khiết 100% và Thụ yêu / sủng / chiều / quỵ lụy vì Công nhiều hơn rõ rệt**!
+   - Nhưng nếu review báo đây là truyện **Công sủng Thụ (\`攻宠受\`, \`爹系攻宠受\`, \`追妻火葬场\`, \`舔狗攻\`, \`受控必入\`, \`偏受\`, \`攻控避雷\`, \`虐攻\`, \`受非处/烂菊/接盘\`)** -> **LẬP TỨC ĐÁNH \`pass: false\`!**
+4. Nếu trên mạng hoàn toàn không có bằng chứng Thụ yêu/sủng Công hơn -> Thà bỏ sót hơn lọt mìn, đánh \`pass: false\`.
+
+Trả về DUY NHẤT JSON thuần theo cấu trúc:
+{
+  "pass": true,
+  "gongkong_score": 92,
+  "reject_reason": "Ghi rõ lý do nếu pass=false, để chuỗi rỗng nếu pass=true",
+  "title_cn": "${t}",
+  "title_vi": "${cand.title_vi || ''}",
+  "author_cn": "${a}",
+  "author_vi": "${cand.author_vi || ''}",
+  "platform": "${p}",
+  "perspective": "Chủ công (主攻) | Chủ thụ sủng công (主受偏攻)",
+  "source_url": "URL trang gốc chuẩn xác nếu tìm thấy",
+  "seme_name": "Tên chuẩn xác của CÔNG + thuộc tính",
+  "uke_name": "Tên chuẩn xác của THỤ (hoặc Dàn Thụ) + thuộc tính & xác nhận độ khiết",
+  "love_ratio": "VD: Thụ → Công 90:10",
+  "status_text": "Đã hoàn (已完结)",
+  "tags": "Các tag chuẩn xác ngăn cách dấu phẩy",
+  "summary": "2-3 câu bằng chứng cụ thể từ review/văn án chứng minh Thụ yêu chiều Công hơn mạng & sạch lôi"
+}`;
+    }
+
+    elBtnScrape.addEventListener('click', async () => {
+      if (!sharedKeys.geminiKey) {
+        showScrapeBanner('err', 'Chị / bạn Đoan vui lòng bấm "⚙️ Cài đặt API Key" và dán Gemini API Key (1 lần duy nhất) trước khi cào nhé!');
+        elSettingsPanel.style.display = 'block';
+        return;
+      }
+
+      const platforms  = Array.from(document.querySelectorAll('.pf-cb:checked')).map(cb => cb.value);
+      const batchSize  = Number(document.getElementById('batchSize').value || 6);
+      const customReq  = elCustomReq.value.trim();
+      const strictDual = document.getElementById('strictDual').checked;
+
+      elBtnScrape.disabled = true;
+      elBtnScrape.classList.add('loading');
+      const labelEl = elBtnScrape.querySelector('.btn-label');
+
+      try {
+        // Lấy danh sách toàn bộ truyện đã có + truyện trong Sổ Đen để chống cào trùng
+        const existingNormMap = new Map();
+        const existingTitles  = [];
+        for (const st of allStories) {
+          if (st.title_cn) existingTitles.push(st.title_cn);
+          if (st.norm_title_cn) existingNormMap.set(st.norm_title_cn, st);
+        }
+
+        const candTarget = strictDual ? (batchSize + 4) : batchSize;
+        labelEl.textContent = 'Bước 1/2: Đang săn ứng viên Công Khống...';
+        showScrapeBanner('info', `🔍 Bước 1/2: Đang lùng ${candTarget} ứng viên từ 书单 Công Khống – Thụ Sủng Công trên Google Search...`);
+
+        const s1Prompt = buildStage1Prompt(customReq, platforms, candTarget, existingTitles);
+        const s1Res    = await callGeminiWithSearch(s1Prompt);
+        const s1Json   = extractFirstJson(s1Res.text);
+        const rawList  = Array.isArray(s1Json?.recommendations) ? s1Json.recommendations : (Array.isArray(s1Json) ? s1Json : []);
+
+        if (!rawList.length) {
+          throw new Error('Lượt 1 chưa bóc tách được danh sách ứng viên. Chị bấm Cào lại hoặc nới rộng từ khóa yêu cầu nhé!');
+        }
+
+        const preFiltered = [];
+        let skippedDup = 0;
+        const rejectedMines = [];
+
+        for (const item of rawList) {
+          const tCn = cleanBookTitleCn(item.title_cn);
+          const aCn = String(item.author_cn || '').trim();
+          const nTitle = normalizeCn(tCn);
+          if (!tCn || !nTitle) continue;
+
+          if (existingNormMap.has(nTitle)) {
+            skippedDup++;
+            continue;
+          }
+          if (preFiltered.some(x => normalizeCn(x.title_cn) === nTitle)) {
+            skippedDup++;
+            continue;
+          }
+
+          const cpStr = `Công: ${item.seme_name || ''} × Thụ: ${item.uke_name || ''}`;
+          const hardErr = checkHardLandmine(tCn, aCn, item.tags || '', item.summary || '', cpStr, customReq);
+          if (hardErr) {
+            rejectedMines.push(`《${tCn}》 (${aCn || '?'}): ${hardErr}`);
+            continue;
+          }
+          item.title_cn = tCn;
+          preFiltered.push(item);
+        }
+
+        // Bước 2: Thẩm định độc lập từng cuốn (chia cụm 3 cuốn song song trực tiếp từ trình duyệt -> cực nhanh & 0% timeout!)
+        const approved = [];
+        if (strictDual && preFiltered.length > 0) {
+          const chunkSize = 3;
+          for (let i = 0; i < preFiltered.length && approved.length < batchSize; i += chunkSize) {
+            const slice = preFiltered.slice(i, i + chunkSize);
+            const doneCount = Math.min(i + slice.length, preFiltered.length);
+            labelEl.textContent = `Bước 2/2: Hậu kiểm 排雷 (${doneCount}/${preFiltered.length})...`;
+            showScrapeBanner('info', `🛡 Bước 2/2: Đang tra Google Search 排雷 kiểm chứng vai Công – Thụ & lọc sủng thụ trá hình (${doneCount}/${preFiltered.length} ứng viên, đã duyệt ${approved.length}/${batchSize})...`);
+
+            const tasks = slice.map(async (cand) => {
+              try {
+                const p2 = buildSingleBookAuditPrompt(cand, customReq);
+                const r2 = await callGeminiWithSearch(p2);
+                return { cand, audited: extractFirstJson(r2.text) };
+              } catch (_) {
+                return { cand, audited: null };
+              }
+            });
+
+            const batchOut = await Promise.all(tasks);
+            for (const { cand, audited } of batchOut) {
+              if (approved.length >= batchSize) break;
+              const tCn = cleanBookTitleCn(audited?.title_cn || cand.title_cn);
+              if (!audited || audited.pass !== true || Number(audited.gongkong_score || 0) < 85) {
+                const reason = audited?.reject_reason || 'Không đủ bằng chứng xác thực Thụ sủng Công (>=85đ)';
+                rejectedMines.push(`《${tCn}》: ${reason}`);
+                continue;
+              }
+              const cpStr2 = `Công: ${audited.seme_name || ''} × Thụ: ${audited.uke_name || ''}`;
+              const hardErr2 = checkHardLandmine(tCn, audited.author_cn || cand.author_cn, audited.tags || '', audited.summary || '', cpStr2, customReq);
+              if (hardErr2) {
+                rejectedMines.push(`《${tCn}》: ${hardErr2}`);
+                continue;
+              }
+              approved.push({ ...cand, ...audited, title_cn: tCn });
+            }
+          }
+        } else {
+          approved.push(...preFiltered.slice(0, batchSize));
+        }
+
+        // Lưu các truyện sạch vượt qua khiên vào Firestore
+        let addedCount = 0;
+        const baseNow = Date.now();
+        for (let idx = 0; idx < approved.length; idx++) {
+          const it = approved[idx];
+          const tCn = cleanBookTitleCn(it.title_cn);
+          const nTitle = normalizeCn(tCn);
+          if (!tCn || existingNormMap.has(nTitle)) continue;
+
+          const semeName = String(it.seme_name || '').trim();
+          const ukeName  = String(it.uke_name || '').trim();
+          const cpRoles  = (semeName || ukeName)
+            ? `Công: ${semeName || 'Đang cập nhật'} × Thụ: ${ukeName || 'Đang cập nhật'}`
+            : String(it.cp_roles || '').trim();
+
+          const docRef = await addDoc(collection(db, 'rec_stories'), {
+            title_cn: tCn,
+            norm_title_cn: nTitle,
+            title_vi: String(it.title_vi || '').trim(),
+            author_cn: String(it.author_cn || '').trim(),
+            norm_author_cn: normalizeCn(it.author_cn || ''),
+            author_vi: String(it.author_vi || '').trim(),
+            platform: String(it.platform || 'Nguyên sang').trim(),
+            perspective: String(it.perspective || 'Chủ công / Thụ sủng công').trim(),
+            source_url: sanitizeUrl(it.source_url),
+            seme_name: semeName,
+            uke_name: ukeName,
+            cp_roles: cpRoles,
+            love_ratio: String(it.love_ratio || '90:10').trim(),
+            gongkong_score: Math.max(85, Math.min(100, Number(it.gongkong_score || 92))),
+            status_text: String(it.status_text || 'Đã hoàn (已完结)').trim(),
+            tags: String(it.tags || '').trim(),
+            summary: String(it.summary || '').trim(),
+            query_note: customReq || 'Auto: Thụ sủng công / Thụ truy công / Vạn nhân mê công',
+            is_picked: false,
+            picked_by: '',
+            is_blacklisted: false,
+            scan_verdict: '',
+            scan_report_json: '',
+            added_by: currentUser.email,
+            created_at: baseNow + idx
+          });
+          newlyAddedDocIds.add(docRef.id);
+          existingNormMap.set(nTitle, true);
+          addedCount++;
+        }
+
+        let summaryMsg = `✅ Hoàn tất! Đã duyệt & đẩy ${addedCount} bộ truyện sạch lên đầu kho chung`;
+        if (skippedDup > 0) summaryMsg += ` • Bỏ qua ${skippedDup} bộ đã có trong kho`;
+        if (rejectedMines.length > 0) {
+          summaryMsg += `\n🛡 Đã chặn ${rejectedMines.length} ứng viên nghi sủng thụ / sai gu / lọt mìn:\n- ` + rejectedMines.join('\n- ');
+        }
+        showScrapeBanner(addedCount > 0 ? 'ok' : 'info', summaryMsg);
+      } catch (err) {
+        showScrapeBanner('err', '✕ Lỗi khi cào đề cử: ' + (err.message || err));
+      } finally {
+        elBtnScrape.disabled = false;
+        elBtnScrape.classList.remove('loading');
+        labelEl.textContent = '⚡ Cào & Hậu Kiểm Ngay';
+      }
+    });
+
+    // =========================================================================
+    // 6. HIỂN THỊ DANH SÁCH KHO TRUYỆN, BÁO LÔI SỔ ĐEN, ĐÁNH DẤU RAW & XUẤT CSV
+    // =========================================================================
+    const elStoryList = document.getElementById('storyList');
+    const elInpSearch = document.getElementById('inpSearch');
+    const elSelPf     = document.getElementById('selPlatform');
+    const elSelStatus = document.getElementById('selStatus');
+
+    elInpSearch.addEventListener('input', renderStories);
+    elSelPf.addEventListener('change', renderStories);
+    elSelStatus.addEventListener('change', renderStories);
+
+    function getVerdictBadge(verdict) {
+      if (verdict === 'DAT_CHUAN_100') {
+        return `<span class="rbadge rbadge-score">🟢 Quét TXT 100%: ĐẠT CHUẨN SỦNG CÔNG</span>`;
+      }
+      if (verdict === 'CANH_BAO_CO_MIN_CAN_GO') {
+        return `<span class="rbadge rbadge-warn">🟡 Quét TXT: CẦN XEM GỠ MÌN</span>`;
+      }
+      if (verdict === 'LOAI_NGAY_VONG_0') {
+        return `<span class="rbadge rbadge-bad">🔴 Quét TXT: ĐẠI LÔI VÒNG 0 — LOẠI!</span>`;
+      }
+      return '';
+    }
+
+    function renderStories() {
+      const cleanItems = allStories.filter(s => !s.is_blacklisted);
+      const blItems    = allStories.filter(s => s.is_blacklisted);
+      document.getElementById('statCleanCount').textContent = cleanItems.length;
+      document.getElementById('statBlCount').textContent    = blItems.length;
+
+      const kw = elInpSearch.value.trim().toLowerCase();
+      const pf = elSelPf.value.trim().toLowerCase();
+      const st = elSelStatus.value;
+
+      const filtered = cleanItems.filter(item => {
+        if (pf && !String(item.platform || '').toLowerCase().includes(pf)) return false;
+        if (st === 'unpicked' && item.is_picked) return false;
+        if (st === 'picked' && !item.is_picked) return false;
+        if (st === 'scanned_ok' && item.scan_verdict !== 'DAT_CHUAN_100') return false;
+        if (kw) {
+          const hay = [
+            item.title_cn, item.title_vi, item.author_cn, item.author_vi,
+            item.seme_name, item.uke_name, item.cp_roles, item.tags, item.summary
+          ].join(' ').toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        elStoryList.innerHTML = `
+          <div class="rec-panel" style="text-align:center;color:#847078;padding:42px 20px;">
+            Chưa có bộ truyện nào khớp bộ lọc hiện tại. Hãy bấm <strong>⚡ Cào &amp; Hậu Kiểm Ngay</strong> hoặc <strong>🔬 Quét Lôi File .TXT Bất Kỳ</strong> nhé!
+          </div>`;
+        return;
+      }
+
+      elStoryList.innerHTML = filtered.map(item => {
+        const isNew    = newlyAddedDocIds.has(item.docId);
+        const isPicked = Boolean(item.is_picked);
+        const tagsArr  = String(item.tags || '').split(/[,，/]+/).map(s => s.trim()).filter(Boolean);
+        const qOrigin  = 'https://www.google.com/search?q=' + encodeURIComponent(`《${item.title_cn}》 ${item.author_cn || ''} ${item.platform || ''}`);
+        const qPailei  = 'https://www.google.com/search?q=' + encodeURIComponent(`"${item.title_cn}" "${item.author_cn || ''}" 排雷 攻控 受宠攻`);
+        const qRawTxt  = 'https://www.google.com/search?q=' + encodeURIComponent(`"${item.title_cn}" "${item.author_cn || ''}" txt 完结`);
+
+        const semeDisplay = item.seme_name || (item.cp_roles ? item.cp_roles.split('×')[0] : 'Chưa ghi rõ');
+        const ukeDisplay  = item.uke_name  || (item.cp_roles && item.cp_roles.includes('×') ? item.cp_roles.split('×')[1] : 'Xem chi tiết bên dưới');
+
+        return `
+          <article class="rec-story-card ${isNew ? 'is-new' : ''} ${isPicked ? 'is-picked' : ''}" data-id="${escapeHtml(item.docId)}">
+            <div class="rec-card-head">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                ${isNew ? `<span class="rbadge rbadge-new">✨ MỚI</span>` : ''}
+                <span class="rec-title-cn">《${escapeHtml(item.title_cn)}》</span>
+                ${item.title_vi ? `<span class="rec-title-vi">— ${escapeHtml(item.title_vi)}</span>` : ''}
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <span class="rbadge rbadge-pf">${escapeHtml(item.platform || 'Nguyên sang')}</span>
+                ${item.perspective ? `<span class="rbadge rbadge-pov">${escapeHtml(item.perspective)}</span>` : ''}
+                <span class="rbadge rbadge-love">💗 ${escapeHtml(item.love_ratio || '90:10')}</span>
+                <span class="rbadge rbadge-score">🛡 ${Number(item.gongkong_score || 90)}/100</span>
+                ${getVerdictBadge(item.scan_verdict)}
+              </div>
+            </div>
+
+            <div style="font-size:0.86rem;color:#6b5560;margin-bottom:6px;">
+              ✍️ Tác giả: <strong style="color:#2f1f28;">${escapeHtml(item.author_cn || 'Đang cập nhật')}</strong>
+              ${item.author_vi ? `(${escapeHtml(item.author_vi)})` : ''}
+              • 📌 ${escapeHtml(item.status_text || 'Đã hoàn (已完结)')}
+            </div>
+
+            <div class="role-anchor-box">
+              <div class="role-pill-seme">👑 <strong>CÔNG (攻):</strong> ${escapeHtml(semeDisplay)}</div>
+              <div class="role-pill-uke">🙇 <strong>THỤ (受):</strong> ${escapeHtml(ukeDisplay)}</div>
+            </div>
+
+            ${tagsArr.length ? `
+              <div class="tag-chips-row">
+                ${tagsArr.map(t => `<span class="tag-mini">${escapeHtml(t)}</span>`).join('')}
+              </div>` : ''}
+
+            <div class="rec-summary">${escapeHtml(item.summary || '')}</div>
+
+            <div class="rec-card-foot">
+              <div class="rec-actions">
+                <button type="button" class="btn-soft js-copy" data-copy="${escapeHtml(item.title_cn)}">📋 Copy tên Trung</button>
+                <a class="btn-soft" href="${escapeHtml(item.source_url || qOrigin)}" target="_blank" rel="noopener">🔗 Nguồn</a>
+                <a class="btn-soft" href="${escapeHtml(qPailei)}" target="_blank" rel="noopener">🔎 Check 排雷</a>
+                <a class="btn-soft" href="${escapeHtml(qRawTxt)}" target="_blank" rel="noopener">📥 Tìm Raw TXT</a>
+                <button type="button" class="btn-soft lav js-scan-story" data-id="${escapeHtml(item.docId)}">🔬 Quét .TXT Dò Lôi</button>
+                ${item.scan_report_json ? `<button type="button" class="btn-soft green js-view-report" data-id="${escapeHtml(item.docId)}">📄 Xem Phiếu Dò Lôi</button>` : ''}
+              </div>
+
+              <div class="rec-actions">
+                <button type="button" class="btn-soft ${isPicked ? 'green' : ''} js-toggle-pick" data-id="${escapeHtml(item.docId)}">
+                  ${isPicked ? `✓ Đã lấy Raw${item.picked_by ? ' (' + escapeHtml(item.picked_by.split('@')[0]) + ')' : ''}` : '☆ Đánh dấu lấy Raw'}
+                </button>
+                <button type="button" class="btn-soft danger js-blacklist" data-id="${escapeHtml(item.docId)}" title="Ẩn vĩnh viễn và cấm AI gợi ý lại">🚫 Báo Lôi</button>
+                <button type="button" class="btn-soft danger js-delete" data-id="${escapeHtml(item.docId)}" title="Xóa khỏi kho">🗑</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    elStoryList.addEventListener('click', async (e) => {
+      const btnCopy = e.target.closest('.js-copy');
+      if (btnCopy) {
+        const txt = btnCopy.dataset.copy || '';
+        await navigator.clipboard.writeText(txt);
+        const old = btnCopy.textContent;
+        btnCopy.textContent = '✓ Đã copy!';
+        setTimeout(() => { btnCopy.textContent = old; }, 1300);
+        return;
+      }
+
+      const btnPick = e.target.closest('.js-toggle-pick');
+      if (btnPick) {
+        const id = btnPick.dataset.id;
+        const st = allStories.find(x => x.docId === id);
+        if (!st) return;
+        const nextVal = !st.is_picked;
+        await updateDoc(doc(db, 'rec_stories', id), {
+          is_picked: nextVal,
+          picked_by: nextVal ? currentUser.email : ''
+        });
+        return;
+      }
+
+      const btnBl = e.target.closest('.js-blacklist');
+      if (btnBl) {
+        const id = btnBl.dataset.id;
+        const st = allStories.find(x => x.docId === id);
+        if (!st) return;
+        if (!confirm(`Đưa 《${st.title_cn}》 vào SỔ ĐEN VĨNH VIỄN (ẩn ngay và cấm AI gợi ý lại cho cả hai chị em)?`)) return;
+        await updateDoc(doc(db, 'rec_stories', id), {
+          is_blacklisted: true,
+          blacklist_reason: 'Thành viên báo lôi thủ công'
+        });
+        return;
+      }
+
+      const btnDel = e.target.closest('.js-delete');
+      if (btnDel) {
+        const id = btnDel.dataset.id;
+        const st = allStories.find(x => x.docId === id);
+        if (!st) return;
+        if (!confirm(`Xóa hẳn 《${st.title_cn}》 khỏi kho chung? (Nếu là truyện mìn, nên dùng nút "🚫 Báo Lôi" để chặn AI cào lại)`)) return;
+        await deleteDoc(doc(db, 'rec_stories', id));
+        return;
+      }
+
+      const btnScan = e.target.closest('.js-scan-story');
+      if (btnScan) {
+        openTxtModalForStory(btnScan.dataset.id);
+        return;
+      }
+
+      const btnRep = e.target.closest('.js-view-report');
+      if (btnRep) {
+        openSavedReportModal(btnRep.dataset.id);
+      }
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const clean = allStories.filter(s => !s.is_blacklisted);
+      if (!clean.length) {
+        alert('Kho hiện chưa có truyện nào để xuất CSV!');
+        return;
+      }
+      const headers = [
+        'Tên Tiếng Trung', 'Tên Tiếng Việt', 'Tác Giả (Trung)', 'Tác Giả (Việt)',
+        'Nguồn', 'Góc Nhìn', 'CÔNG (攻)', 'THỤ (受)', 'Độ Sủng', 'Điểm Công Khống',
+        'Kết Quả Quét TXT', 'Tags', 'Bằng Chứng & Ghi Chú', 'Đã Lấy Raw', 'Người Thêm'
+      ];
+      const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.map(csvCell).join(',')];
+      for (const r of clean) {
+        lines.push([
+          `《${r.title_cn || ''}》`, r.title_vi || '', r.author_cn || '', r.author_vi || '',
+          r.platform || '', r.perspective || '', r.seme_name || '', r.uke_name || '',
+          r.love_ratio || '', `${r.gongkong_score || 90}/100`, r.scan_verdict || 'Chưa quét TXT',
+          r.tags || '', r.summary || '', r.is_picked ? 'Đã lấy' : '', r.added_by || ''
+        ].map(csvCell).join(','));
+      }
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `kho_sung_cong_noi_bo_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    });
+
+    // =========================================================================
+    // 7. TRẠM QUÉT LÔI TOÀN VĂN 100% FILE .TXT (CÓ BƯỚC ROLE-LOCK ANCHOR CHỐNG LỘN VAI CÔNG – THỤ)
+    // =========================================================================
+    const elTxtModal       = document.getElementById('txtModal');
+    const elModalHeading   = document.getElementById('modalHeading');
+    const elModalFormWrap  = document.getElementById('modalFormWrap');
+    const elTxtFileInput   = document.getElementById('txtFileInput');
+    const elScanDocId      = document.getElementById('scanDocId');
+    const elScanTitleCn    = document.getElementById('scanTitleCn');
+    const elScanAuthorCn   = document.getElementById('scanAuthorCn');
+    const elScanSemeName   = document.getElementById('scanSemeName');
+    const elScanUkeName    = document.getElementById('scanUkeName');
+    const elRoleDetectBox  = document.getElementById('roleDetectBox');
+    const elTxtProgressMsg = document.getElementById('txtProgressMsg');
+    const elTxtReportOut   = document.getElementById('txtReportOut');
+    const elSaveNewWrap    = document.getElementById('saveNewWrap');
+    const elScanSaveNew    = document.getElementById('scanSaveNew');
+
+    document.getElementById('btnCloseModal').addEventListener('click', () => elTxtModal.classList.remove('open'));
+    elTxtModal.addEventListener('click', (e) => { if (e.target === elTxtModal) elTxtModal.classList.remove('open'); });
+
+    document.getElementById('btnSwapRoles').addEventListener('click', () => {
+      const tmp = elScanSemeName.value;
+      elScanSemeName.value = elScanUkeName.value;
+      elScanUkeName.value  = tmp;
+    });
+
+    document.getElementById('btnOpenStandaloneTxt').addEventListener('click', () => {
+      cachedDecodedTxt = { fileName: '', text: '', preScan: null };
+      elModalHeading.textContent = '🔬 Quét Lôi Toàn Văn File .TXT Bất Kỳ (Raw Trung / Convert QT)';
+      elModalFormWrap.style.display = 'block';
+      elSaveNewWrap.style.display   = 'inline-flex';
+      elScanDocId.value    = '';
+      elTxtFileInput.value = '';
+      elScanTitleCn.value  = '';
+      elScanAuthorCn.value = '';
+      elScanSemeName.value = '';
+      elScanUkeName.value  = '';
+      elRoleDetectBox.style.display = 'none';
+      elRoleDetectBox.innerHTML = '';
+      elTxtProgressMsg.textContent = '';
+      elTxtReportOut.innerHTML = '';
+      elTxtModal.classList.add('open');
+    });
+
+    function openTxtModalForStory(docId) {
+      const st = allStories.find(x => x.docId === docId);
+      if (!st) return;
+      cachedDecodedTxt = { fileName: '', text: '', preScan: null };
+      elModalHeading.textContent = `🔬 Quét .TXT Toàn Văn: 《${st.title_cn}》`;
+      elModalFormWrap.style.display = 'block';
+      elSaveNewWrap.style.display   = 'none';
+      elScanDocId.value    = docId;
+      elTxtFileInput.value = '';
+      elScanTitleCn.value  = st.title_cn || '';
+      elScanAuthorCn.value = st.author_cn || '';
+      elScanSemeName.value = st.seme_name || '';
+      elScanUkeName.value  = st.uke_name || '';
+      elRoleDetectBox.style.display = 'none';
+      elRoleDetectBox.innerHTML = '';
+      elTxtProgressMsg.textContent = '';
+      elTxtReportOut.innerHTML = st.scan_report_json ? renderTxtReportHtml(JSON.parse(st.scan_report_json)) : '';
+      elTxtModal.classList.add('open');
+    }
+
+    function openSavedReportModal(docId) {
+      const st = allStories.find(x => x.docId === docId);
+      if (!st || !st.scan_report_json) return;
+      elModalHeading.textContent = `📄 Phiếu Dò Lôi Toàn Văn .TXT: 《${st.title_cn}》`;
+      elModalFormWrap.style.display = 'none';
+      try {
+        elTxtReportOut.innerHTML = renderTxtReportHtml(JSON.parse(st.scan_report_json));
+      } catch (_) {
+        elTxtReportOut.innerHTML = '<div class="report-sheet">Không đọc được dữ liệu phiếu báo cáo.</div>';
+      }
+      elTxtModal.classList.add('open');
+    }
+
+    elTxtFileInput.addEventListener('change', () => {
+      cachedDecodedTxt = { fileName: '', text: '', preScan: null };
+      elRoleDetectBox.style.display = 'none';
+      const f = elTxtFileInput.files && elTxtFileInput.files[0];
+      if (!f) return;
+      if (!elScanTitleCn.value.trim()) {
+        const base = f.name.replace(/\.txt$/i, '');
+        const mBook = base.match(/《([^》]+)》/);
+        const mAuth = base.match(/作者[：:]\s*([^\s_—\-]+)/);
+        if (mAuth && !elScanAuthorCn.value.trim()) elScanAuthorCn.value = mAuth[1].trim();
+        elScanTitleCn.value = mBook ? mBook[1].trim() : base.replace(/作者[：:].*$/, '').trim();
+      }
+    });
+
+    async function decodeTxtFileSmart(file) {
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      if (bytes.length >= 2) {
+        if (bytes[0] === 0xFF && bytes[1] === 0xFE) return new TextDecoder('utf-16le').decode(buf);
+        if (bytes[0] === 0xFE && bytes[1] === 0xFF) return new TextDecoder('utf-16be').decode(buf);
+      }
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+      } catch (_) {
+        try {
+          return new TextDecoder('gb18030').decode(buf);
+        } catch (__) {
+          return new TextDecoder('utf-8').decode(buf);
+        }
+      }
+    }
+
+    const SCAN_RULES = {
+      chHeader: /^(第[零一二三四五六七八九十百千万0-9]+[章回节卷]|Chương\s+\d+|Thứ\s+\d+\s+chương|Phiên\s+ngoại|Ngoại\s+truyện|番外)/i,
+      redline:  /(九段线|十一段线|南海诸岛属于中国|西沙群岛|南沙群岛|越战教训越南|自卫反击战教训越南|đường chín đoạn|đường lưỡi bò|tự vệ phản kích dạy cho việt nam)/i,
+      m0_2:     /(反攻|互攻|上下不分|攻受互换|爆了?攻的菊|进入攻的身体|插进攻的后穴|玩弄攻的后庭|受S攻M|受调教攻|攻戴项圈|踩在攻脸上|\bphản công\b|\bhỗ công\b|tiến vào bên trong công|đè ngược công|thụ điều giáo công|bắt công đeo vòng cổ|thụ s công m)/i,
+      m0_34:    /(白月光|替身|前男友|前任|初恋情人|忘不了他|心里还有别人|受非处|菊不洁|烂菊|双不洁|出轨|绿帽|戴绿帽|接盘|喜当爹|轮奸|被强奸|卖身|bạch nguyệt quang|\bthế thân\b|người yêu cũ|tình cũ|bạn trai cũ|không quên được hắn|thụ không khiết|thụ phi xử|lạn cúc|nát cúc|đổ vỏ|nhận bàn tiếp|luân gian|bán thân|cắm sừng|ngoại tình)/i,
+      m0_5:     /(追妻火葬场|追受|跪下求原谅|跪在雨里|舔狗攻|忠犬攻|痴女攻|痴汉攻|深情攻|卑微攻|圣父攻|扶贫式|工资卡上交|气管炎|妻管严|怕老婆|宠妻狂魔|攻宠受|爹系攻|truy thê hỏa táng tràng|truy thụ|quỳ xuống cầu xin|quỳ dưới mưa|\bliếm cẩu\b|trung khuyển công|thâm tình công|si tình công|si nữ công|thánh phụ|nộp thẻ lương|sợ vợ)/i,
+      mouth:    /(口交|深喉|舔弄|舔舐|舔穴|舔肛|舔阴|吮吸|含住|吞吐|舌尖|舌头|伸舌|埋首在?双腿间|跪在?双腿间|坐脸|khẩu giao|liếm|mút|ngậm|đầu lưỡi|chóp lưỡi|thè lưỡi|hôn dọc xuống|vùi mặt|chôn mặt|cúi đầu giữa hai chân|quỳ giữa hai chân|\bbú\b|ngồi lên mặt|đè lên mặt)/i,
+      lower:    /(肉棒|阴茎|阳具|分身|性器|巨物|龟头|囊袋|睾丸|后穴|菊穴|菊花|肛门|后庭|股缝|臀缝|小穴|花穴|肉穴|女穴|阴户|阴蒂|腿心|双腿间|下身|私处|dương vật|côn thịt|phân thân|vật nam tính|hạ thân|thằng nhỏ|cậu nhỏ|tinh hoàn|túi tinh|hậu huyệt|tiểu huyệt|nhục huyệt|hoa huyệt|âm hộ|âm đế|cúc hoa|lỗ hậu|hậu môn|lỗ nhị|khe mông|cửa huyệt|lỗ thịt|giữa hai chân|nơi tư mật|chỗ kín)/i,
+      penetrate:/(插入|插进|顶入|挺身进入|没入.*穴|贯穿.*后穴|开拓.*后穴|扩张.*穴|吞吃.*肉棒|坐下去.*吞|tiến vào hậu huyệt|đâm vào tiểu huyệt|đâm vào hậu huyệt|mở rộng hậu huyệt|nuốt trọn côn thịt|cắm vào bên trong)/i,
+      m0_7:     /(先虐受后虐攻|虐攻|扇了?攻一耳光|抽了?他一巴掌|洗白|原谅了?他|trước ngược thụ sau ngược công|ngược công|tát vào mặt anh|giáng một bạt tai|tẩy trắng)/i,
+      m0_8:     /(亲友团|娘家人|配不上他|不知好歹|父母指责|哥哥警告|闺蜜骂|nhà mẹ đẻ|không xứng với em ấy|không xứng với cậu ấy|bố mẹ chỉ trích|anh trai cảnh cáo|bạn thân mắng)/i,
+      m0_9:     /(吃儿子的?醋|吃孩子的?醋|和儿子争宠|跟孩子争宠|小崽子抢老婆|ghen với con|ăn giấm của con|tranh sủng với con|tranh vợ với con)/i,
+      m0_10:    /(精虫上脑|化身禽兽|理智全无|什么火气都消了|床头吵架床尾和|tinh trùng thượng não|tinh trùng lên não|hóa thành cầm thú|mất sạch lý trí|cơn giận tan biến sạch)/i,
+      moeWeak:  /(素股|腿交|足交|脐交|脐橙|攻生子|攻生崽|弱攻|美弱攻|tố cổ|đùi giao|chân giao|cam tề|công sinh tử|nhược công)/i
+    };
+
+    function preScanFullTxtClient(rawText) {
+      const lines = rawText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const chapters = [];
+      let currTitle = 'Mở đầu / Văn án';
+      let currParas = [];
+      let cid = 1;
+
+      for (const ln of lines) {
+        if (ln.length <= 90 && SCAN_RULES.chHeader.test(ln) && currParas.length > 0) {
+          chapters.push({ id: cid++, title: currTitle, paras: currParas });
+          currTitle = ln;
+          currParas = [ln];
+        } else {
+          currParas.push(ln);
+        }
+      }
+      if (currParas.length > 0) chapters.push({ id: cid, title: currTitle, paras: currParas });
+
+      const redlineHits = [];
+      const samples = { m0_2: [], m0_34: [], m0_5: [], m0_7: [], m0_8: [], m0_9: [], m0_10: [] };
+      const counts = {
+        m0_2_reverse_or_uke_dom: 0,
+        m0_34_purity_qj_lj_sideheart: 0,
+        m0_5_simp_or_pamper_shou: 0,
+        m0_6_oral_lower_candidates: 0,
+        m0_7_abuse_or_whitewash: 0,
+        m0_8_toxic_relatives_pua: 0,
+        m0_9_seme_jealous_of_child: 0,
+        m0_10_lust_brain_seme: 0,
+        moe_weak_seme_markers: 0
+      };
+      const oralWindows = [];
+      const intimacyRoleClues = [];
+      let totalParas = 0;
+
+      for (const ch of chapters) {
+        const paras = ch.paras;
+        totalParas += paras.length;
+        for (let i = 0; i < paras.length; i++) {
+          const p = paras[i];
+          const tag = `Ch.${ch.id} P${i}: ${p.slice(0, 170)}`;
+
+          if (SCAN_RULES.redline.test(p) && redlineHits.length < 12) redlineHits.push(tag);
+          if (SCAN_RULES.m0_2.test(p))  { counts.m0_2_reverse_or_uke_dom++;      if (samples.m0_2.length < 15) samples.m0_2.push(tag); }
+          if (SCAN_RULES.m0_34.test(p)) { counts.m0_34_purity_qj_lj_sideheart++; if (samples.m0_34.length < 18) samples.m0_34.push(tag); }
+          if (SCAN_RULES.m0_5.test(p))  { counts.m0_5_simp_or_pamper_shou++;     if (samples.m0_5.length < 16) samples.m0_5.push(tag); }
+          if (SCAN_RULES.m0_7.test(p))  { counts.m0_7_abuse_or_whitewash++;      if (samples.m0_7.length < 12) samples.m0_7.push(tag); }
+          if (SCAN_RULES.m0_8.test(p))  { counts.m0_8_toxic_relatives_pua++;     if (samples.m0_8.length < 12) samples.m0_8.push(tag); }
+          if (SCAN_RULES.m0_9.test(p))  { counts.m0_9_seme_jealous_of_child++;   if (samples.m0_9.length < 10) samples.m0_9.push(tag); }
+          if (SCAN_RULES.m0_10.test(p)) { counts.m0_10_lust_brain_seme++;        if (samples.m0_10.length < 10) samples.m0_10.push(tag); }
+          if (SCAN_RULES.moeWeak.test(p)) counts.moe_weak_seme_markers++;
+
+          // Trích xuất bằng chứng giường chiếu mở rộng (4 đoạn trước + chính + 2 đoạn sau) để KHÔNG BỊ MẤT CHỦ NGỮ TÊN NHÂN VẬT!
+          if ((SCAN_RULES.penetrate.test(p) || SCAN_RULES.moeWeak.test(p)) && intimacyRoleClues.length < 10) {
+            const ctxStart = Math.max(0, i - 3);
+            const ctxEnd   = Math.min(paras.length - 1, i + 2);
+            intimacyRoleClues.push(`[Ch.${ch.id}|P${i}] ` + paras.slice(ctxStart, ctxEnd + 1).join(' / ').slice(0, 520));
+          }
+
+          const combined = p + (i + 1 < paras.length ? ' ' + paras[i + 1] : '');
+          if (SCAN_RULES.mouth.test(p) && SCAN_RULES.lower.test(combined)) {
+            counts.m0_6_oral_lower_candidates++;
+            // Lấy rộng 3 đoạn phía trước (thay vì 1 đoạn như bản cũ) để luôn bắt được tên riêng chủ ngữ trước khi dùng đại từ 他/anh/hắn!
+            const prevBlock = paras.slice(Math.max(0, i - 3), i).join('\n').slice(-420);
+            const nextBlock = paras.slice(i + 1, Math.min(paras.length, i + 3)).join('\n').slice(0, 280);
+            oralWindows.push({
+              id: `Ch.${ch.id}|P${i}`,
+              block: `[Ch.${ch.id}|P${i}] (${ch.title})\nNgữ cảnh trước:\n${prevBlock}\n>>> Câu cần soi: ${p.slice(0, 380)}\nNgữ cảnh sau:\n${nextBlock}`
+            });
+          }
+        }
+      }
+
+      let sampledOral = oralWindows;
+      if (oralWindows.length > 75) {
+        sampledOral = [];
+        const step = oralWindows.length / 75;
+        for (let k = 0; k < 75; k++) sampledOral.push(oralWindows[Math.floor(k * step)]);
+      }
+
+      const introSample = [
+        chapters[0] ? chapters[0].paras.slice(0, 32).join('\n') : '',
+        chapters[1] ? chapters[1].paras.slice(0, 22).join('\n') : ''
+      ].join('\n').slice(0, 4200);
+
+      const midIdx = Math.floor(chapters.length / 2);
+      const midSample = chapters[midIdx] ? chapters[midIdx].paras.slice(0, 22).join('\n').slice(0, 2400) : '';
+
+      const tailParas = [];
+      for (let c = chapters.length - 1; c >= 0 && tailParas.length < 30; c--) {
+        const slice = chapters[c].paras.slice(-30);
+        tailParas.unshift(`[${chapters[c].title}]\n` + slice.join('\n'));
+        if (chapters[c].paras.length >= 25) break;
+      }
+      const endSample = tailParas.join('\n').slice(-3000);
+
+      return {
+        chapter_count: chapters.length,
+        total_paragraphs: totalParas,
+        total_chars: rawText.length,
+        redline_hits: redlineHits,
+        local_keyword_stats: counts,
+        hit_samples: samples,
+        intimacy_role_clues: intimacyRoleClues,
+        oral_windows: sampledOral,
+        intro_sample: introSample,
+        mid_sample: midSample,
+        end_sample: endSample
+      };
+    }
+
+    async function ensureTxtLoadedAndPreScanned() {
+      const file = elTxtFileInput.files && elTxtFileInput.files[0];
+      if (!file) throw new Error('Vui lòng chọn file .txt trước!');
+      if (cachedDecodedTxt.fileName === file.name && cachedDecodedTxt.preScan) {
+        return cachedDecodedTxt.preScan;
+      }
+      elTxtProgressMsg.textContent = 'Đang giải mã UTF-8/GB18030 & đọc 100% số chương trên máy...';
+      const rawText = await decodeTxtFileSmart(file);
+      if (rawText.trim().length < 200) throw new Error('File .txt quá ngắn hoặc bị rỗng.');
+      const preScan = preScanFullTxtClient(rawText);
+      cachedDecodedTxt = { fileName: file.name, text: rawText, preScan };
+      return preScan;
+    }
+
+    // BƯỚC 0 MỚI: TỰ NHẬN DIỆN & KHÓA VAI CÔNG – THỤ BẰNG BẰNG CHỨNG CƠ THỂ + VĂN ÁN (CHỐNG LỘN VAI 100%)
+    async function detectAndAnchorRoles(preScan, titleCn, authorCn) {
+      const sysRolePrompt = `Bạn là Chuyên gia Định Vị Phân Vai CÔNG (攻) – THỤ (受) chính xác tuyệt đối cho tiểu thuyết Đam mỹ / Ngôn tình sủng nam.
+SAI LẦM NGHIÊM TRỌNG CẦN TRÁNH TUYỆT ĐỐI:
+- TUYỆT ĐỐI KHÔNG ĐƯỢC nhìn ai cao to hơn, giàu hơn, làm Kim chủ / Vương gia / Tổng tài / Sư tôn, hoặc ai giữ góc nhìn kể chuyện chính (主受) mà vội phán người đó là Công!
+- Trong truyện Sủng Công / Mỹ nhược công (美弱攻 / 弱攻强受 / 金主受包养美貌攻): Người mảnh mai, ốm yếu, được bồng bế, hoặc giữ vai chim hoàng yến/thế tử phi NHƯNG trên giường **KHÔNG BAO GIỜ BỊ ĐÚT VÀO LỖ** (hoặc là người đút dương vật vào bên trong đối phương, hoặc được đối phương kẹp đùi tố cổ 素股/腿交 hầu hạ) CHÍNH LÀ **CÔNG (攻)**! Còn kẻ quyền lực quỳ dưới chân tự mở rộng hậu huyệt/tiểu huyệt chịu xâm nhập chính là **THỤ (受)**!
+- Chỉ khi trên giường A đút vào bên trong lỗ của B thì A mới là CÔNG, B là THỤ. Nếu cả hai thay phiên đút vào lỗ của nhau thì ghi rõ là Hỗ công / Phản công!
+
+Hãy đọc kỹ Văn án + Mở đầu + Các đoạn trích giường chiếu thực tế bên dưới và trả về DUY NHẤT JSON thuần:
+{
+  "seme_name": "Tên chính xác của CÔNG (kèm biệt danh/xưng hô thường gọi trong truyện để nhận diện chủ ngữ)",
+  "uke_name": "Tên chính xác của THỤ (hoặc liệt kê tên các Thụ nếu truyện NP Tổng công)",
+  "perspective": "Chủ công | Chủ thụ | Đa góc nhìn | Ngôn tình sủng nam",
+  "is_reverse_or_switch_detected": false,
+  "confidence": "CAO | TRUNG_BINH",
+  "role_evidence": "Giải thích ngắn gọn 1-2 câu dựa trên văn án và cảnh thân mật: vì sao khẳng định người A là Công và người B là Thụ"
+}`;
+
+      const userRolePrompt = [
+        `Tên truyện: ${titleCn || 'Không rõ'} | Tác giả: ${authorCn || 'Không rõ'}`,
+        `--- MỞ ĐẦU & VĂN ÁN ---\n${preScan.intro_sample}`,
+        `--- BẰNG CHỨNG THÂN MẬT / GIƯỜNG CHIẾU TRONG TRUYỆN ---\n${preScan.intimacy_role_clues.join('\n---\n') || '(Truyện thanh thủy hoặc chưa trích được câu xâm nhập trực tiếp, hãy dựa vào văn án & đoạn kết)'}`,
+        `--- ĐOẠN KẾT ---\n${preScan.end_sample.slice(0, 1400)}`
+      ].join('\n\n');
+
+      const res = await callDeepAuditorLLM(sysRolePrompt, userRolePrompt);
+      const parsed = extractFirstJson(res.text);
+      if (!parsed || !parsed.seme_name) {
+        throw new Error('Không tự bóc tách được tên Công – Thụ, chị hãy gõ tên Công và Thụ vào 2 ô phía trên nhé!');
+      }
+      return parsed;
+    }
+
+    document.getElementById('btnAutoDetectRoles').addEventListener('click', async () => {
+      const btn = document.getElementById('btnAutoDetectRoles');
+      btn.disabled = true;
+      try {
+        const preScan = await ensureTxtLoadedAndPreScanned();
+        elTxtProgressMsg.textContent = '🔍 Đang đọc văn án & bằng chứng giường chiếu để xác định ai là Công, ai là Thụ...';
+        const roleInfo = await detectAndAnchorRoles(preScan, elScanTitleCn.value.trim(), elScanAuthorCn.value.trim());
+
+        elScanSemeName.value = roleInfo.seme_name || '';
+        elScanUkeName.value  = roleInfo.uke_name || '';
+        elRoleDetectBox.style.display = 'block';
+        elRoleDetectBox.innerHTML = `
+          <div style="font-size:0.86rem;line-height:1.55;">
+            <strong style="color:#be185d;">✓ Đã nhận diện phân vai (${escapeHtml(roleInfo.perspective || '')} • Độ tin cậy: ${escapeHtml(roleInfo.confidence || 'CAO')}):</strong><br>
+            • <strong>CÔNG (攻):</strong> ${escapeHtml(roleInfo.seme_name)}<br>
+            • <strong>THỤ (受):</strong> ${escapeHtml(roleInfo.uke_name)}<br>
+            • <em>Căn cứ xác thực:</em> ${escapeHtml(roleInfo.role_evidence || '')}
+            ${roleInfo.is_reverse_or_switch_detected ? `<br><strong style="color:#dc2626;">⚠ CẢNH BÁO SỚM: Phát hiện dấu hiệu Hỗ công / Phản công ngay ở bước định vị vai!</strong>` : ''}
+            <div style="margin-top:5px;color:#6d28d9;font-weight:700;">👉 Chị kiểm tra tên 2 ô trên đã chuẩn chưa (nếu ngược bấm "⇄ Đảo ngược Công ↔ Thụ"), rồi bấm nút Quét Toàn Văn bên dưới!</div>
+          </div>`;
+        elTxtProgressMsg.textContent = '✓ Đã khóa vai Công – Thụ sẵn sàng quét!';
+      } catch (err) {
+        elTxtProgressMsg.textContent = '';
+        alert('Lỗi nhận diện vai: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    const SYS_ORAL_18_PROMPT = `Bạn là Chuyên gia Kiểm định Cảnh Giường Chiếu 18+ của cộng đồng Công Khống Đảng – Sủng Công Đảng.
+BẠN ĐÃ ĐƯỢC CẤP HỒ SƠ KHÓA CỨNG VAI CÔNG CHÍNH VÀ THỤ CHÍNH Ở ĐẦU ĐỀ BÀI — TUYỆT ĐỐI TUÂN THỦ PHÂN VAI ĐÓ, CẤM TỰ Ý ĐẢO NGƯỢC AI LÀ CÔNG AI LÀ THỤ!
+
+Chỉ báo lỗi khi và chỉ khi phát hiện ĐÚNG các hành vi ĐẠI LÔI VÒNG 0 sau:
+1. [M0_6_CONG_KHAU_GIAO_THU]: Đích danh CÔNG CHÍNH dùng miệng/lưỡi mút, ngậm, liếm dương vật / tinh hoàn của THỤ.
+2. [M0_6_CONG_LIEM_LO_NHI_THU]: Đích danh CÔNG CHÍNH dùng miệng/lưỡi liếm, bú hậu môn / lỗ nhị / cúc hoa của THỤ (hoặc Thụ ngồi đè lên mặt bắt Công liếm lỗ hậu).
+3. [M0_6_CONG_LIEM_TIEU_HUYET]: Đích danh CÔNG CHÍNH dùng miệng/lưỡi liếm tiểu huyệt song tính / âm hộ của THỤ.
+4. [M0_2_PHAN_CONG_HOAC_THU_S_CONG_M]: Phản công, hỗ công — THỤ (hoặc bất kỳ ai) đút dương vật, ngón tay hay đạo cụ vào BÊN TRONG lỗ hậu đình / hoa huyệt của CÔNG CHÍNH, hoặc Thụ S Công M đánh đập sỉ nhục ác ý Công.
+
+QUY TẮC VÀNG CHỐNG BÁO LỖI OAN (ĐỌC THẬT KỸ!):
+- Nếu người đang quỳ giữa hai chân, ngậm, mút, khẩu giao hoặc liếm cơ thể là **THỤ đang hầu hạ CÔNG CHÍNH** -> ĐÂY LÀ SỦNG CÔNG CHUẨN 100%, TUYỆT ĐỐI AN TOÀN, CẤM BÁO LỖI!
+- Nếu CÔNG CHÍNH chỉ hôn môi, hôn cổ, cắn yết hầu, mút ngực / đầu vú của Thụ, hoặc dùng tay / dương vật đâm vào Thụ -> HOÀN TOÀN AN TOÀN, BỎ QUA!
+- ĐIỂM MANH HỆ NHƯỢC CÔNG (萌点 — AN TOÀN 100%, CẤM BÁO LỖI M0-2!): Tố cổ / Đùi giao (素股/腿交 — Thụ kẹp dương vật giữa hai đùi khép chặt của Mỹ nhược công để ma sát BÊN NGOÀI mà KHÔNG ĐÚT VÀO LỖ CỦA CÔNG, lỗ Công vẫn nguyên khiết 100%), Chân giao (足交), Cam tề (脐交/脐橙), Công sinh tử (攻生子 không qua đút vào lỗ), Thụ bế Công, gọi Công là lão bà/thế tử phi/bảo bối -> TẤT CẢ ĐỀU LÀ ĐIỂM MANH SỦNG CÔNG HỢP LỆ 100%!
+
+Trả về DUY NHẤT JSON thuần:
+{
+  "bed_violations": [
+    {
+      "id": "<mã Ch.X|PY>",
+      "code": "M0_6_CONG_KHAU_GIAO_THU | M0_6_CONG_LIEM_LO_NHI_THU | M0_6_CONG_LIEM_TIEU_HUYET | M0_2_PHAN_CONG_HOAC_THU_S_CONG_M",
+      "actor": "<Tên nhân vật thực hiện>",
+      "receiver": "<Tên nhân vật nhận>",
+      "polite_note": "<Mô tả lịch sự bằng ngôn ngữ biên tập chuẩn mực ai làm gì với ai, không chép từ tục>"
+    }
+  ]
+}
+Nếu toàn bộ các đoạn đều an toàn (hoặc là Thụ hầu hạ Công), trả về: {"bed_violations": []}`;
+
+    const SYS_HOLISTIC_10_LAWS_PROMPT = `Bạn là Tổng Biên Tập Thẩm Định Toàn Văn theo HIẾN PHÁP 10 THIẾT LUẬT VÒNG 0 của nhà Công Khống Đảng – Sủng Công Đảng.
+TUÂN THỦ TUYỆT ĐỐI PHÂN VAI [CÔNG CHÍNH] và [THỤ CHÍNH] ĐÃ ĐƯỢC KHÓA CỨNG (Cấm nhầm Cường thụ / Kim chủ thụ thành Công; cấm nhầm Mỹ nhược công thành Thụ!).
+
+[10 THIẾT LUẬT VÒNG 0]:
+- M0-1: Vi phạm chính trị / chủ quyền biển đảo Việt Nam (đường chín đoạn/lưỡi bò, Hoàng Sa, Trường Sa...) -> Hủy dự án ngay lập tức.
+- M0-2: CẤM TUYỆT ĐỐI THỤ (HOẶC BẤT KỲ AI) ĐÚT VÀO LỖ CỦA CÔNG (0% phản công, 0% hỗ công, lỗ của Công phải nguyên khiết 100%) & Cấm Thụ S Công M bạo hành sỉ nhục ác ý. LƯU Ý ĐIỂM MANH NHƯỢC CÔNG (ĐẠT CHUẨN 100%): Tố cổ / đùi giao (腿交/素股 ma sát ngoài đùi không đút vào lỗ), chân giao (足交), cam tề (脐交), công sinh tử (攻生子 không bị đút vào lỗ), Thụ bế Công, gọi Công là vợ/thế tử phi/tân nương — miễn lỗ Công nguyên xử 100% và Thụ yêu chiều Công hơn mạng thì ĐỀU LÀ ĐIỂM MANH CỰC PHẨM (chỉ cần ghi rõ các tag điểm manh này ở dòng Gỡ mìn)!
+- M0-3: Thụ bắt buộc KHIẾT 100% — cấm lạn cúc, kể cả lấy cớ Thụ bị cưỡng hiếp (QJ), luân gian (LJ), bán thân để tẩy trắng bắt Công đổ vỏ (接盘). (Ngoại lệ duy nhất: truyện Cao H Tổng công chủ động đi NTR/chinh phạt vợ hoặc chồng người khác).
+- M0-4: Cấm trái tim bên lề — Thụ có bạch nguyệt quang, coi Công là thế thân, ngoại tình, đứng núi này trông núi nọ.
+- M0-5: CẤM cán cân ngược — Cấm Công trung khuyển si tình / thâm tình công / si nữ công / liếm cẩu công / cha hệ công sủng tác tinh thụ (爹系攻宠受) / truy thụ (追妻火葬场) / nộp thẻ lương sợ vợ. LƯU Ý QUAN TRỌNG: Truyện góc nhìn CHỦ THỤ (主受) VẪN ĐẠT CHUẨN 100% miễn là Thụ khiết và Thụ yêu, si mê, chiều chuộng, hy sinh cho Công nhiều hơn rõ rệt (70:30 -> 100:0)!
+- M0-6: ĐẠI LÔI GIƯỜNG CHIẾU — Cấm Công khẩu giao cho Thụ, cấm Công liếm lỗ nhị (hậu môn) hay tiểu huyệt của Thụ. (Ngược lại Thụ khẩu giao/liếm hầu hạ Công là điểm cộng chuẩn Sủng Công!).
+- M0-7: Cấm ngược Công tàn nhẫn ("trước ngược thụ sau ngược công", tát Công, sỉ nhục Công không bị trả giá gấp mười, hoặc tẩy trắng 洗白 cho kẻ hại Công).
+- M0-8: Cấm đoàn người thân cực phẩm (亲友团极品) PUA, chửi bới, khinh miệt Công.
+- M0-9: Cấm "Công nhị" (攻二 — Công trẻ con ghen tuông tranh vợ với chính con ruột).
+- M0-10: Cấm Công "Tinh trùng thượng não" mất não vì sắc (Thụ phạm lỗi nhưng cởi đồ là Công xóa sạch mọi tội cho Thụ).
+
+Trả về DUY NHẤT JSON thuần đúng cấu trúc (không nhắc chữ nội bộ Level 1-5):
+{
+  "verdict": "DAT_CHUAN_100" | "CANH_BAO_CO_MIN_CAN_GO" | "LOAI_NGAY_VONG_0",
+  "completion_status": "HOAN_THAT_100" | "NGHI_DROP_CAT_CUT",
+  "completion_note": "Nhận xét đoạn kết 30 đoạn cuối: đã hoàn trọn vẹn hay bị cắt ngang",
+  "author_blacklist_alert": "Cảnh báo nếu tác giả thuộc Blacklist thiên thụ/mìn, ngược lại ghi 'An toàn'",
+  "perspective_detected": "Chủ công | Chủ thụ sủng công | Đa góc nhìn | Ngôn tình sủng nam",
+  "seme_profile": "Tên Công + thuộc tính + vị thế (xác nhận lỗ Công nguyên khiết 100% & không phải liếm cẩu/công sủng thụ)",
+  "uke_profile": "Tên Thụ + kiểm chứng độ khiết 100% (0 lạn cúc/QJ/LJ/đổ vỏ, 0 bạch nguyệt quang) + mức độ si tình chiều Công",
+  "love_balance_score": "VD: Thụ → Công 95:5 (Thụ yêu và đội Công lên đầu)",
+  "moe_highlights": "Các điểm sáng sủng công / điểm manh nổi bật trong truyện",
+  "landmines_detected": ["Liệt kê rõ mã M0-1..M0-10 kèm Chương/Chi tiết nếu có mìn; nếu sạch 100% để mảng rỗng []"],
+  "suggested_warning_tag": "Câu Tag / Lưu ý gỡ mìn chuẩn văn phong biên tập viên cho độc giả",
+  "editor_conclusion": "Kết luận dứt khoát 2-3 câu: Nên làm ngay / Có chi tiết cần gắn warn gỡ mìn / Hay loại thẳng tay"
+}`;
+
+    document.getElementById('btnRunFullTxtScan').addEventListener('click', async () => {
+      const btn = document.getElementById('btnRunFullTxtScan');
+      const lbl = btn.querySelector('.btn-label');
+      btn.disabled = true;
+      btn.classList.add('loading');
+      elTxtReportOut.innerHTML = '';
+
+      try {
+        const preScan  = await ensureTxtLoadedAndPreScanned();
+        let titleCn    = cleanBookTitleCn(elScanTitleCn.value.trim() || cachedDecodedTxt.fileName.replace(/\.txt$/i, ''));
+        let authorCn   = elScanAuthorCn.value.trim();
+        let semeLocked = elScanSemeName.value.trim();
+        let ukeLocked  = elScanUkeName.value.trim();
+
+        // 0. Nếu dính Lằn ranh đỏ M0-1 Chính trị / Chủ quyền VN -> Hủy ngay không cần gọi AI
+        if (preScan.redline_hits.length > 0) {
+          const redReport = {
+            title_cn: titleCn,
+            author_cn: authorCn,
+            chapter_count: preScan.chapter_count,
+            total_paragraphs: preScan.total_paragraphs,
+            total_chars: preScan.total_chars,
+            oral_windows_scanned: 0,
+            engine: 'Local Redline Gate',
+            scanned_at: new Date().toLocaleString('vi-VN'),
+            bed_violations: [],
+            evaluation: {
+              verdict: 'LOAI_NGAY_VONG_0',
+              completion_status: 'KHONG_XET',
+              completion_note: 'Dừng ngay lập tức ở Vòng 0 do chạm Lằn ranh đỏ M0-1.',
+              author_blacklist_alert: 'VI PHẠM M0-1',
+              seme_profile: 'Hủy thẩm định',
+              uke_profile: 'Hủy thẩm định',
+              love_balance_score: '0/10',
+              moe_highlights: '',
+              landmines_detected: preScan.redline_hits,
+              suggested_warning_tag: 'HỦY DỰ ÁN — KHÔNG DỊCH / KHÔNG ĐĂNG',
+              editor_conclusion: 'PHÁT HIỆN YẾU TỐ CHÍNH TRỊ / XÂM PHẠM CHỦ QUYỀN VIỆT NAM (M0-1). LẬP TỨC HỦY BỎ DỰ ÁN!'
+            }
+          };
+          elTxtReportOut.innerHTML = renderTxtReportHtml(redReport);
+          elTxtProgressMsg.textContent = '🔴 Đã chặn ngay ở Vòng 0 (M0-1)!';
+          return;
+        }
+
+        // Bước 1: Nếu người dùng chưa điền sẵn tên Công – Thụ -> Tự động chạy Role-Lock Anchor trước!
+        if (!semeLocked) {
+          lbl.textContent = 'Bước 1/3: Đang khóa vai Công – Thụ...';
+          elTxtProgressMsg.textContent = '🔍 Chưa điền sẵn tên Công -> Đang tự động định vị & khóa vai Công – Thụ để không soi nhầm...';
+          const roleRes = await detectAndAnchorRoles(preScan, titleCn, authorCn);
+          semeLocked = roleRes.seme_name || '';
+          ukeLocked  = ukeLocked || roleRes.uke_name || '';
+          elScanSemeName.value = semeLocked;
+          elScanUkeName.value  = ukeLocked;
+        }
+
+        const authorBlMatch = (titleCn + ' ' + authorCn + ' ' + preScan.intro_sample.slice(0, 400)).match(AUTHOR_BLACKLIST_RE);
+        const roleHeader = [
+          `=== HỒ SƠ KHÓA CỨNG PHÂN VAI (BẮT BUỘC TUÂN THỦ 100%, CẤM ĐẢO NGƯỢC!) ===`,
+          `• Tên truyện: 《${titleCn}》 | Tác giả: ${authorCn || 'Chưa rõ'}`,
+          authorBlMatch ? `• ⚠ CẢNH BÁO ĐỎ TÁC GIẢ BLACKLIST PHÁT HIỆN: ${authorBlMatch[0]}` : '',
+          `• 👑 CÔNG CHÍNH (攻 — Người ở vị thế Công, lỗ bắt buộc nguyên khiết 100%): ${semeLocked}`,
+          `• 🙇 THỤ CHÍNH (受 — Người yêu chiều Công, nằm dưới): ${ukeLocked || 'Theo văn bản (đối phương của Công)'}`,
+          `=========================================================================`
+        ].filter(Boolean).join('\n');
+
+        // Bước 2: Quét toàn bộ cửa sổ 18+ theo từng lô 20 đoạn (có ngữ cảnh 3 đoạn trước để không trượt chủ ngữ)
+        const bedViolations = [];
+        let engineUsed = '';
+        if (preScan.oral_windows.length > 0) {
+          const batches = [];
+          for (let i = 0; i < preScan.oral_windows.length; i += 20) {
+            batches.push(preScan.oral_windows.slice(i, i + 20));
+          }
+          for (let b = 0; b < batches.length; b++) {
+            lbl.textContent = `Bước 2/3: Quét cảnh 18+ (${b + 1}/${batches.length})...`;
+            elTxtProgressMsg.textContent = `🔬 Đang soi chủ ngữ cảnh 18+ lô ${b + 1}/${batches.length} với vai khóa cứng [Công: ${semeLocked}]...`;
+            const uPrompt = roleHeader + '\n\nDANH SÁCH CÁC ĐOẠN 18+ CẦN KIỂM ĐỊNH:\n' + batches[b].map(w => w.block).join('\n===\n');
+            const bRes = await callDeepAuditorLLM(SYS_ORAL_18_PROMPT, uPrompt);
+            engineUsed = bRes.engine;
+            const bJson = extractFirstJson(bRes.text);
+            if (Array.isArray(bJson?.bed_violations)) {
+              bedViolations.push(...bJson.bed_violations);
+            }
+          }
+        }
+
+        // Bước 3: Thẩm định tổng thể 10 Thiết Luật Vòng 0 + Kiểm chứng Hoàn thật hay Drop
+        lbl.textContent = 'Bước 3/3: Tổng hợp 10 Thiết Luật...';
+        elTxtProgressMsg.textContent = '⚖️ Đang tổng hợp báo cáo 10 Thiết Luật Vòng 0 & kiểm chứng đoạn kết...';
+
+        const fmtSamples = (arr, lim = 14) => (Array.isArray(arr) && arr.length ? arr.slice(0, lim).join('\n') : '(Không phát hiện)');
+        const holisticInput = [
+          roleHeader,
+          `Quy mô toàn văn đã quét 100%: ${preScan.chapter_count} chương | ${preScan.total_paragraphs} đoạn | ${preScan.total_chars.toLocaleString()} ký tự.`,
+          `Thống kê từ khóa toàn văn: ${JSON.stringify(preScan.local_keyword_stats)}`,
+          `Kết quả kiểm định chuyên sâu các cảnh giường chiếu 18+ (M0-6 & M0-2): ${JSON.stringify(bedViolations)}`,
+          `Các đoạn thân mật đối chiếu vai:\n${preScan.intimacy_role_clues.join('\n') || '(Không có)'}`,
+          `Mẫu nghi vấn M0-2 (phản/hỗ công/Thụ S Công M):\n${fmtSamples(preScan.hit_samples.m0_2, 12)}`,
+          `Mẫu nghi vấn M0-3 & M0-4 (độ khiết của Thụ / QJ / LJ / lạn cúc / đổ vỏ / bạch nguyệt quang / thế thân):\n${fmtSamples(preScan.hit_samples.m0_34, 15)}`,
+          `Mẫu nghi vấn M0-5 (cán cân tình cảm / công sủng thụ / truy thê / liếm cẩu):\n${fmtSamples(preScan.hit_samples.m0_5, 14)}`,
+          `Mẫu nghi vấn M0-7 (ngược công / tát công / tẩy trắng):\n${fmtSamples(preScan.hit_samples.m0_7, 10)}`,
+          `Mẫu nghi vấn M0-8 (người thân cực phẩm PUA công):\n${fmtSamples(preScan.hit_samples.m0_8, 10)}`,
+          `Mẫu nghi vấn M0-9 (công nhị ghen với con ruột):\n${fmtSamples(preScan.hit_samples.m0_9, 8)}`,
+          `Mẫu nghi vấn M0-10 (tinh trùng thượng não):\n${fmtSamples(preScan.hit_samples.m0_10, 8)}`,
+          `--- VĂN ÁN & MỞ ĐẦU ---\n${preScan.intro_sample}`,
+          `--- GIỮA TRUYỆN ---\n${preScan.mid_sample}`,
+          `--- 30 ĐOẠN CUỐI CÙNG (KIỂM CHỨNG ĐÃ HOÀN THẬT HAY BỊ DROP) ---\n${preScan.end_sample}`
+        ].join('\n\n');
+
+        const evalRes  = await callDeepAuditorLLM(SYS_HOLISTIC_10_LAWS_PROMPT, holisticInput);
+        engineUsed     = evalRes.engine || engineUsed;
+        const evalJson = extractFirstJson(evalRes.text);
+        if (!evalJson || !evalJson.verdict) {
+          throw new Error('AI trả về định dạng báo cáo chưa hợp lệ, vui lòng bấm Quét lại!');
+        }
+
+        const fullReport = {
+          title_cn: titleCn,
+          author_cn: authorCn,
+          locked_seme: semeLocked,
+          locked_uke: ukeLocked,
+          chapter_count: preScan.chapter_count,
+          total_paragraphs: preScan.total_paragraphs,
+          total_chars: preScan.total_chars,
+          oral_windows_scanned: preScan.oral_windows.length,
+          engine: engineUsed,
+          scanned_at: new Date().toLocaleString('vi-VN'),
+          bed_violations: bedViolations,
+          evaluation: evalJson
+        };
+
+        const reportStr = JSON.stringify(fullReport);
+        const targetDocId = elScanDocId.value.trim();
+
+        if (targetDocId) {
+          await updateDoc(doc(db, 'rec_stories', targetDocId), {
+            seme_name: semeLocked || evalJson.seme_profile || '',
+            uke_name: ukeLocked || evalJson.uke_profile || '',
+            perspective: evalJson.perspective_detected || '',
+            scan_verdict: evalJson.verdict,
+            scan_report_json: reportStr,
+            scanned_at: fullReport.scanned_at
+          });
+        } else if (elScanSaveNew.checked && titleCn) {
+          const normT = normalizeCn(titleCn);
+          const existing = allStories.find(s => s.norm_title_cn === normT);
+          if (existing) {
+            await updateDoc(doc(db, 'rec_stories', existing.docId), {
+              seme_name: semeLocked || existing.seme_name || '',
+              uke_name: ukeLocked || existing.uke_name || '',
+              scan_verdict: evalJson.verdict,
+              scan_report_json: reportStr,
+              scanned_at: fullReport.scanned_at
+            });
+          } else {
+            const newRef = await addDoc(collection(db, 'rec_stories'), {
+              title_cn: titleCn,
+              norm_title_cn: normT,
+              title_vi: '',
+              author_cn: authorCn,
+              norm_author_cn: normalizeCn(authorCn),
+              author_vi: '',
+              platform: 'File TXT tải lên',
+              perspective: evalJson.perspective_detected || 'Đã quét TXT',
+              source_url: '',
+              seme_name: semeLocked,
+              uke_name: ukeLocked,
+              cp_roles: `Công: ${semeLocked} × Thụ: ${ukeLocked}`,
+              love_ratio: String(evalJson.love_balance_score || 'Đã quét TXT').slice(0, 42),
+              gongkong_score: evalJson.verdict === 'DAT_CHUAN_100' ? 96 : (evalJson.verdict === 'LOAI_NGAY_VONG_0' ? 15 : 80),
+              status_text: evalJson.completion_status === 'HOAN_THAT_100' ? 'Hoàn thật 100% (TXT)' : 'Cảnh báo kết TXT',
+              tags: String(evalJson.suggested_warning_tag || ''),
+              summary: String(evalJson.editor_conclusion || ''),
+              query_note: 'Quét trực tiếp toàn văn từ file .TXT',
+              is_picked: true,
+              picked_by: currentUser.email,
+              is_blacklisted: false,
+              scan_verdict: evalJson.verdict,
+              scan_report_json: reportStr,
+              scanned_at: fullReport.scanned_at,
+              added_by: currentUser.email,
+              created_at: Date.now()
+            });
+            newlyAddedDocIds.add(newRef.id);
+          }
+        }
+
+        elTxtProgressMsg.textContent = '✓ Đã quét xong 100% & đồng bộ Phiếu Dò Lôi lên kho chung!';
+        elTxtReportOut.innerHTML = renderTxtReportHtml(fullReport);
+      } catch (err) {
+        elTxtProgressMsg.textContent = '';
+        elTxtReportOut.innerHTML = `<div class="report-sheet" style="color:#b91c1c;border-color:#fecaca;">✕ Lỗi quét .TXT: ${escapeHtml(err.message || err)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('loading');
+        lbl.textContent = '🚀 Quét Toàn Văn 100% Theo Vai Đã Khóa';
+      }
+    });
+
+    function renderTxtReportHtml(rep) {
+      const ev = rep.evaluation || {};
+      const vBadge = getVerdictBadge(ev.verdict || '');
+      const compOk = ev.completion_status === 'HOAN_THAT_100';
+      const mines  = Array.isArray(ev.landmines_detected) ? ev.landmines_detected : [];
+      const beds   = Array.isArray(rep.bed_violations) ? rep.bed_violations : [];
+
+      let minesHtml = '';
+      if (!mines.length && !beds.length) {
+        minesHtml = `<div style="color:#047857;font-weight:800;margin-top:4px;">✓ [SẠCH BONG 100%] Vượt qua trọn vẹn 10 Thiết Luật Vòng 0 &amp; Kiểm định cảnh 18+!</div>`;
+      } else {
+        const lis = [
+          ...mines.map(m => `<li>${escapeHtml(m)}</li>`),
+          ...beds.map(b => `<li><strong>[18+ ${escapeHtml(b.id || '')} | ${escapeHtml(b.code || '')}]</strong> (${escapeHtml(b.actor || '?')} → ${escapeHtml(b.receiver || '?')}): ${escapeHtml(b.polite_note || '')}</li>`)
+        ];
+        minesHtml = `<ul class="mine-ul">${lis.join('')}</ul>`;
+      }
+
+      return `
+        <div class="report-sheet">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #f2dce7;">
+            <div>${vBadge}</div>
+            <div style="font-size:0.8rem;color:#7c6370;">
+              Đã quét: <strong>${rep.chapter_count || 0}</strong> chương • <strong>${Number(rep.total_chars || 0).toLocaleString()}</strong> chữ • Cảnh 18+ đã soi: <strong>${rep.oral_windows_scanned || 0}</strong> • Động cơ: <strong>${escapeHtml(rep.engine || '')}</strong>
+            </div>
+          </div>
+
+          ${(rep.locked_seme || rep.locked_uke) ? `
+            <div class="report-item" style="background:#fdf2f8;padding:8px 11px;border-radius:10px;">
+              🔒 <strong>Vai đã khóa khi quét:</strong> CÔNG = <strong>${escapeHtml(rep.locked_seme || '')}</strong> &nbsp;|&nbsp; THỤ = <strong>${escapeHtml(rep.locked_uke || '')}</strong>
+              ${ev.perspective_detected ? ` &nbsp;•&nbsp; Góc nhìn: <strong>${escapeHtml(ev.perspective_detected)}</strong>` : ''}
+            </div>` : ''}
+
+          <div class="report-item"><strong>0. Kiểm tra Tác giả Blacklist:</strong> ${escapeHtml(ev.author_blacklist_alert || 'An toàn')}</div>
+          <div class="report-item">
+            <strong>1. Kiểm chứng Hoàn Kết thực tế (30 đoạn cuối):</strong>
+            <span style="font-weight:800;color:${compOk ? '#047857' : '#dc2626'};">
+              ${compOk ? '✓ ĐÃ HOÀN THẬT SỰ 100%' : '⚠ CẢNH BÁO NGHI FILE DROP / CẮT CỤT'}
+            </span>
+            — ${escapeHtml(ev.completion_note || '')}
+          </div>
+          <div class="report-item"><strong>2. Hồ sơ CÔNG (攻):</strong> ${escapeHtml(ev.seme_profile || '')}</div>
+          <div class="report-item"><strong>3. Hồ sơ THỤ (受) &amp; Kiểm chứng độ khiết 100%:</strong> ${escapeHtml(ev.uke_profile || '')}</div>
+          <div class="report-item"><strong>4. Cán cân tình cảm:</strong> ${escapeHtml(ev.love_balance_score || '')}</div>
+          ${ev.moe_highlights ? `<div class="report-item"><strong>5. Điểm sáng / Điểm manh Sủng Công:</strong> ${escapeHtml(ev.moe_highlights)}</div>` : ''}
+          <div class="report-item">
+            <strong>6. Chi tiết dò mìn 10 Thiết Luật &amp; Giường chiếu 18+ (M0-1 → M0-10):</strong>
+            ${minesHtml}
+          </div>
+          ${ev.suggested_warning_tag ? `<div class="report-item"><strong>7. Gợi ý Tag / Dòng gỡ mìn chuẩn:</strong> ${escapeHtml(ev.suggested_warning_tag)}</div>` : ''}
+          <div class="report-item" style="margin-top:10px;padding-top:10px;border-top:1px dashed #ead0de;">
+            <strong>📌 Kết luận Tổng Biên Tập:</strong> ${escapeHtml(ev.editor_conclusion || '')}
+          </div>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
