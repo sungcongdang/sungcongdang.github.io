@@ -1,5 +1,75 @@
 [
     {
+        "slug":  "han-duc",
+        "title":  "Hàn dục",
+        "author":  "Biên Lộ",
+        "status":  "hoan-thanh",
+        "length":  "truong-thien",
+        "isOriginal":  false,
+        "tags":  [
+                     "Chủ công",
+                     "Thụ sủng công",
+                     "Thụ truy công",
+                     "Hiện đại",
+                     "Hào môn thế gia",
+                     "Mỹ công",
+                     "Vạn nhân mê",
+                     "Cưỡng chế ái",
+                     "Bệnh kiều thụ",
+                     "Tu la tràng",
+                     "Có H",
+                     "Vô CP"
+                 ],
+        "warning":  "Vạn nhân mê bạc tình mỹ thiếu niên công × dàn thụ bệnh kiều si tình (Kiều Du, Cận Ký Nhan, Ôn Dư, Chu Phù, Cận Ký Đông, Lý Du, Bạch Thụy Ý, Trần Lương). 100% công nguyên khiết tuyệt đối không phản công không hỗ công, thụ cưng chiều giam lỏng công tận xương; kết chính văn mở / Vô CP (Hàn Phóng cao chạy xa bay giữ trọn tự do). Các chương cốt truyện mở tự do; riêng 7 chương có cảnh 18+ (Chương 43, 65, 67, 70, 73, 90, 91) khóa mật khẩu chung của nhà.",
+        "cover":  "assets/covers/han-duc.jpg",
+        "synopsis":  "Độc đinh nhà họ Hàn ở thủ đô Hàn Phóng mang diện mạo diễm lệ ngây thơ nhưng tính khí ngông cuồng, mồm độc, diễn kịch bậc thầy, biết co biết duỗi mà bản chất bạc tình chỉ yêu tự do. Giữa vòng vây tu la tràng của những kẻ quyền thế thâm độc điên cuồng muốn giam giữ độc chiếm mình từ Kiều Du đến Cận Ký Nhan, thiếu niên ấy vẫn ngạo nghễ xoay vần tất cả để giành lại bầu trời tự do của riêng mình.",
+        "wpUrl":  "https://rockefeller1310.wordpress.com/2026/12/21/muc-luc-han-duc/",
+        "sourceType":  "",
+        "sourcePath":  "",
+        "completedAt":  "2026-12-21"
+    },
+    {
+        "slug":  "nhung-nam-thang-ay-chang-trai-chung-toi-tung-theo-duoi",
+        "title":  "Những năm tháng ấy, chàng trai chúng tôi từng theo đuổi",
+        "author":  "Bách Lợi Tửu Điềm",
+        "status":  "hoan-thanh",
+        "length":  "trung-thien",
+        "isOriginal":  false,
+        "tags":  [
+                     "Chủ công",
+                     "Sủng công",
+                     "Hiện đại",
+                     "Thanh xuân",
+                     "Mỹ công",
+                     "Nhược công",
+                     "Vạn nhân mê",
+                     "Cường thụ",
+                     "Gương vỡ lại lành",
+                     "Tu la tràng",
+                     "Tố cổ",
+                     "NTR",
+                     "Có H"
+                 ],
+        "warning":  "Vạn nhân mê thanh lãnh mỹ nhược công × cường thụ si tình chung thủy (Chương 1–13 kể qua hồi ức ngôi thứ nhất của thụ Bạc Dã, Chương 14–17 ngôi thứ ba), toàn bộ thụ đều khiết 100%, 100% công nguyên khiết tuyệt đối không phản công không hỗ công, cảnh 18+ dùng tố cổ (đùi giao). Lưu ý: Phần trưởng thành và phiên ngoại có tình tiết công ngoại tình sau hôn nhân (NTR) cùng tuyến thế giới song song hai người đàn ông tranh nhau hầu hạ công; các chương 14–17 khóa mật khẩu tầng NTR.",
+        "cover":  "assets/covers/nhung-nam-thang-ay-chang-trai-chung-toi-tung-theo-duoi.jpg",
+        "synopsis":  "Mười bảy tuổi năm ấy, giữa hương hoa dành dành trắng muốt ngày chớm hạ, thiếu niên ngông nghênh Bạc Dã trót đem lòng say đắm cậu học trò chuyển trường thanh lãnh đẹp tựa ánh trăng Lâm Phong Miên. Một biến cố hiểu lầm đẩy hai người lạc mất nhau suốt mười năm ròng: ngày gặp lại giữa cơn mưa chiều nơi thành phố A, trên ngón áp út của Lâm Phong Miên đã đeo chiếc nhẫn cưới với một người đàn ông khác, nhưng ngọn lửa si cuồng âm ỉ mười năm trong lồng ngực Bạc Dã chưa từng một khắc nguôi ngoai.",
+        "wpUrl":  "https://rockefeller1310.wordpress.com/2026/12/22/muc-luc-nhung-nam-thang-ay-chang-trai-chung-toi-tung-theo-duoi/",
+        "sourceType":  "",
+        "sourcePath":  "",
+        "airAt":  "2026-12-22T08:00:00+07:00",
+        "completedAirAt":  "2026-12-22T08:00:00+07:00",
+        "completedAt":  "2026-12-22",
+        "scheduleParts":  [
+                              {
+                                  "part":  1,
+                                  "fromChapter":  1,
+                                  "toChapter":  17,
+                                  "airAt":  "2026-12-22T08:00:00+07:00",
+                                  "label":  "Trọn bộ 17 chương (16 chương chính văn + 1 phiên ngoại)"
+                              }
+                          ]
+    },
+    {
         "slug":  "sau-khi-ket-hon-chop-nhoang-cung-omega-nha-giau-moi-noi",
         "title":  "Sau khi kết hôn chớp nhoáng cùng Omega nhà giàu mới nổi",
         "author":  "Cựu Đình Vãn",
