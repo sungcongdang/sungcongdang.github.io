@@ -56,7 +56,9 @@
   }
   function setTitle(title, topbar) {
     const discreet = active && (load('scd_app_discreet', false) || root.classList.contains('scd-privacy-pending'));
-    document.title = discreet ? 'Sổ tay ghi chép' : title;
+    const displayTitle = discreet ? 'Sổ tay ghi chép' : title;
+    if (window.SCDStealth) window.SCDStealth.setTitle(displayTitle);
+    else document.title = displayTitle;
     if ($('#topbar-title') && topbar !== undefined) $('#topbar-title').textContent = discreet ? 'Sổ tay ghi chép' : topbar;
     originalTitle = title; if (topbar !== undefined) originalTopbar = topbar;
   }
@@ -177,7 +179,8 @@
     const meta = document.querySelector('meta[name="theme-color"]');
     if (!meta || !active) return;
     const b = document.body.classList;
-    const color = b.contains('theme-oled') ? '#000000'
+    const color = window.SCDStealth?.active ? (window.SCDStealth.skin === 'excel' ? '#107c41' : '#0068ff')
+      : b.contains('theme-oled') ? '#000000'
       : b.contains('xmas-theme-aurora') ? '#091322'
       : b.contains('theme-dark') ? '#111217'
       : b.contains('theme-ancient') ? '#f3ead8'
@@ -297,13 +300,30 @@
   }
   function openProfile() {
     const chosen = load('scd_app_companion', 'cong');
+    const work = map('scd_work_stealth_v1');
     const d = openSheet('Hồ sơ & cài đặt App', `<div id="scd-member-card-wrap">${memberCard()}</div>
       <form id="scd-nickname-form"><label for="scd-nickname">Biệt danh của bạn</label><input id="scd-nickname" maxlength="36" value="${esc(raw('scd_member_nickname') || '')}" placeholder="Bạn đọc sủng công"><button class="scd-app-btn" type="submit">Lưu biệt danh</button></form>
       <h3>Bạn đồng hành Công bảo</h3><div class="scd-companion-grid">${companions.map(c => `<button class="scd-app-btn" type="button" data-companion="${c[0]}" aria-pressed="${chosen === c[0]}"><img src="assets/chibi-${c[0]}.png" alt="">${c[1]}</button>`).join('')}</div><button class="scd-app-btn" type="button" data-companion="hidden" aria-pressed="${chosen === 'hidden'}">Ẩn trợ lý</button>
       <h3>Diện mạo App</h3><label for="scd-app-theme">Chọn nền giao diện</label><select id="scd-app-theme"><option value="theme-pastel">Hồng phấn</option><option value="theme-cream">Vàng kem</option><option value="theme-dark">Đêm dịu</option><option value="theme-ancient">Nền giấy cổ phong</option><option value="theme-oled">Nền đen OLED ánh sao</option></select>
+      <section aria-labelledby="scd-work-profile-heading"><h3 id="scd-work-profile-heading">Chế độ công sở (Đọc giờ làm)</h3><label for="scd-work-profile-skin">Giao diện mặc định</label><select id="scd-work-profile-skin"><option value="off">Trang sách mặc định</option><option value="excel">Excel · Máy tính</option><option value="zalo">Zalo · PC & điện thoại</option></select><label><input id="scd-work-profile-auto" type="checkbox" ${work.autoWorkHours === true ? 'checked' : ''}> Tự bật trong giờ làm (08:00–17:30, T2–T6)</label><p class="scd-app-note">Dùng được trên trình duyệt và App. Nhấn đúp Esc hoặc nút Tạm ẩn để mở bảng số liệu khẩn cấp.</p></section>
       <h3>Kho truyện offline</h3><p class="scd-app-note" id="scd-storage-size">Truyện đã lưu sẵn trên thiết bị này.</p><div id="scd-offline-list"></div><button class="scd-app-btn" type="button" id="scd-download-manager">Tải thêm truyện</button>
       <h3>Khóa riêng tư</h3><form id="scd-pin-form">${pin() ? '<label for="scd-old-pin">Mã PIN hiện tại</label><input id="scd-old-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>' : ''}<label for="scd-new-pin">${pin() ? 'Mã PIN mới' : 'Đặt mã PIN 4 số'}</label><input id="scd-new-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required><label for="scd-confirm-pin">Nhập lại mã PIN</label><input id="scd-confirm-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required><button class="scd-app-btn" type="submit">Lưu mã PIN</button></form>${pin() ? '<button class="scd-app-btn" type="button" id="scd-disable-pin">Tắt khóa PIN</button><button class="scd-app-btn" type="button" id="scd-lock-now">Khóa ngay</button>' : ''}
       <label><input id="scd-discreet" type="checkbox" ${load('scd_app_discreet', false) ? 'checked' : ''}> Ẩn tiêu đề nhạy cảm trên thanh trên cùng</label><p class="scd-app-note">Chế độ kín đáo nơi công cộng dùng tiêu đề “Sổ tay ghi chép”.</p>${!native() ? '<button class="scd-app-btn" type="button" id="scd-exit-preview">Thoát giao diện App</button>' : ''}`, 'profile');
+    $('#scd-work-profile-skin').value = ['off', 'excel', 'zalo'].includes(work.skin) ? work.skin : 'off';
+    function saveWorkSettings(activate) {
+      const p = map('scd_work_stealth_v1');
+      p.skin = $('#scd-work-profile-skin').value;
+      p.autoWorkHours = $('#scd-work-profile-auto').checked;
+      p.fontSize = Math.max(13, Math.min(18, Number(p.fontSize) || 15));
+      if (!save('scd_work_stealth_v1', p)) { toast('Chưa lưu được cài đặt công sở.'); return; }
+      if (p.skin !== 'off') save('scd_work_stealth_v1_last', p.skin);
+      if (isReader) {
+        closeSheet();
+        window.dispatchEvent(new CustomEvent('scd-work-preferences', { detail: { activate } }));
+      }
+    }
+    $('#scd-work-profile-skin').onchange = () => saveWorkSettings(true);
+    $('#scd-work-profile-auto').onchange = () => saveWorkSettings(false);
     $('#scd-nickname-form').onsubmit = e => { e.preventDefault(); const name = $('#scd-nickname').value.trim(); try { localStorage.setItem('scd_member_nickname', name); } catch (_) { toast('Chưa lưu được biệt danh trên thiết bị này.'); return; } $('#scd-member-card-wrap').innerHTML = memberCard(); toast('Đã lưu biệt danh.'); };
     d.querySelectorAll('[data-companion]').forEach(b => b.onclick = () => { if (!save('scd_app_companion', b.dataset.companion)) { toast('Chưa lưu được cài đặt.'); return; } d.querySelectorAll('[data-companion]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); mountCompanion(); });
     $('#scd-app-theme').value = load('scd_app_theme', 'theme-pastel');
@@ -378,12 +398,12 @@
       status(); persist();
       window.dispatchEvent(new CustomEvent('scd-page-progress', { detail: progress() }));
     }
-    function progress() { return paged ? { ratio: (page + 1) / count, page: page + 1, pages: count } : null; }
+    function progress() { return paged && !window.SCDStealth?.active ? { ratio: (page + 1) / count, page: page + 1, pages: count } : null; }
     function layout() {
       frame = 0;
       const oldRatio = count > 1 ? page / (count - 1) : 0;
       const choice = prefs().appReadingMode === 'pages';
-      paged = active && choice && !content.querySelector('.lock-card') && !!content.textContent.trim();
+      paged = active && !window.SCDStealth?.active && choice && !content.querySelector('.lock-card') && !!content.textContent.trim();
       document.body.classList.toggle('scd-reader-pages', paged);
       viewport.className = paged ? 'scd-page-viewport' : '';
       controls.hidden = !paged;
@@ -458,6 +478,7 @@
     }
     window.addEventListener('scd-reader-chapter', chapterChanged);
     window.addEventListener('scd-reader-prefs', schedule);
+    window.addEventListener('scd-stealth-change', schedule);
     window.addEventListener('resize', schedule, { passive: true });
     window.visualViewport?.addEventListener('resize', schedule, { passive: true });
     document.fonts?.ready.then(schedule);

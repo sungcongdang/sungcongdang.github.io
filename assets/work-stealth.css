@@ -1,0 +1,195 @@
+/* Isolated full-viewport workspaces. All reader data stays in the original DOM. */
+html.scd-stealth-boot body{visibility:hidden!important;background:#eef0f5!important}
+body.scd-stealth-active{overflow:hidden!important;background:#eef0f5!important;background-image:none!important;padding:0!important}
+body.scd-stealth-active:before,body.scd-stealth-active:after{display:none!important}
+body.scd-stealth-active>:not(#scd-workspace):not(.scd-work-menu):not(#scd-privacy-lock):not(script){display:none!important}
+body.scd-stealth-active :is(#xmas-snow-canvas,.xmas-lights,.xmas-santa-fly,.xmas-side-pillar,.xmas-village-footer,.xmas-controls-wrap,.wrap-reader,.fab-stack,#scd-companion,#quick-popover){display:none!important}
+#scd-workspace,.scd-work-menu{color-scheme:light;font:14px/1.4 'Segoe UI',Calibri,Arial,sans-serif;color:#1f2937;letter-spacing:normal;text-align:left}
+#scd-workspace *,#scd-workspace *:before,#scd-workspace *:after,.scd-work-menu *{box-sizing:border-box}
+#scd-workspace[hidden],#scd-workspace [hidden],.scd-work-menu[hidden]{display:none!important}
+#scd-workspace{position:fixed;inset:0;z-index:100000;width:100vw;height:100vh;height:100dvh;background:#fff;isolation:isolate;overflow:hidden;--work-font-size:15px}
+#scd-workspace :is(button,input,select){font:inherit;color:inherit;letter-spacing:normal;box-shadow:none;text-transform:none}
+#scd-workspace button{cursor:pointer;border:0;background:transparent;border-radius:3px;padding:6px 9px;white-space:nowrap;line-height:1.3;min-width:0}
+#scd-workspace button:hover{background:rgba(0,0,0,.06)}
+#scd-workspace button:disabled{opacity:.45;cursor:default}
+#scd-workspace :is(button,input,select,[tabindex]):focus-visible{outline:2px solid #0068ff;outline-offset:-2px}
+#scd-workspace :is(h1,h2,h3,h4,p){font-family:inherit;letter-spacing:normal;color:inherit;text-indent:0}
+#scd-workspace svg{width:23px;height:23px;vertical-align:middle;flex-shrink:0}
+.work-reading-pane{min-height:0;min-width:0;overflow:hidden;position:relative}
+.scd-stealth-scroll{height:100%;width:100%;overflow:auto;overscroll-behavior:contain;scroll-behavior:auto;scrollbar-color:#bfc5cd transparent}
+.work-panic-pane{min-height:0;overflow:auto;background:#fff;overscroll-behavior:contain}
+.work-end{padding:26px 16px 36px;text-align:center;font-size:12px;color:#64748b}
+.work-end>span{display:block;margin-bottom:12px}
+#scd-workspace .work-end button{border:1px solid #d4dae2;background:#fff;margin:4px;padding:9px 14px}
+.work-jump{display:flex;flex-direction:column;gap:6px;font-size:12px;min-width:0}
+.work-jump select{background:#fff;border:1px solid #dfe2e7;border-radius:4px;max-width:100%;padding:7px;min-width:0}
+.work-auth{margin:9vh auto;padding:28px;max-width:440px;background:#fff;border:1px solid #dfe2e7;border-radius:8px;box-shadow:0 3px 15px #00000008}
+.work-auth-symbol{display:block;color:#0068ff;margin-bottom:15px}
+#scd-workspace .work-auth h2{font-size:19px;margin:0 0 12px;font-weight:600}
+.work-auth form{display:grid;gap:10px;margin-top:24px}
+.work-auth input{border:1px solid #b8bec7;border-radius:4px;padding:10px;width:100%;background:#fff}
+#scd-workspace .work-auth button{background:#0068ff;color:#fff;padding:10px}
+#scd-workspace .work-auth [role=status]{font-size:12px;color:#ad2c2c;margin:0}
+.work-loading{padding:40px;text-align:center;color:#667085}
+.work-file{border:1px solid #e3e6eb;padding:12px;border-radius:6px;margin:8px 0;background:#fff;font-size:12px;overflow-wrap:anywhere}
+.work-file svg{color:#157e56;margin-right:5px}
+.work-file small{display:block;color:#7a8493;margin:5px 0 0 31px}
+.work-return{margin:20px!important;border:1px solid #c7d4df!important;background:#fff!important;padding:10px 16px!important}
+.work-kpi{padding:30px;max-width:1200px;margin:auto}
+#scd-workspace .work-kpi h1{font-size:24px;font-weight:600;margin:0 0 8px}
+.work-kpi-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:28px 0}
+.work-kpi-cards>div{border:1px solid #dce4df;border-top:3px solid #107c41;padding:18px;background:#fafcfb}
+.work-kpi-cards strong{display:block;font-size:28px;font-weight:600;color:#107c41;margin-top:6px}
+.work-bar{display:block;background:linear-gradient(to right,#b7dfc5 var(--value),#f4f5f4 var(--value));padding:8px;text-align:right}
+.work-kpi-table{min-width:650px!important;table-layout:auto!important}
+.work-kpi-table td{padding:12px!important}
+.work-kpi-chat{display:flex;align-items:flex-start;gap:10px;max-width:800px;margin:25px auto}
+.work-kpi-chat .zalo-bubble{max-width:90%;line-height:1.7}
+.work-kpi-chat h2{font-size:19px}
+.scd-work-menu{position:fixed;right:18px;top:70px;z-index:100002;width:min(370px,calc(100vw - 24px));padding:12px;background:#fff;border:1px solid #dfe2e7;box-shadow:0 12px 40px #16263930;border-radius:9px}
+.scd-work-menu button{font:inherit;color:inherit;border:0;cursor:pointer;background:transparent;padding:10px;border-radius:5px;text-align:left}
+.scd-work-menu>button{display:block;width:100%;margin:3px 0}
+.scd-work-menu button:hover,.scd-work-menu [aria-pressed=true]{background:#e5efff;color:#0052cc}
+.work-menu-heading{display:flex;align-items:center;justify-content:space-between;padding:0 6px 5px}
+.scd-work-menu label{display:flex;align-items:flex-start;gap:8px;padding:12px 8px;border-top:1px solid #eee;font-size:13px}
+.scd-work-menu input{margin-top:3px;accent-color:#0068ff}
+.scd-work-menu p{font-size:12px;line-height:1.6;color:#64748b;margin:5px 8px}
+/* Excel: fixed ribbon, independently scrolling sheet, fixed sheet tabs. */
+#scd-workspace.work-excel{display:grid;grid-template-rows:34px 36px 76px 30px minmax(0,1fr) 36px 24px}
+.excel-titlebar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 8px;color:#fff;background:#107c41;font-size:11px;min-width:0}
+.excel-filename{display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;min-width:0}
+.excel-filename strong{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.excel-autosave{display:flex;gap:6px;align-items:center;font-size:10px}
+.excel-autosave i{display:inline-block;width:24px;height:12px;background:#fff9;border:1px solid #fff;border-radius:10px;position:relative}
+.excel-autosave i:after{content:'';position:absolute;width:8px;height:8px;right:1px;top:1px;background:#fff;border-radius:50%}
+#scd-workspace .excel-search{background:#ffffffde;border:0;border-radius:3px;padding:5px 10px;width:210px;min-width:130px;font-size:11px;color:#235437}
+.excel-window-actions{display:flex;align-items:center;gap:1px;flex-shrink:0}
+#scd-workspace .excel-titlebar button{font-size:11px;padding:6px}
+#scd-workspace .excel-titlebar button:hover{background:#ffffff25}
+.excel-ribbon-tabs{display:flex;align-items:stretch;background:#f3f2f1;border-bottom:1px solid #e1dfdd;padding:0 12px;gap:5px;overflow:auto}
+#scd-workspace .excel-ribbon-tabs button{font-size:12px;padding:7px 14px;border-radius:0;border-bottom:3px solid transparent}
+#scd-workspace .excel-ribbon-tabs .is-active{border-bottom-color:#107c41;color:#107c41;font-weight:600}
+.excel-ribbon{display:flex;gap:14px;align-items:stretch;padding:7px 15px;background:#faf9f8;border-bottom:1px solid #e1dfdd;font-size:11px;overflow:hidden}
+.excel-ribbon>div{display:flex;align-items:center;gap:11px;flex-wrap:wrap;border-right:1px solid #dedbd8;padding-right:18px;max-width:260px}
+.excel-ribbon small{display:block;color:#666;width:100%;text-align:center;font-size:10px}
+.excel-font-box{border:1px solid #cfcfcf;background:white;padding:3px 8px}
+.excel-wrap-active{background:#d6e9dc;border:1px solid #a3bdaa;padding:4px}
+.excel-formula{display:flex;align-items:center;gap:12px;border-bottom:1px solid #d0d0d0;font-size:12px;padding:3px 6px;background:#fff}
+.excel-formula output{border:1px solid #c6c6c6;width:88px;padding:1px 8px;flex-shrink:0}
+.excel-formula>span{color:#777;white-space:nowrap}
+#scd-workspace .excel-formula input{border:1px solid #ddd;flex:1;min-width:0;height:24px;padding:2px 8px;background:#fff;font-size:12px}
+.excel-scroll{background:#fff}
+.excel-grid{border-collapse:separate;border-spacing:0;width:100%;min-width:1097px;table-layout:fixed;font-size:11px;background:#fff;margin:0}
+.excel-grid .row-number{width:42px}.excel-grid .col-a{width:100px}.excel-grid .col-b{width:130px}.excel-grid .col-d{width:95px}.excel-grid .col-e{width:110px}.excel-grid .col-f{width:130px}
+.excel-grid th,.excel-grid td{border-right:1px solid #d4d4d4;border-bottom:1px solid #d4d4d4;font-weight:400;vertical-align:top;padding:9px 10px;overflow-wrap:anywhere;color:#374151}
+.excel-grid th{background:#f3f2f1;text-align:center;color:#555;padding:5px;user-select:none}
+.excel-grid thead{position:sticky;top:0;z-index:3}
+.excel-grid thead th{border-bottom-color:#bcbcbc}
+.excel-table-head td{font-weight:600;background:#f8f9fa;padding-top:11px;padding-bottom:11px}
+#scd-workspace .excel-grid .excel-story{padding:7px 12px;line-height:1.58;font-size:var(--work-font-size);color:#1f2937;background:#fff;position:relative;white-space:pre-wrap}
+.excel-grid .excel-percent{text-align:right}
+.excel-selected .excel-story{outline:2px solid #107c41;outline-offset:-2px;z-index:2}
+.excel-selected .excel-story:after{content:'';position:absolute;width:7px;height:7px;right:-2px;bottom:-2px;background:#107c41;border:1px solid #fff}
+.excel-selected th{color:#107c41;background:#d8eadf}
+#scd-workspace .work-search-match .excel-story{background:#fff3bd}
+.excel-sheets{display:flex;align-items:center;gap:10px;min-width:0;background:#f3f2f1;border-top:1px solid #d4d4d4;padding:0 14px;font-size:11px;overflow:auto}
+.excel-sheets>span{color:#777;white-space:nowrap}
+.excel-sheets [data-work-tabs]{display:flex;height:100%}
+#scd-workspace .excel-sheets button{border-radius:0;padding:8px 15px;border-bottom:3px solid transparent}
+#scd-workspace .excel-sheets .is-active,.is-panic .excel-overview{color:#107c41;background:#fff;border-bottom-color:#107c41;font-weight:600}
+.excel-sheets .work-jump{margin-left:auto;flex-direction:row;align-items:center;white-space:nowrap}
+.excel-sheets select{padding:2px;font-size:11px;max-width:135px}
+.excel-status{background:#f3f2f1;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:10px;padding:0 12px;border-top:1px solid #e1dfdd;overflow:hidden;white-space:nowrap}
+.excel-status label{display:flex;align-items:center;gap:10px}.excel-status input{width:85px;height:15px;accent-color:#107c41}
+#scd-workspace .excel-status button{font-size:10px;padding:2px 5px}
+#scd-workspace.work-excel .work-panic-pane{grid-row:5}
+.is-panic .excel-sheets [data-work-tabs] .is-active{background:transparent!important;border-color:transparent!important;color:#555!important}
+.is-panic [data-work-search]{visibility:hidden}
+/* Zalo: desktop conversation rail and sidebar, optional information column. */
+#scd-workspace.work-zalo{display:grid;grid-template-columns:64px 310px minmax(0,1fr);background:#eef0f5}
+.zalo-rail{background:#0068ff;color:#fff;display:flex;flex-direction:column;align-items:center;gap:9px;padding:28px 8px 12px}
+.zalo-rail-avatar{width:42px;height:42px;display:grid;place-items:center;background:#d4e9ff;color:#17477a;border:2px solid #fff;border-radius:50%;position:relative;font-size:15px;font-weight:600;margin-bottom:16px}
+.zalo-rail-avatar i{position:absolute;bottom:-1px;right:-1px;border:2px solid #0068ff;width:11px;height:11px;border-radius:50%;background:#4bdd83}
+#scd-workspace .zalo-rail button{height:45px;width:48px;display:grid;place-items:center;border-radius:5px;padding:10px}
+#scd-workspace .zalo-rail button:hover,#scd-workspace .zalo-rail .is-active{background:#0052cc}
+.zalo-rail-bottom{margin-top:auto;display:flex;flex-direction:column;gap:5px}
+.zalo-sidebar{border-right:1px solid #dfe2e7;background:#fff;min-height:0;overflow:auto}
+.zalo-sidebar-top{padding:19px 14px 0;position:sticky;top:0;background:#fff;z-index:2}
+#scd-workspace .zalo-sidebar-top input{background:#f1f2f4;border:0;border-radius:6px;padding:8px 12px;width:100%;font-size:13px}
+.zalo-sidebar-top>div{display:flex;gap:20px;height:43px;align-items:center;font-size:13px;border-bottom:1px solid #edf0f4}
+.zalo-sidebar-top b{font-weight:600;color:#0068ff;align-self:stretch;display:flex;align-items:center;border-bottom:2px solid #0068ff}
+#scd-workspace .zalo-conversation{width:100%;display:grid;grid-template-columns:46px minmax(0,1fr);gap:11px;position:relative;text-align:left;padding:17px 13px;border-radius:0;white-space:normal;min-height:85px}
+#scd-workspace .zalo-conversation.is-active{background:#e5efff}
+.zalo-contact-avatar{height:46px;width:46px;display:grid;place-items:center;background:#e4eef9;color:#287ca6;border:1px solid #d2e3f4;border-radius:50%;font-size:15px;align-self:center}
+.zalo-conversation:nth-child(3n) .zalo-contact-avatar{background:#e1f2e8;color:#328369}
+.zalo-conversation:nth-child(4n) .zalo-contact-avatar{background:#f0eafb;color:#8568ac}
+.zalo-conversation strong{display:block;padding-right:34px;font-size:13px;font-weight:600;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zalo-conversation small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;color:#7c8798;margin-top:7px}
+.zalo-conversation time{position:absolute;right:12px;top:18px;font-size:10px;color:#87909f}
+.zalo-batches{padding:18px 15px;border-top:1px solid #eff1f5}
+.zalo-batches summary{font-size:13px;font-weight:600;cursor:pointer;margin-bottom:12px}
+.zalo-chat{display:grid;grid-template-rows:64px minmax(0,1fr) auto;min-width:0;min-height:0;position:relative}
+.zalo-header{display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-bottom:1px solid #dfe2e7;min-width:0}
+.zalo-group-avatar{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;color:#fff;background:linear-gradient(135deg,#4ca3ee 50%,#24b7b1 50%);font-size:15px;font-weight:600;flex-shrink:0}
+#scd-workspace .zalo-heading{text-align:left;padding:0;min-width:0;flex:1;background:transparent}
+.zalo-heading strong{font-size:15px;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zalo-heading small{display:block;margin-top:4px;color:#7a8493;font-size:11px}
+.zalo-header-actions{display:flex;gap:2px;align-items:center}
+#scd-workspace .zalo-header-actions button{font-size:12px;color:#526279;padding:8px 6px;min-width:29px}
+.zalo-info-toggle{display:none}
+.zalo-stream{background:#eef0f5;padding:18px 24px}
+.zalo-date{font-size:11px;background:#adb6c3;color:#fff;border-radius:12px;display:table;max-width:100%;margin:0 auto 22px;padding:3px 12px;text-align:center}
+.zalo-messages{max-width:1080px;margin:0 auto}
+.zalo-message{display:flex;gap:9px;align-items:flex-start;margin:16px 0 0}
+.zalo-person{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border-radius:50%;background:#d3e7fb;color:#3d7ea5;font-size:11px;border:1px solid #c0d8ec}
+.zalo-bubble{max-width:min(720px,86%);background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:11px 14px;box-shadow:0 1px 2px #0000000f;min-width:0;color:#0f172a}
+#scd-workspace .zalo-bubble p{font-size:var(--work-font-size);line-height:1.62;margin:3px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+.zalo-sender{display:block;color:#5b7190;font-size:11px;margin-bottom:6px}
+.zalo-time{display:block;color:#8c97a6;font-size:10px;text-align:right;margin-top:5px}
+.zalo-message.is-continued{margin-top:5px}.zalo-message.is-continued .zalo-person{visibility:hidden}
+.zalo-message.is-self{justify-content:flex-end;margin-top:17px}.zalo-message.is-self .zalo-person{display:none}
+.zalo-message.is-self .zalo-bubble{background:#e5efff;border-color:#c7ddff;max-width:min(680px,82%)}
+.zalo-composer{background:#fff;border-top:1px solid #dfe2e7;padding-bottom:env(safe-area-inset-bottom)}
+.zalo-composer-tools{height:38px;display:flex;align-items:center;gap:9px;padding:0 15px;border-bottom:1px solid #f1f2f5;color:#68768b}
+#scd-workspace .zalo-composer-tools button{padding:5px}
+.zalo-composer-tools svg{width:21px!important;height:21px!important}
+.work-spacer{flex:1}
+#scd-workspace .work-claim{font-size:11px;color:#1478d3}
+.zalo-composer-input{height:54px;display:flex;align-items:center;gap:15px;padding:8px 15px;margin:0}
+#scd-workspace .zalo-composer-input input{flex:1;min-width:0;border:0;background:#fff;outline:none;font-size:13px;padding:8px 0}
+#scd-workspace .zalo-composer-input button{color:#0068ff;font-weight:600;padding:8px 0;font-size:13px}
+.zalo-info{display:none;min-height:0;overflow:auto;background:#fff;border-left:1px solid #dfe2e7;padding:0 18px 24px;text-align:center}
+#scd-workspace .zalo-info h2{height:64px;display:grid;place-items:center;font-size:16px;font-weight:600;border-bottom:1px solid #dfe2e7;margin:0 -18px 24px}
+.zalo-info .zalo-group-avatar{width:65px;height:65px;font-size:23px;margin:0 auto 15px}
+#scd-workspace .zalo-info h3{font-size:15px;font-weight:600;line-height:1.5;margin:0 0 10px}
+#scd-workspace .zalo-info p{font-size:11px;color:#748295}
+#scd-workspace .zalo-info h4{text-align:left;font-size:13px;margin:25px 0 10px}
+.zalo-batch-list{max-height:33vh;overflow:auto;display:grid;gap:5px}
+#scd-workspace .zalo-batch-list button{text-align:left;padding:8px;background:#f8f9fb;font-size:12px}
+.zalo-batch-list button[aria-current]{color:#0068ff!important;background:#e5efff!important}
+.zalo-batch-list svg{width:18px!important;height:18px!important;margin-right:8px}
+.zalo-info .work-file{text-align:left}
+.zalo-mobile-back,.zalo-mobile-settings,.zalo-drawer-shade{display:none}
+.work-notice{position:absolute;bottom:110px;left:50%;transform:translateX(-50%);padding:10px 15px;background:#334155;color:#fff;border-radius:6px;font-size:12px;max-width:85%}
+.is-panic .zalo-composer{visibility:hidden}.is-panic .work-panic-pane{grid-row:2}.is-panic .zalo-composer{grid-row:3}
+@media(min-width:1220px){#scd-workspace.work-zalo{grid-template-columns:64px 310px minmax(0,1fr) 290px}.zalo-info{display:block}#scd-workspace.work-zalo.info-closed{grid-template-columns:64px 310px minmax(0,1fr)}.info-closed .zalo-info{display:none}.zalo-info-toggle{display:block}}
+@media(max-width:1350px){.excel-autosave,.excel-filename>span:last-child{display:none}.excel-search{width:170px!important}.zalo-header{gap:8px;padding:0 12px}.zalo-heading strong{font-size:14px}.zalo-header-actions{gap:0}}
+@media(max-width:859px){
+#scd-workspace.work-zalo{display:block}.zalo-rail,.zalo-info,.zalo-info-toggle,.zalo-desktop-action{display:none!important}
+.zalo-chat{height:100%;grid-template-rows:auto minmax(0,1fr) auto}.zalo-header{min-height:62px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;gap:9px;background:#0068ff;color:#fff}
+.zalo-mobile-back{display:block;font-size:32px!important;padding:0 5px!important}.zalo-header .zalo-group-avatar{display:none}
+.zalo-header-actions button{color:#fff!important;min-width:34px!important}.zalo-heading strong{font-size:14px}.zalo-heading small{color:#dbeaff;font-size:11px}
+.zalo-stream{padding:15px 10px}.zalo-bubble{max-width:86%;padding:10px 12px}.zalo-person{width:29px;height:29px;font-size:10px}.zalo-message{gap:6px}.zalo-message.is-self .zalo-bubble{max-width:84%}
+.zalo-composer-tools{height:34px;gap:12px;padding:0 12px}.zalo-composer-tools button:nth-child(n+4):not(.work-claim){display:none}
+#scd-workspace .zalo-composer-tools .work-claim{font-size:10px;white-space:normal;margin-left:auto;line-height:1.1}
+.zalo-composer-input{height:51px;padding:8px 12px;gap:8px}.zalo-composer-input input{font-size:16px!important}.zalo-composer-input input::placeholder{font-size:12px}
+.zalo-sidebar{display:none;position:absolute;left:0;top:0;bottom:0;width:min(330px,86vw);z-index:12;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.drawer-open .zalo-sidebar{display:block}.drawer-open .zalo-drawer-shade{display:block;position:absolute;inset:0;background:#0f172a66;border-radius:0!important;z-index:11}
+.zalo-mobile-settings{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:15px;border-top:1px solid #eee}.zalo-mobile-settings button{color:#0068ff!important}
+.work-kpi-chat{gap:6px}.work-kpi-chat .zalo-bubble{max-width:calc(100% - 35px)}.work-kpi-chat h2{font-size:17px}.work-kpi-chat ul{padding-left:18px}
+.scd-work-menu{right:12px;top:calc(68px + env(safe-area-inset-top))}
+#scd-workspace.work-excel{grid-template-rows:66px 34px 60px 30px minmax(0,1fr) 38px 24px}.excel-titlebar{flex-wrap:wrap;gap:2px;padding:4px 7px}.excel-filename{width:100%;font-size:11px}.excel-search{width:120px!important;min-width:90px!important}.excel-window-actions{margin-left:auto}.excel-window-actions button{padding:5px!important;font-size:10px!important}.excel-ribbon{padding:5px 8px;gap:8px}.excel-ribbon>div{flex-shrink:0;font-size:10px;max-width:150px;padding-right:8px}.excel-ribbon-tabs{padding:0 3px;gap:0}.excel-ribbon-tabs button{padding:7px 9px!important}.excel-sheets{padding:0 6px;gap:5px}.excel-sheets .work-jump>span{display:none}.excel-sheets>span{display:none}.excel-sheets button{padding:8px!important;font-size:10px!important}.excel-status{gap:6px;padding:0 5px;font-size:9px}.excel-status label{display:none}.work-kpi{padding:15px;overflow:auto}.work-kpi-cards{gap:8px}.work-kpi-cards>div{padding:10px;font-size:10px}.work-kpi-cards strong{font-size:21px}.work-auth{margin:6vh 15px;max-width:440px}
+}
+@media(prefers-reduced-motion:reduce){#scd-workspace *, .scd-work-menu *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+body.scd-stealth-active #scd-privacy-lock .scd-lock-inner>small{display:none!important}

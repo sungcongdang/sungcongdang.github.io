@@ -20,6 +20,8 @@ const APP_SHELL_FILES = [
   './assets/pwa.js',
   './assets/app-exclusive.css',
   './assets/app-exclusive.js',
+  './assets/work-stealth.css',
+  './assets/work-stealth.js',
   './assets/coins.js',
   './assets/comments.js',
   './assets/chibi-cong.png',

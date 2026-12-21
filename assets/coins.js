@@ -98,6 +98,12 @@ function computeRequiredSeconds() {
 function measureChapterProgress() {
   if (!isChapterCurrentlyUnlocked()) return 0;
 
+  const stealthProgress = window.SCDStealth?.getProgress();
+  if (stealthProgress) {
+    if (!stealthProgress.paused && stealthProgress.ratio >= 0.88) reachedChapterEnd = true;
+    return stealthProgress.paused ? 0 : stealthProgress.ratio;
+  }
+
   // Horizontal pagination reports its actual page progress; its short viewport is not a completed chapter.
   const appProgress = window.SCDApp?.getReaderProgress();
   if (appProgress) {
@@ -220,7 +226,7 @@ function startReadingTracker() {
 
   readTimer = setInterval(() => {
     // Count time whenever tab is not hidden and chapter is unlocked
-    if (document.visibilityState !== 'hidden' && isChapterCurrentlyUnlocked()) {
+    if (document.visibilityState !== 'hidden' && isChapterCurrentlyUnlocked() && !window.SCDStealth?.getProgress()?.paused) {
       activeReadSeconds++;
       updateScrollProgress();
     } else {
