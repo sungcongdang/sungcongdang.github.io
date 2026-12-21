@@ -168,8 +168,37 @@
     head.querySelector('button').onclick = () => { homeView('home', true); $('#search-input')?.scrollIntoView({ block: 'center' }); $('#search-input')?.focus({ preventScroll: true }); };
     const resume = node('div'); resume.id = 'scd-app-resume'; head.after(resume);
     const shelf = node('section', 'scd-bookshelf'); shelf.id = 'scd-bookshelf'; shelf.hidden = true; resume.after(shelf);
+    dockXmasControls(head);
     refreshHome(); homeView(lastTab, false);
     window.addEventListener('popstate', () => homeView(new URLSearchParams(location.search).get('view') === 'shelf' ? 'shelf' : 'home', false));
+  }
+  function syncStatusBarTheme() {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta || !active) return;
+    const b = document.body.classList;
+    const color = b.contains('theme-oled') ? '#000000'
+      : b.contains('xmas-theme-aurora') ? '#091322'
+      : b.contains('theme-dark') ? '#111217'
+      : b.contains('theme-ancient') ? '#f3ead8'
+      : b.contains('xmas-theme-royal') ? '#fbf0e1'
+      : '#fdf8f4';
+    meta.setAttribute('content', color);
+  }
+  function dockXmasControls(anchorEl) {
+    const place = () => {
+      const xmas = document.querySelector('.xmas-controls-wrap');
+      if (!xmas) return false;
+      const host = anchorEl || document.querySelector('.scd-app-header') || document.querySelector('.wrap')?.firstElementChild;
+      if (host && host.parentNode && xmas.parentNode !== host.parentNode) {
+        host.after(xmas);
+      }
+      syncStatusBarTheme();
+      return true;
+    };
+    if (!place()) {
+      window.addEventListener('load', () => { place(); setTimeout(place, 120); }, { once: true });
+    }
+    new MutationObserver(syncStatusBarTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
   function refreshHome() {
     const recent = Object.entries(historyMap()).filter(([, h]) => h && typeof h === 'object').sort((a, b) => (Number(b[1].ts) || 0) - (Number(a[1].ts) || 0));
@@ -432,6 +461,8 @@
     if (!isReader) applyAppTheme();
     if (!isReader) mountTabs();
     if (isHome) { mountHome(); mountCompanion(); }
+    else if (!isReader) { dockXmasControls(); }
+    else { syncStatusBarTheme(); new MutationObserver(syncStatusBarTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     if (isReader) {
       originalTopbar = originalTopbar || $('#topbar-title')?.textContent || '';
       if (load('scd_app_discreet', false)) setTitle(originalTitle, originalTopbar);
