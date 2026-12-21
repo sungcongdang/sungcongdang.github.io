@@ -128,6 +128,7 @@
   }
 
   let sheet, lastTab = 'home';
+  let shelfFilter = 'all';
   function closeSheet() { sheet?.close(); markTab(lastTab); }
   function openSheet(title, html, tab) {
     if (!sheet) {
@@ -143,7 +144,7 @@
   function markTab(tab) { $$('.scd-tabbar [data-tab]').forEach(b => { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
   function mountTabs() {
     const bar = node('nav', 'scd-tabbar'); bar.setAttribute('aria-label', 'Điều hướng App');
-    bar.innerHTML = `<a data-tab="home" href="${href('index.html')}">${svg('home')}<span>Khám phá</span></a><a data-tab="shelf" href="${href('index.html?view=shelf')}">${svg('shelf')}<span>Tủ sách 3D</span></a><a data-tab="companion" href="${href('cua-hang-sung-cong.html')}">${svg('heart')}<span>Công bảo</span></a><button type="button" data-tab="play">${svg('play')}<span>Giải trí</span></button><button type="button" data-tab="profile">${svg('user')}<span>Cá nhân</span></button>`;
+    bar.innerHTML = `<a data-tab="home" href="${href('index.html')}">${svg('home')}<span>Khám phá</span></a><a data-tab="shelf" href="${href('index.html?view=shelf')}">${svg('shelf')}<span>Tủ truyện</span></a><a data-tab="companion" href="${href('cua-hang-sung-cong.html')}">${svg('heart')}<span>Công bảo</span></a><button type="button" data-tab="play">${svg('play')}<span>Giải trí</span></button><button type="button" data-tab="profile">${svg('user')}<span>Cá nhân</span></button>`;
     document.body.append(bar);
     lastTab = isHome ? (query.get('view') === 'shelf' ? 'shelf' : 'home') : location.pathname.includes('cua-hang') ? 'companion' : 'play';
     markTab(lastTab);
@@ -210,21 +211,50 @@
   function homeView(tab, push) {
     if (!isHome) return;
     lastTab = tab === 'shelf' ? 'shelf' : 'home'; document.body.classList.toggle('scd-app-bookshelf', lastTab === 'shelf');
-    if ($('#scd-bookshelf')) $('#scd-bookshelf').hidden = lastTab !== 'shelf'; markTab(lastTab);
+    if ($('#scd-bookshelf')) $('#scd-bookshelf').hidden = lastTab !== 'shelf';
+    if ($('#scd-app-resume')) $('#scd-app-resume').hidden = lastTab === 'shelf';
+    markTab(lastTab);
     if (push) { const u = new URL(location.href); if (lastTab === 'shelf') u.searchParams.set('view', 'shelf'); else u.searchParams.delete('view'); history.pushState(null, '', u); }
     if (lastTab === 'shelf') renderShelf();
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
   function renderShelf() {
     const el = $('#scd-bookshelf'); if (!el) return;
     const h = historyMap(), f = favorites(), o = offline();
     const slugs = new Set([...Object.keys(f).filter(k => f[k]), ...Object.keys(o).filter(k => o[k]), ...Object.keys(h)]);
     const list = [...slugs].map(story).filter(Boolean).sort((a,b) => (Number(h[b.slug]?.ts) || 0) - (Number(h[a.slug]?.ts) || 0));
-    el.innerHTML = `<h2>Tủ sách 3D</h2><p class="scd-app-note">Những bộ bạn yêu thích, đã lưu offline và vừa đọc gần đây.</p>${list.length ? `<div class="scd-shelf-grid">${list.map(s => {
-      const total = Number(s.chapterCount) || 0, chapter = Number(h[s.slug]?.chapter) || 0;
+    const filters = [
+      ['all', 'Tất cả', () => true],
+      ['reading', 'Đang đọc', s => Number(h[s.slug]?.chapter) > 0],
+      ['fav', 'Yêu thích', s => !!f[s.slug]],
+      ['offline', 'Đã lưu máy', s => !!o[s.slug]]
+    ];
+    if (!el.querySelector('.scd-shelf-filters')) {
+      el.innerHTML = `<h2>Tủ truyện</h2><p class="scd-app-note">Những bộ bạn yêu thích, đã lưu máy và vừa đọc gần đây.</p><div class="scd-shelf-filters" role="group" aria-label="Lọc tủ truyện">${filters.map(([key]) => `<button type="button" data-shelf-filter="${key}" aria-controls="scd-shelf-results"></button>`).join('')}</div><div id="scd-shelf-results"></div>`;
+      el.querySelector('.scd-shelf-filters').addEventListener('click', e => {
+        const button = e.target.closest('[data-shelf-filter]'); if (!button) return;
+        shelfFilter = button.dataset.shelfFilter;
+        renderShelf();
+      });
+      el.querySelector('#scd-shelf-results').addEventListener('click', e => {
+        if (e.target.closest('#scd-shelf-explore')) homeView('home', true);
+      });
+    }
+    filters.forEach(([key, label, matches]) => {
+      const button = el.querySelector(`[data-shelf-filter="${key}"]`);
+      button.textContent = `${label} (${list.filter(matches).length})`;
+      button.setAttribute('aria-pressed', String(shelfFilter === key));
+    });
+    const selected = filters.find(([key]) => key === shelfFilter) || filters[0];
+    const visible = list.filter(selected[2]);
+    el.querySelector('#scd-shelf-results').innerHTML = visible.length ? `<div class="scd-shelf-grid">${visible.map(s => {
+      const total = Math.max(0, Math.floor(Number(s.chapterCount) || 0));
+      const savedChapter = Math.max(0, Math.floor(Number(h[s.slug]?.chapter) || 0));
+      const chapter = total ? Math.min(total, savedChapter) : savedChapter;
       const pct = total ? Math.min(100, Math.round(chapter / total * 100)) : 0;
-      return `<div class="scd-book"><a href="${esc(storyLink(s))}"><span class="scd-book-cover">${s.cover ? `<img src="${esc(safeURL(s.cover))}" loading="lazy" alt="">` : ''}${o[s.slug] ? '<span class="scd-offline-ribbon">Offline</span>' : ''}</span><strong>${esc(s.title)}</strong><progress value="${pct}" max="100" aria-label="Tiến độ ${pct}%"></progress><small>${chapter ? `Chương ${chapter}${total ? '/' + total : ''} · ${pct}%` : 'Chưa bắt đầu'}</small></a></div>`;
-    }).join('')}</div>` : '<p>Tủ sách đang chờ câu chuyện đầu tiên. Hãy yêu thích một bộ hoặc bắt đầu đọc trong Khám phá.</p><button class="scd-app-btn" type="button" id="scd-shelf-explore">Khám phá truyện</button>'}`;
-    $('#scd-shelf-explore')?.addEventListener('click', () => homeView('home', true));
+      const status = chapter ? `${total && chapter >= total ? 'Hoàn' : 'Chương'} ${chapter}${total ? '/' + total : ''}` : 'Mới lưu';
+      return `<div class="scd-book"><a href="${esc(storyLink(s))}"><span class="scd-book-cover">${s.cover ? `<img src="${esc(safeURL(s.cover))}" loading="lazy" alt="">` : ''}</span><strong>${esc(s.title)}</strong><span class="scd-book-progress" role="progressbar" aria-label="Tiến độ đọc" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${esc(status)}"><span style="width:${pct}%"></span></span><span class="scd-book-meta"><span>${status}</span>${o[s.slug] ? '<span class="scd-offline-badge">Đã lưu</span>' : ''}</span></a></div>`;
+    }).join('')}</div>` : `<p class="scd-shelf-empty" role="status">${list.length ? 'Chưa có truyện trong bộ lọc này. Bạn thử chọn bộ lọc khác nhé.' : 'Tủ truyện đang chờ câu chuyện đầu tiên. Hãy yêu thích một bộ hoặc bắt đầu đọc trong Khám phá.'}</p>${list.length ? '' : '<button class="scd-app-btn" type="button" id="scd-shelf-explore">Khám phá truyện</button>'}`;
   }
 
   const companions = [
