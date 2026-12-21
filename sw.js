@@ -3,7 +3,7 @@
    - Offline App Shell + Offline Story Reader + Auto-Update Catalog
    ========================================================================= */
 
-const SW_VERSION = 'scd-pwa-v20261219c';
+const SW_VERSION = 'scd-pwa-v20261221';
 const SHELL_CACHE = `${SW_VERSION}-shell`;
 const STORY_CACHE = 'scd-stories-offline-v1';
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
@@ -18,6 +18,16 @@ const APP_SHELL_FILES = [
   './manifest.json',
   './assets/styles.css',
   './assets/pwa.js',
+  './assets/app-exclusive.css',
+  './assets/app-exclusive.js',
+  './assets/coins.js',
+  './assets/comments.js',
+  './assets/chibi-cong.png',
+  './assets/chibi-my-cong.png',
+  './assets/chibi-nhuoc-cong.png',
+  './assets/chibi-vuong-gia.png',
+  './assets/chibi-ma-mi.png',
+  './assets/chibi-phe-vat.png',
   './assets/views.js',
   './assets/christmas.css',
   './assets/christmas.js',

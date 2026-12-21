@@ -323,7 +323,7 @@
 
     // Ensure core reader shell is also cached
     try {
-      const shellKeys = ['index.html', 'read.html', 'assets/styles.css', 'assets/pwa.js', 'data/catalog.js'];
+      const shellKeys = ['index.html', 'read.html', 'assets/styles.css', 'assets/pwa.js', 'assets/app-exclusive.css', 'assets/app-exclusive.js', 'data/catalog.js'];
       const swCaches = await caches.keys();
       const shellName = swCaches.find((k) => k.endsWith('-shell')) || STORY_CACHE;
       const shellCache = await caches.open(shellName);

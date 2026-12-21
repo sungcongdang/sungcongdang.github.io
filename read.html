@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="assets/styles.css?v=6">
   <link rel="stylesheet" href="assets/christmas.css?v=6">
   <script src="assets/christmas.js?v=6" defer></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=20261221">
+  <script src="assets/app-exclusive.js?v=20261221"></script>
 </head>
 <body class="theme-cream">
   <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
@@ -74,6 +76,8 @@
           <button type="button" class="swatch swatch-pastel" data-theme="theme-pastel" title="Hồng phấn Sủng Công Đảng"></button>
           <button type="button" class="swatch swatch-white" data-theme="theme-white" title="Trắng tinh"></button>
           <button type="button" class="swatch swatch-dark" data-theme="theme-dark" title="Ban đêm (Dark Mode)"></button>
+          <button type="button" class="swatch swatch-ancient scd-app-only" data-theme="theme-ancient" title="Nền giấy cổ phong" aria-label="Nền giấy cổ phong"></button>
+          <button type="button" class="swatch swatch-oled scd-app-only" data-theme="theme-oled" title="Nền đen OLED ánh sao" aria-label="Nền đen OLED ánh sao"></button>
         </div>
 
         <div class="tool-group" id="tts-group">
@@ -182,6 +186,8 @@
         <button type="button" class="swatch swatch-pastel" data-theme="theme-pastel" title="Hồng phấn"></button>
         <button type="button" class="swatch swatch-white" data-theme="theme-white" title="Trắng tinh"></button>
         <button type="button" class="swatch swatch-dark" data-theme="theme-dark" title="Ban đêm"></button>
+          <button type="button" class="swatch swatch-ancient scd-app-only" data-theme="theme-ancient" title="Nền giấy cổ phong" aria-label="Nền giấy cổ phong"></button>
+          <button type="button" class="swatch swatch-oled scd-app-only" data-theme="theme-oled" title="Nền đen OLED ánh sao" aria-label="Nền đen OLED ánh sao"></button>
       </div>
     </div>
     <div class="pop-row">
@@ -241,13 +247,26 @@
         return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
       }
 
+      function setReaderTitle(title, topbar) {
+        if (window.SCDApp) window.SCDApp.setTitle(title, topbar);
+        else {
+          document.title = title;
+          document.getElementById('topbar-title').textContent = topbar;
+        }
+      }
+
       function applyPrefs() {
         prefs.size = Math.max(14, Math.min(28, Number(prefs.size) || 19));
         document.documentElement.style.setProperty('--reader-size', prefs.size + 'px');
         document.documentElement.style.setProperty('--reader-font', prefs.font);
         document.documentElement.style.setProperty('--reader-lh', prefs.lh);
         const inlineOn = prefs.inlineCmt !== false;
-        document.body.className = (prefs.theme || 'theme-cream') + (inlineOn ? '' : ' hide-inline-cmt');
+        // Preserve App Mode and other feature classes when changing reader preferences.
+        let theme = ['theme-cream', 'theme-pastel', 'theme-white', 'theme-dark', 'theme-ancient', 'theme-oled'].includes(prefs.theme) ? prefs.theme : 'theme-cream';
+        if (!window.SCDApp?.active && ['theme-ancient', 'theme-oled'].includes(theme)) theme = 'theme-cream';
+        Array.from(document.body.classList).filter(c => c.startsWith('theme-')).forEach(c => document.body.classList.remove(c));
+        document.body.classList.add(theme);
+        document.body.classList.toggle('hide-inline-cmt', !inlineOn);
 
         const btnInl = document.getElementById('btn-inline-cmt-toggle');
         const popInl = document.getElementById('pop-inline-cmt-toggle');
@@ -266,6 +285,7 @@
         });
 
         try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+        window.dispatchEvent(new CustomEvent('scd-reader-prefs'));
       }
 
       function parseRoute() {
@@ -626,8 +646,7 @@
         }
 
         // Update title & topbar
-        document.title = `${ch.title} · ${storyData.title} | Sủng Công Đảng`;
-        document.getElementById('topbar-title').textContent = `${storyData.title} · ${ch.title}`;
+        setReaderTitle(`${ch.title} · ${storyData.title} | Sủng Công Đảng`, `${storyData.title} · ${ch.title}`);
         document.getElementById('chapter-title').textContent = ch.title;
 
         // Update nav buttons & dropdown
@@ -722,6 +741,7 @@
           try { history.replaceState(null, '', newHash); } catch (e) { location.hash = newHash; }
         }
 
+        window.dispatchEvent(new CustomEvent('scd-reader-chapter'));
         if (shouldScroll) {
           document.getElementById('chapter-top').scrollIntoView({ behavior: 'smooth' });
         }
@@ -804,6 +824,13 @@
         });
         return false;
       }
+
+      window.addEventListener('scd-app-theme', e => {
+        if (!window.SCDApp?.active) return;
+        prefs.theme = e.detail;
+        applyPrefs();
+      });
+      window.addEventListener('scd-app-reading-mode', e => { prefs.appReadingMode = e.detail; });
 
       // Bind Preferences Controls
       applyPrefs();
@@ -909,9 +936,9 @@
         window.addEventListener('beforeunload', stopSpeak);
       })();
 
-      // Keyboard Left/Right shortcuts
+      // Keyboard Left/Right shortcuts. App page mode owns its own navigation.
       document.addEventListener('keydown', (e) => {
-        if (!storyData) return;
+        if (!storyData || window.SCDApp?.getReaderProgress() || document.querySelector('dialog[open]') || document.documentElement.classList.contains('scd-privacy-pending')) return;
         const tag = (e.target && e.target.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
         if (e.key === 'ArrowLeft' && currentIndex > 0) openChapter(currentIndex - 1, true);
@@ -987,7 +1014,7 @@
                 const airStr = new Date(startMs).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
                 const hasMultiParts = Array.isArray(story.scheduleParts) && story.scheduleParts.length > 1;
                 const coverUrl = story.cover ? (esc(story.cover) + '?v=20261219a') : '';
-                document.getElementById('topbar-title').textContent = '✍️ Đang trong quá trình biên tập · ' + (story.title || '');
+                setReaderTitle(document.title, '✍️ Đang trong quá trình biên tập · ' + (story.title || ''));
                 document.getElementById('reader-shell').innerHTML = `
                   <div class="empty-state" style="max-width:680px;margin:24px auto;padding:28px 22px;">
                     ${coverUrl ? `<img src="${coverUrl}" alt="${esc(story.title)}" style="width:260px;max-width:78%;border-radius:16px;box-shadow:0 10px 28px rgba(88,21,44,0.16);margin-bottom:16px;">` : '<div style="font-size:2.4rem;margin-bottom:8px;">✍️</div>'}
@@ -1028,7 +1055,7 @@
             renderJumpSelect(story);
             openChapter(currentIndex, false);
             const savedY = loadScrollPos(story.slug, currentIndex + 1);
-            if (savedY > 150) {
+            if (savedY > 150 && !(window.SCDApp?.active && prefs.appReadingMode === 'pages')) {
               setTimeout(() => window.scrollTo({ top: savedY, behavior: 'smooth' }), 180);
             }
           })

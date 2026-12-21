@@ -79,7 +79,7 @@ function appendClaimedTokens(prevList, newTokens, maxTotal = 2000) {
 }
 
 function isChapterCurrentlyUnlocked() {
-  if (!activeUnlocked) return false;
+  if (!activeUnlocked || document.documentElement.classList.contains('scd-privacy-pending')) return false;
   const contentEl = document.getElementById('chapter-content');
   if (!contentEl) return false;
   if (contentEl.querySelector('.lock-card')) return false;
@@ -98,6 +98,12 @@ function computeRequiredSeconds() {
 function measureChapterProgress() {
   if (!isChapterCurrentlyUnlocked()) return 0;
 
+  // Horizontal pagination reports its actual page progress; its short viewport is not a completed chapter.
+  const appProgress = window.SCDApp?.getReaderProgress();
+  if (appProgress) {
+    if (appProgress.ratio >= 0.88) reachedChapterEnd = true;
+    return appProgress.ratio;
+  }
   const contentEl = document.getElementById('chapter-content');
   const endEl = document.getElementById('chapter-end-mark');
   const coinBar = document.getElementById('scd-coin-bar');
@@ -224,6 +230,7 @@ function startReadingTracker() {
 }
 
 window.addEventListener('scroll', updateScrollProgress, { passive: true });
+window.addEventListener('scd-page-progress', updateScrollProgress);
 window.addEventListener('resize', updateScrollProgress, { passive: true });
 
 function defaultProfile(user) {
@@ -266,6 +273,9 @@ async function triggerGoogleSignIn() {
 }
 
 function renderClaimBar() {
+  window.dispatchEvent(new CustomEvent('scd-wallet-updated', {
+    detail: { loggedIn: Boolean(currentUser && currentProfile), coins: currentProfile ? (Number(currentProfile.coins) || 0) : 0 }
+  }));
   const box = document.getElementById('scd-coin-bar');
   if (!box) return;
 
