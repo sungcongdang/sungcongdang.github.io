@@ -1015,7 +1015,7 @@
               if (!isNaN(startMs) && nowMs < startMs) {
                 const airStr = new Date(startMs).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
                 const hasMultiParts = Array.isArray(story.scheduleParts) && story.scheduleParts.length > 1;
-                const coverUrl = story.cover ? (esc(story.cover) + '?v=20261221e') : '';
+                const coverUrl = story.cover ? (esc(story.cover) + '?v=20261221f') : '';
                 setReaderTitle(document.title, '✍️ Đang trong quá trình biên tập · ' + (story.title || ''));
                 document.getElementById('reader-shell').innerHTML = `
                   <div class="empty-state" style="max-width:680px;margin:24px auto;padding:28px 22px;">
