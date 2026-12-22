@@ -21,8 +21,8 @@
   <link rel="stylesheet" href="assets/styles.css?v=6">
   <link rel="stylesheet" href="assets/christmas.css?v=6">
   <script src="assets/christmas.js?v=6" defer></script>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=20261221c">
-  <script src="assets/app-exclusive.js?v=20261221d"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=20261222a">
+  <script src="assets/app-exclusive.js?v=20261222a"></script>
 </head>
 <body>
   <div class="wrap">
@@ -587,7 +587,7 @@
           list.innerHTML = items.map(({ story, h }) => {
             const chNum = h.chapter || 1;
             const imgHtml = story.cover
-              ? `<img src="${esc(story.cover)}?v=20261219a" alt="${esc(story.title)}">`
+              ? `<img src="${esc(story.cover)}?v=20261222a" alt="${esc(story.title)}">`
               : `<div style="width:46px;height:46px;border-radius:10px;background:#ffe9f1;display:flex;align-items:center;justify-content:center;font-weight:800;color:#d95884;">📖</div>`;
             return `
               <a class="continue-item" href="read.html#${esc(story.slug)}/${chNum}">
