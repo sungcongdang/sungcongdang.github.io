@@ -3,7 +3,7 @@
    - Offline App Shell + Offline Story Reader + Auto-Update Catalog
    ========================================================================= */
 
-const SW_VERSION = 'scd-pwa-v20261222a';
+const SW_VERSION = 'scd-pwa-v20261222b';
 const SHELL_CACHE = `${SW_VERSION}-shell`;
 const STORY_CACHE = 'scd-stories-offline-v1';
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
@@ -82,7 +82,23 @@ self.addEventListener('activate', (event) => {
           return Promise.resolve();
         })
       )
-    ).then(() => self.clients.claim())
+    ).then(async () => {
+      // Refresh polished bundle for Nhung nam thang ay in App SCĐ STORY_CACHE immediately
+      try {
+        const storyCache = await caches.open(STORY_CACHE);
+        const refreshed = [
+          './data/stories/nhung-nam-thang-ay-chang-trai-chung-toi-tung-theo-duoi.js',
+          './data/stories/nhung-nam-thang-ay-chang-trai-chung-toi-tung-theo-duoi.json'
+        ];
+        await Promise.allSettled(refreshed.map(async (rel) => {
+          const abs = new URL(rel, self.location.origin);
+          const req = new Request(abs.href, { cache: 'reload' });
+          const res = await fetch(req);
+          if (res && res.ok) await storyCache.put(stripQuery(abs), res);
+        }));
+      } catch (_) {}
+      return self.clients.claim();
+    })
   );
 });
 
