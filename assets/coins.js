@@ -7,7 +7,8 @@ import {
   initializeFirestore, getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 import {
-  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged
+  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+  setPersistence, browserLocalPersistence, onAuthStateChanged
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
 
 const FIREBASE_CONFIG = window.SCD_FIREBASE_CONFIG || {
@@ -25,12 +26,63 @@ try {
   db = getFirestore(app);
 }
 const auth = getAuth(app);
+setPersistence(auth, browserLocalPersistence).catch(() => {});
 
 let currentUser = null;
 let currentProfile = null;
+let profileLoading = false;
+let cloudProfileSynced = false;
 let activeSlug = '';
 let activeChId = 0;
 let activeUnlocked = true;
+
+const PROFILE_CACHE_PREFIX = 'scd_user_profile_cache_v1_';
+function loadCachedProfile(uid) {
+  if (!uid) return null;
+  try {
+    const raw = localStorage.getItem(PROFILE_CACHE_PREFIX + uid);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      readerName: String(parsed.readerName || 'Độc giả Sủng Công').slice(0, 40),
+      congName: String(parsed.congName || 'Công Bảo').slice(0, 40),
+      congType: String(parsed.congType || 'tra-cong'),
+      coins: Number(parsed.coins) || 0,
+      affection: Number(parsed.affection) || 0,
+      giftsCount: Number(parsed.giftsCount) || 0,
+      claimedChapters: Array.isArray(parsed.claimedChapters) ? parsed.claimedChapters : [],
+      _fromLocalCache: true
+    };
+  } catch (e) {
+    return null;
+  }
+}
+function saveCachedProfile(data, uid) {
+  if (!uid || !data) return;
+  try {
+    localStorage.setItem(PROFILE_CACHE_PREFIX + uid, JSON.stringify({
+      readerName: String(data.readerName || 'Độc giả Sủng Công').slice(0, 40),
+      congName: String(data.congName || 'Công Bảo').slice(0, 40),
+      congType: String(data.congType || 'tra-cong'),
+      coins: Number(data.coins) || 0,
+      affection: Number(data.affection) || 0,
+      giftsCount: Number(data.giftsCount) || 0,
+      claimedChapters: Array.isArray(data.claimedChapters) ? data.claimedChapters : [],
+      cachedAt: Date.now()
+    }));
+  } catch (e) {}
+}
+function withTimeout(promise, ms = 10000) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+  ]);
+}
+function isInAppRestrictedBrowser() {
+  const ua = navigator.userAgent || '';
+  return /FBAN|FBAV|Instagram|Line\/|TikTok/i.test(ua);
+}
 
 const OWNER_EMAILS = [
   'anhnv.131013@gmail.com',
@@ -254,24 +306,67 @@ function defaultProfile(user) {
 
 async function loadOrCreateProfile(user) {
   const ref = doc(db, 'users', user.uid);
-  const snap = await getDoc(ref);
+  const cached = loadCachedProfile(user.uid);
+  if (cached && !currentProfile) {
+    currentProfile = cached;
+    cloudProfileSynced = false;
+    renderClaimBar();
+  } else if (!currentProfile) {
+    profileLoading = true;
+    renderClaimBar();
+  }
+
+  let snap = null;
+  let lastErr = null;
+  for (let i = 0; i < 3; i++) {
+    try {
+      snap = await withTimeout(getDoc(ref), i === 0 ? 9000 : 14000);
+      break;
+    } catch (err) {
+      lastErr = err;
+      if (i < 2) await new Promise(r => setTimeout(r, 1400 * (i + 1)));
+    }
+  }
+  if (!snap) {
+    profileLoading = false;
+    renderClaimBar();
+    throw lastErr || new Error('timeout');
+  }
+
   if (snap.exists()) {
     currentProfile = snap.data();
   } else {
     const init = defaultProfile(user);
-    await setDoc(ref, init);
+    await withTimeout(setDoc(ref, init), 10000);
     currentProfile = { ...init, claimedChapters: [] };
   }
+  profileLoading = false;
+  cloudProfileSynced = true;
+  saveCachedProfile(currentProfile, user.uid);
   return currentProfile;
 }
 
+getRedirectResult(auth).catch(() => {});
+
 async function triggerGoogleSignIn() {
+  if (isInAppRestrictedBrowser()) {
+    alert('💡 Bạn đang mở từ trình duyệt bên trong Facebook/Messenger nên Google chặn hoặc không lưu đăng nhập Gmail.\n\nHãy bấm dấu ⋯ ở góc trên chọn "Mở bằng Chrome / Safari" (hoặc mở App Sủng Công Đảng ngoài màn hình chính) để đăng nhập và lưu Xu vĩnh viễn nhé!');
+  }
   const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
   try {
+    await setPersistence(auth, browserLocalPersistence).catch(() => {});
     await signInWithPopup(auth, provider);
   } catch (err) {
-    if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request')) {
+    if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
       await signInWithRedirect(auth, provider);
+      return;
+    }
+    if (err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')) {
+      return;
+    }
+    if (err && err.code === 'auth/disallowed-useragent') {
+      alert('⚠️ Trình duyệt nhúng (Facebook/Messenger/Zalo) bị Google chặn đăng nhập.\nHãy bấm dấu ⋯ góc trên chọn "Mở bằng trình duyệt Chrome / Safari" để đăng nhập Gmail nhé!');
       return;
     }
     alert('Không mở được đăng nhập Google: ' + (err.code || err.message));
@@ -298,6 +393,29 @@ function renderClaimBar() {
     const loginBtn = document.getElementById('btn-coin-login');
     if (loginBtn) {
       loginBtn.addEventListener('click', triggerGoogleSignIn);
+    }
+    return;
+  }
+
+  if (!currentProfile) {
+    const accName = esc(currentUser.displayName || currentUser.email || 'Gmail');
+    box.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <span>🪙 <strong>${accName}</strong> · ${profileLoading ? '⏳ Đang đồng bộ ví Xu từ đám mây...' : '⚠️ Mạng di động đang chậm nên chưa tải xong ví Xu.'}</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-read" id="btn-coin-resync" ${profileLoading ? 'disabled' : ''} style="padding:7px 14px;font-size:0.85rem;">${profileLoading ? '⏳ Đang tải ví Xu...' : '🔄 Tải lại ví Xu'}</button>
+          <a class="btn-wp-secondary" href="cua-hang-sung-cong.html" style="padding:7px 12px;font-size:0.84rem;">🎁 Phòng Nuôi Công 3D</a>
+        </div>
+      </div>
+    `;
+    const resyncBtn = document.getElementById('btn-coin-resync');
+    if (resyncBtn) {
+      resyncBtn.addEventListener('click', async () => {
+        try {
+          await loadOrCreateProfile(currentUser);
+        } catch (e) {}
+        renderClaimBar();
+      });
     }
     return;
   }
@@ -359,6 +477,8 @@ function renderClaimBar() {
           updatedAt: serverTimestamp()
         });
         currentProfile = { ...base, coins: nextCoins, claimedChapters: nextClaimed };
+        cloudProfileSynced = true;
+        saveCachedProfile(currentProfile, currentUser.uid);
         renderClaimBar();
       } catch (err) {
         checkinBtn.disabled = false;
@@ -406,6 +526,8 @@ function renderClaimBar() {
           coins: nextCoins,
           claimedChapters: nextClaimed
         };
+        cloudProfileSynced = true;
+        saveCachedProfile(currentProfile, currentUser.uid);
         renderClaimBar();
       } catch (err) {
         claimBtn.disabled = false;
@@ -422,11 +544,24 @@ onAuthStateChanged(auth, async (user) => {
     try { await loadOrCreateProfile(user); } catch (e) { console.error('[SCDCoins]', e); }
   } else {
     currentProfile = null;
+    profileLoading = false;
+    cloudProfileSynced = false;
   }
   renderClaimBar();
   window.dispatchEvent(new CustomEvent('scd-wallet-updated', {
     detail: { loggedIn: Boolean(currentUser), coins: currentProfile ? (currentProfile.coins || 0) : 0 }
   }));
+});
+
+window.addEventListener('online', async () => {
+  if (currentUser && !cloudProfileSynced) {
+    try { await loadOrCreateProfile(currentUser); renderClaimBar(); } catch (e) {}
+  }
+});
+document.addEventListener('visibilitychange', async () => {
+  if (!document.hidden && currentUser && (!currentProfile || !cloudProfileSynced)) {
+    try { await loadOrCreateProfile(currentUser); renderClaimBar(); } catch (e) {}
+  }
 });
 
 function countClaimedChaptersForStory(list, slug) {
@@ -552,6 +687,8 @@ window.SCDCoins = {
         updatedAt: serverTimestamp()
       });
       currentProfile = { ...base, coins: nextCoins, claimedChapters: nextList };
+      cloudProfileSynced = true;
+      saveCachedProfile(currentProfile, currentUser.uid);
       renderClaimBar();
       window.dispatchEvent(new CustomEvent('scd-wallet-updated', { detail: { loggedIn: true, coins: nextCoins } }));
       return { awarded: true, coinsAdded: 3, totalCoins: nextCoins };
@@ -590,6 +727,8 @@ window.SCDCoins = {
         updatedAt: serverTimestamp()
       });
       currentProfile = { ...base, coins: nextCoins, claimedChapters: nextList };
+      cloudProfileSynced = true;
+      saveCachedProfile(currentProfile, currentUser.uid);
       renderClaimBar();
       window.dispatchEvent(new CustomEvent('scd-wallet-updated', { detail: { loggedIn: true, coins: nextCoins } }));
       return { awarded: true, coinsAdded: 100, totalCoins: nextCoins };

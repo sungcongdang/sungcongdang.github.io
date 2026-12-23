@@ -691,8 +691,8 @@
       background: rgba(254, 243, 199, 0.36);
     }
   </style>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=20261221c">
-  <script src="assets/app-exclusive.js?v=20261221d"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=20261223c">
+  <script src="assets/app-exclusive.js?v=20261223c"></script>
 </head>
 <body>
   <div class="wrap">
@@ -708,6 +708,7 @@
       <a class="pill-btn" href="index.html">← Về Trang Chủ Cày Truyện</a>
       <a class="pill-btn lav" href="game-sung-cong.html">🎮 Game Nhập Vai</a>
       <button type="button" class="pill-btn" id="btn-auth">🔑 Đăng nhập Gmail (+20 Xu)</button>
+      <button type="button" class="pill-btn lav" id="btn-sync-wallet" style="display:none;" title="Đồng bộ lại số Xu mới nhất từ đám mây">🔄 Đồng bộ Xu</button>
     </nav>
 
     <section class="shop-card" id="main-shop">
@@ -947,7 +948,8 @@
       initializeFirestore, getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
     import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged
+      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+      setPersistence, browserLocalPersistence, signOut, onAuthStateChanged
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
 
     const FIREBASE_CONFIG = {
@@ -965,6 +967,53 @@
       db = getFirestore(app);
     }
     const auth = getAuth(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    const PROFILE_CACHE_PREFIX = 'scd_user_profile_cache_v1_';
+    function loadCachedUserProfile(uid) {
+      if (!uid) return null;
+      try {
+        const raw = localStorage.getItem(PROFILE_CACHE_PREFIX + uid);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        return {
+          readerName: String(parsed.readerName || 'Độc giả Sủng Công').slice(0, 40),
+          congName: String(parsed.congName || 'Công Bảo').slice(0, 40),
+          congType: String(parsed.congType || 'tra-cong'),
+          coins: Number(parsed.coins) || 0,
+          affection: Number(parsed.affection) || 0,
+          giftsCount: Number(parsed.giftsCount) || 0,
+          claimedChapters: Array.isArray(parsed.claimedChapters) ? parsed.claimedChapters : [],
+          _fromLocalCache: true
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+    function saveCachedUserProfile(data, uid) {
+      if (!uid || !data) return;
+      try {
+        const coinsNum = Number(data.coins) || 0;
+        localStorage.setItem(PROFILE_CACHE_PREFIX + uid, JSON.stringify({
+          readerName: String(data.readerName || 'Độc giả Sủng Công').slice(0, 40),
+          congName: String(data.congName || 'Công Bảo').slice(0, 40),
+          congType: String(data.congType || 'tra-cong'),
+          coins: coinsNum,
+          affection: Number(data.affection) || 0,
+          giftsCount: Number(data.giftsCount) || 0,
+          claimedChapters: Array.isArray(data.claimedChapters) ? data.claimedChapters : [],
+          cachedAt: Date.now()
+        }));
+        window.dispatchEvent(new CustomEvent('scd-wallet-updated', {
+          detail: { loggedIn: true, coins: coinsNum }
+        }));
+      } catch (e) {}
+    }
+    function isInAppRestrictedBrowser() {
+      const ua = navigator.userAgent || '';
+      return /FBAN|FBAV|Instagram|Line\/|TikTok/i.test(ua);
+    }
 
     function withTimeout(promise, ms = 3500) {
       return Promise.race([
@@ -1396,6 +1445,9 @@
 
     let currentUser = null;
     let profile = null;
+    let authSyncLoading = false;
+    let authSyncError = '';
+    let cloudSynced = false;
     let lastReactionIdx = {};
     const OWNER_EMAILS = [
       'anhnv.131013@gmail.com',
@@ -1445,6 +1497,7 @@
     }
 
     const btnAuth = document.getElementById('btn-auth');
+    const btnSyncWallet = document.getElementById('btn-sync-wallet');
     const btnCheckin = document.getElementById('btn-daily-checkin');
     const btnSound = document.getElementById('btn-sound-toggle');
     const greetEl = document.getElementById('user-greeting');
@@ -1655,7 +1708,11 @@
       renderHaremCollection();
       syncCheckinButton();
 
-      if (!currentUser || !profile) {
+      if (btnSyncWallet) {
+        btnSyncWallet.style.display = currentUser ? 'inline-flex' : 'none';
+      }
+
+      if (!currentUser) {
         btnAuth.textContent = '🔑 Đăng nhập Gmail (+20 Xu)';
         greetEl.textContent = 'Chưa đăng nhập Gmail, bấm nút Đăng nhập ở trên để nhận 20 Xu khởi nghiệp & lưu tài khoản!';
         coinsEl.textContent = '0';
@@ -1665,8 +1722,26 @@
         syncLockUI();
         return;
       }
-      btnAuth.textContent = `👤 ${profile.readerName} (Đăng xuất)`;
-      greetEl.textContent = `Đã đăng nhập: ${currentUser.email} · Đọc truyện nhận +10 Xu/chương, bình luận +3 Xu & điểm danh mỗi ngày nhé!`;
+
+      if (!profile) {
+        const labelAcc = currentUser.displayName || currentUser.email || 'Gmail';
+        if (authSyncLoading) {
+          btnAuth.textContent = `⏳ Đang tải ví Xu (${labelAcc})...`;
+          greetEl.textContent = `Đã nhận diện tài khoản ${currentUser.email || labelAcc}, đang đồng bộ ví Xu từ đám mây...`;
+        } else {
+          btnAuth.textContent = `🔄 Tải lại ví Xu (${labelAcc})`;
+          greetEl.textContent = `Đã đăng nhập: ${currentUser.email || labelAcc} · Mạng di động đang chậm nên chưa tải xong ví Xu, hãy bấm nút "🔄 Tải lại ví Xu" ở trên nhé!`;
+        }
+        coinsEl.textContent = '...';
+        affEl.textContent = '...';
+        rankEl.textContent = '⏳ Đang đồng bộ...';
+        updateCongVisuals(selType.value || 'tra-cong', true);
+        syncLockUI();
+        return;
+      }
+
+      btnAuth.textContent = `👤 ${profile.readerName || currentUser.displayName || 'Bạn đọc'} (Đăng xuất)`;
+      greetEl.textContent = `Đã đăng nhập: ${currentUser.email || profile.readerName}${cloudSynced ? '' : ' (đã nạp nhanh từ máy, đang đồng bộ mây)'} · Đọc truyện nhận +10 Xu/chương, bình luận +3 Xu & điểm danh mỗi ngày nhé!`;
       coinsEl.textContent = isOwner() ? '∞' : String(profile.coins || 0);
       const smCoins = document.getElementById('shop-modal-coins');
       if (smCoins) smCoins.textContent = isOwner() ? '∞ Xu' : `${profile.coins || 0} Xu`;
@@ -1806,6 +1881,22 @@
       statusEl.textContent = '📸 Đã tải ảnh Thẻ Chứng Nhận Sủng Công (PNG) về máy!';
     }
 
+    async function fetchUserSnapWithRetry(ref, attempts = 3) {
+      let lastErr = null;
+      for (let i = 0; i < attempts; i++) {
+        try {
+          const timeoutMs = i === 0 ? 9000 : 14000;
+          return await withTimeout(getDoc(ref), timeoutMs);
+        } catch (err) {
+          lastErr = err;
+          if (i < attempts - 1) {
+            await new Promise(r => setTimeout(r, 1400 * (i + 1)));
+          }
+        }
+      }
+      throw lastErr || new Error('timeout');
+    }
+
     async function loadOrCreate(user) {
       const ref = doc(db, 'users', user.uid);
       if (isOwner()) {
@@ -1820,44 +1911,108 @@
           giftsCount: 0,
           _localUpdatedMs: 0
         }, user.uid);
+        cloudSynced = true;
+        saveCachedUserProfile(profile, user.uid);
         syncUI();
-        withTimeout(getDoc(ref), 3000).then(snap => {
+        withTimeout(getDoc(ref), 5000).then(snap => {
           if (snap && snap.exists()) {
             const cloud = snap.data();
             const cloudMs = (cloud.updatedAt && typeof cloud.updatedAt.toMillis === 'function') ? cloud.updatedAt.toMillis() : 0;
             profile = mergeOwnerLocalState({ ...cloud, _localUpdatedMs: cloudMs }, user.uid);
+            saveCachedUserProfile(profile, user.uid);
             syncUI();
           }
         }).catch(() => {});
         return;
       }
-      const snap = await withTimeout(getDoc(ref), 6000);
-      if (snap.exists()) {
-        profile = snap.data();
-      } else {
-        const initProfile = {
-          readerName: (user.displayName || 'Độc giả Sủng Công').slice(0, 40),
-          congName: 'Công Bảo',
-          congType: 'tra-cong',
-          coins: 20,
-          affection: 0,
-          claimedChapters: [],
-          giftsCount: 0,
-          updatedAt: serverTimestamp()
-        };
-        await withTimeout(setDoc(ref, initProfile), 6000);
-        profile = { ...initProfile, claimedChapters: [] };
+
+      // 1. Instant local cache hydration (0ms) so mobile/PWA users immediately see their account & coins
+      const cached = loadCachedUserProfile(user.uid);
+      if (cached && !profile) {
+        profile = cached;
+        cloudSynced = false;
+        syncUI();
+      } else if (!profile) {
+        authSyncLoading = true;
+        authSyncError = '';
+        syncUI();
       }
-      syncUI();
+
+      // 2. Resilient cloud fetch with automatic retry; NEVER overwrite existing user with 20 Xu on network error!
+      const snap = await fetchUserSnapWithRetry(ref, 3);
+      if (snap && typeof snap.exists === 'function') {
+        if (snap.exists()) {
+          profile = snap.data();
+        } else {
+          const initProfile = {
+            readerName: (user.displayName || 'Độc giả Sủng Công').slice(0, 40),
+            congName: 'Công Bảo',
+            congType: 'tra-cong',
+            coins: 20,
+            affection: 0,
+            claimedChapters: [],
+            giftsCount: 0,
+            updatedAt: serverTimestamp()
+          };
+          await withTimeout(setDoc(ref, initProfile), 10000);
+          profile = { ...initProfile, claimedChapters: [] };
+        }
+        cloudSynced = true;
+        authSyncLoading = false;
+        authSyncError = '';
+        saveCachedUserProfile(profile, user.uid);
+        syncUI();
+      }
     }
 
-    async function triggerSignIn() {
-      const provider = new GoogleAuthProvider();
+    async function retrySyncWallet(manual = false) {
+      if (!currentUser) return;
+      authSyncLoading = true;
+      authSyncError = '';
+      if (manual) statusEl.textContent = '⏳ Đang đồng bộ lại ví Xu từ đám mây...';
+      if (btnSyncWallet) btnSyncWallet.disabled = true;
+      syncUI();
       try {
+        await loadOrCreate(currentUser);
+        if (manual) statusEl.textContent = '✅ Đã đồng bộ ví Xu mới nhất thành công!';
+      } catch (err) {
+        authSyncLoading = false;
+        authSyncError = err.code || err.message || 'timeout';
+        syncUI();
+        statusEl.textContent = profile
+          ? '⚠️ Mạng đang chậm, tạm hiển thị số Xu lưu trên máy. Bạn có thể bấm "🔄 Đồng bộ Xu" sau vài giây nhé!'
+          : '⚠️ Mạng đang chậm chưa tải xong ví Xu (' + authSyncError + '). Hãy bấm "🔄 Tải lại ví Xu" ở trên để thử lại nhé!';
+      } finally {
+        if (btnSyncWallet) btnSyncWallet.disabled = false;
+      }
+    }
+
+    getRedirectResult(auth).catch((err) => {
+      if (err && err.code) {
+        statusEl.textContent = '⚠️ Đăng nhập chuyển hướng chưa hoàn tất (' + err.code + '). Hãy mở bằng trình duyệt Chrome/Safari chính hoặc App ngoài màn hình chính nhé!';
+      }
+    });
+
+    async function triggerSignIn() {
+      if (isInAppRestrictedBrowser()) {
+        statusEl.textContent = '💡 Bạn đang mở từ trình duyệt bên trong Facebook/Messenger nên Google không cho lưu đăng nhập Gmail. Hãy bấm dấu ⋯ ở góc trên chọn "Mở bằng Chrome / Safari" (hoặc mở App Sủng Công Đảng ngoài màn hình chính) để đăng nhập và lưu Xu vĩnh viễn nhé!';
+      }
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await setPersistence(auth, browserLocalPersistence).catch(() => {});
         await signInWithPopup(auth, provider);
       } catch (err) {
-        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request')) {
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
           await signInWithRedirect(auth, provider);
+          return;
+        }
+        if (err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')) {
+          statusEl.textContent = 'Bạn vừa đóng cửa sổ chọn tài khoản Gmail. Bấm lại nút Đăng nhập để tiếp tục nhé!';
+          return;
+        }
+        if (err && err.code === 'auth/disallowed-useragent') {
+          statusEl.textContent = '⚠️ Trình duyệt nhúng (Facebook/Messenger/Zalo) bị Google chặn đăng nhập. Hãy bấm dấu ⋯ góc trên chọn "Mở bằng trình duyệt Chrome / Safari" để đăng nhập Gmail nhé!';
           return;
         }
         statusEl.textContent = 'Lỗi đăng nhập: ' + (err.code || err.message);
@@ -1867,29 +2022,55 @@
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (user) {
-        try { await loadOrCreate(user); } catch (err) {
-          statusEl.textContent = 'Lỗi tải ví Xu: ' + (err.code || err.message);
-        }
+        await retrySyncWallet(false);
       } else {
         profile = null;
+        cloudSynced = false;
+        authSyncLoading = false;
+        authSyncError = '';
+        window.dispatchEvent(new CustomEvent('scd-wallet-updated', { detail: { loggedIn: false, coins: 0 } }));
         syncUI();
       }
     });
 
+    window.addEventListener('online', () => {
+      if (currentUser && !cloudSynced) retrySyncWallet(false);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentUser && (!profile || !cloudSynced)) {
+        retrySyncWallet(false);
+      }
+    });
+
+    if (btnSyncWallet) {
+      btnSyncWallet.addEventListener('click', () => retrySyncWallet(true));
+    }
+
     btnAuth.addEventListener('click', async () => {
-      if (currentUser) {
-        if (confirm('Bạn muốn đăng xuất tài khoản Gmail?')) await signOut(auth);
+      if (!currentUser) {
+        await triggerSignIn();
         return;
       }
-      await triggerSignIn();
+      // Nếu đã có phiên Gmail nhưng ví Xu chưa tải xong -> bấm vào sẽ TẢI LẠI VÍ XU chứ tuyệt đối KHÔNG hỏi đăng xuất!
+      if (!profile) {
+        await retrySyncWallet(true);
+        return;
+      }
+      if (confirm(`Bạn đang đăng nhập tài khoản ${currentUser.email || profile.readerName}.\nBạn có chắc chắn muốn đăng xuất khỏi tài khoản này không?`)) {
+        await signOut(auth);
+      }
     });
 
     if (btnCheckin) {
       btnCheckin.addEventListener('click', async () => {
-        if (!currentUser || !profile) {
+        if (!currentUser) {
           statusEl.textContent = '🔑 Bạn đăng nhập Gmail trước để điểm danh nhận +10 Xu nhé!';
           await triggerSignIn();
           return;
+        }
+        if (!profile) {
+          await retrySyncWallet(true);
+          if (!profile) return;
         }
         const todayKey = getTodayVNKey();
         if (hasCheckedInToday()) {
@@ -1916,6 +2097,8 @@
             updatedAt: serverTimestamp()
           });
           profile = { ...base, coins: nextCoins, claimedChapters: nextList };
+          cloudSynced = true;
+          saveCachedUserProfile(profile, currentUser.uid);
           playSound('checkin');
           syncUI();
           statusEl.textContent = '🎉 Điểm danh thành công! Đã cộng +10 Xu vào ví hôm nay!';
@@ -1967,6 +2150,7 @@
       profile.congType = cType;
       profile.claimedChapters = nextList;
       saveOwnerLocalState(profile, currentUser.uid);
+      saveCachedUserProfile(profile, currentUser.uid);
       if (!isOwner()) localStorage.setItem('scd_locked_cong_' + currentUser.uid, '1');
       playSound('mild');
       syncUI();
@@ -2015,6 +2199,7 @@
       profile.giftsCount = 0;
       profile.claimedChapters = nextList;
       saveOwnerLocalState(profile, currentUser.uid);
+      saveCachedUserProfile(profile, currentUser.uid);
       localStorage.removeItem('scd_locked_cong_' + currentUser.uid);
       syncUI();
       statusEl.textContent = '🔄 Đã lưu huy hiệu & mở khóa! Hãy chọn hình mẫu Công mới rồi bấm Lưu thiết lập nhé.';
@@ -2152,7 +2337,9 @@
           giftsCount: nextGifts,
           claimedChapters: nextList
         };
+        cloudSynced = true;
         saveOwnerLocalState(profile, currentUser.uid);
+        saveCachedUserProfile(profile, currentUser.uid);
         syncUI();
 
         const specificMap = GIFT_DIALOGUES_BY_CONG[curType] || {};
