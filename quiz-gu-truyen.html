@@ -225,7 +225,12 @@
       }
 
       function showResult() {
-        const allStories = (window.SCD_CATALOG && window.SCD_CATALOG.stories) || [];
+        const nowMs = Date.now();
+        const allStories = ((window.SCD_CATALOG && window.SCD_CATALOG.stories) || []).filter(s => {
+          if (!s.airAt) return true;
+          const startMs = Date.parse(s.airAt);
+          return isNaN(startMs) || nowMs >= startMs;
+        });
         const pool = allStories.filter(s => {
           const isBg = (s.tags || []).some(t => t.toLowerCase() === 'ngôn tình sủng nam');
           if (mode === 'bg') return isBg;

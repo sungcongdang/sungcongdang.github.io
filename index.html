@@ -21,8 +21,8 @@
   <link rel="stylesheet" href="assets/styles.css?v=6">
   <link rel="stylesheet" href="assets/christmas.css?v=6">
   <script src="assets/christmas.js?v=6" defer></script>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=20261222a">
-  <script src="assets/app-exclusive.js?v=20261222a"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=20261223b">
+  <script src="assets/app-exclusive.js?v=20261223b"></script>
 </head>
 <body>
   <div class="wrap">
@@ -247,7 +247,7 @@
   </div>
 
   <script src="assets/views.js?v=5"></script>
-  <script src="data/catalog.js?v=20261222a"></script>
+  <script src="data/catalog.js?v=20261223b"></script>
   <script>
     (function () {
       const POPULAR_TAGS = [
@@ -310,10 +310,25 @@
         return Boolean(favs[slug]);
       }
 
+      function getVnEndOfTomorrowMs(nowMs) {
+        // Tính mốc 23:59:59.999 của ngày hôm sau theo giờ Việt Nam (UTC+7)
+        // Ngày 23 -> cho phép hiển thị tối đa đến hết ngày 24; ngày 24 -> hết ngày 25...
+        const vnOffsetMs = 7 * 3600 * 1000;
+        const vnDate = new Date(nowMs + vnOffsetMs);
+        const endTomorrowVnUtc = Date.UTC(
+          vnDate.getUTCFullYear(),
+          vnDate.getUTCMonth(),
+          vnDate.getUTCDate() + 1,
+          23, 59, 59, 999
+        );
+        return endTomorrowVnUtc - vnOffsetMs;
+      }
+
       function applyScheduleToCatalog(catalog) {
         const nowMs = Date.now();
         const isPreview = location.search.includes('preview=1');
         if (isPreview) return catalog;
+        const maxTeaserMs = getVnEndOfTomorrowMs(nowMs);
         const rawStories = catalog.stories || [];
         const activeStories = [];
         let dynTotalChaps = 0;
@@ -323,7 +338,8 @@
           if (s.airAt) {
             const startMs = Date.parse(s.airAt);
             if (!isNaN(startMs) && nowMs < startMs) {
-              // Chế độ Sắp ra mắt: Vẫn hiển thị thẻ thông báo trên kệ sách nhưng khóa mở chương cho tới đúng giờ airAt
+              // Cuốn chiếu +1 ngày: Hôm nay chỉ nhá hàng bộ dự kiến lên sóng ngày mai; các ngày xa hơn tự ẩn cho tới ngày liền trước
+              if (startMs > maxTeaserMs) return;
               s.isUpcoming = true;
               s.upcomingStr = new Date(startMs).toLocaleString('vi-VN', {
                 hour: '2-digit',
@@ -502,10 +518,15 @@
         function renderNewlyCompleted(stories) {
           const box = document.getElementById('newly-completed-box');
           if (!box) return;
-          const done = (stories || [])
-            .filter(s => s.completedAt)
-            .sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''))
-            .slice(0, 3);
+          const airedDone = (stories || [])
+            .filter(s => s.completedAt && !s.isUpcoming)
+            .sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
+          const upcomingTeasers = (stories || [])
+            .filter(s => s.isUpcoming)
+            .sort((a, b) => (a.airAt || '').localeCompare(b.airAt || ''));
+          const done = upcomingTeasers.length
+            ? [...airedDone.slice(0, Math.max(1, 3 - upcomingTeasers.length)), ...upcomingTeasers].slice(0, 3)
+            : airedDone.slice(0, 3);
           if (!done.length) return;
           box.style.display = 'block';
           box.innerHTML = `
@@ -641,8 +662,13 @@
           } else if (state.sort === 'az') {
             filtered.sort((a, b) => a.title.localeCompare(b.title, 'vi'));
           } else {
-            // Default: readable local stories first, keeping curated order
-            filtered.sort((a, b) => (b.hasLocal ? 1 : 0) - (a.hasLocal ? 1 : 0));
+            // Default: Truyện mới lên sóng đọc được ngay đứng đầu, ngay cạnh thẻ nhá hàng ngày mai, giữ đúng thứ tự mới nhất
+            filtered.sort((a, b) => {
+              const rankA = (a.hasLocal && !a.isUpcoming) ? 2 : (a.isUpcoming ? 2 : 0);
+              const rankB = (b.hasLocal && !b.isUpcoming) ? 2 : (b.isUpcoming ? 2 : 0);
+              if (rankB !== rankA) return rankB - rankA;
+              return 0;
+            });
           }
 
           document.getElementById('results-count').textContent =

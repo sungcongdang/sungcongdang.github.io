@@ -39,7 +39,24 @@
   function href(path) { const u = new URL(path, location.href); if (active && u.origin === location.origin) u.searchParams.set(native() ? 'source' : 'app', native() ? 'pwa' : '1'); return u.pathname + u.search + u.hash; }
   function safeURL(value) { try { const u = new URL(value, location.href); return /^https?:$/.test(u.protocol) ? u.href : '#'; } catch (_) { return '#'; } }
   let catalog = [];
-  function stories() { return window.SCD_CATALOG && Array.isArray(window.SCD_CATALOG.stories) ? window.SCD_CATALOG.stories : catalog; }
+  const getVnEndOfTomorrowMs = nowMs => {
+    const vnOffsetMs = 7 * 3600 * 1000;
+    const vnDate = new Date(nowMs + vnOffsetMs);
+    return Date.UTC(vnDate.getUTCFullYear(), vnDate.getUTCMonth(), vnDate.getUTCDate() + 1, 23, 59, 59, 999) - vnOffsetMs;
+  };
+  const filterVisibleStories = list => {
+    if (location.search.includes('preview=1')) return list;
+    const maxMs = getVnEndOfTomorrowMs(Date.now());
+    return list.filter(s => {
+      if (!s || !s.airAt) return true;
+      const t = Date.parse(s.airAt);
+      return isNaN(t) || t <= maxMs;
+    });
+  };
+  function stories() {
+    const rawList = window.SCD_CATALOG && Array.isArray(window.SCD_CATALOG.stories) ? window.SCD_CATALOG.stories : catalog;
+    return filterVisibleStories(rawList);
+  }
   const story = slug => stories().find(s => s.slug === slug);
   const historyMap = () => map('scd_reading_history');
   const favorites = () => map('scd_favorites_v1');
