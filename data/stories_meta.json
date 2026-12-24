@@ -1,5 +1,45 @@
 [
   {
+    "slug": "anh-trang-soi-dinh-tuyet",
+    "title": "Ánh trăng soi đỉnh tuyết",
+    "author": "Nặc Danh Hàm Ngư 2",
+    "status": "hoan-thanh",
+    "length": "trung-thien",
+    "isOriginal": false,
+    "tags": [
+      "Chủ công",
+      "Thụ sủng công",
+      "Thụ truy công",
+      "Hiện đại",
+      "Vườn trường",
+      "Mỹ công",
+      "Mỹ cường",
+      "Đổi thụ",
+      "Ngọt sủng",
+      "Chữa lành",
+      "1x1",
+      "HE"
+    ],
+    "warning": "Đam mỹ hiện đại vườn trường kết hợp đô thị, mỹ cường, đổi thụ (pháo hôi thụ đầu truyện tự ảo tưởng coi công là thế thân rồi bị chính bạch nguyệt quang đá bay để rước công về cưng chiều), thụ khiết 100% nhất kiến chung tình, thanh thủy văn ngọt sủng chữa lành mở công khai 100%, HE.",
+    "cover": "assets/covers/anh-trang-soi-dinh-tuyet.jpg",
+    "synopsis": "Hoa khôi học đường Tiết Lĩnh mang vẻ ngoài thanh lãnh tựa tuyết đầu non nhưng bên trong lại ngây thơ nghiêm túc như cán bộ lão thành, mê đồ ngọt và đặc biệt yêu mèo. Chỉ vì một ván cược bất đắc dĩ mà cậu chạm mặt Giang Nguyệt Minh, để rồi vị tinh anh trẻ tuổi ôn hòa phúc hắc ấy vừa gặp đã nhất kiến chung tình, từng bước dịu dàng dệt lưới rước chú mèo tuyết về nâng niu suốt đời.",
+    "wpUrl": "https://rockefeller1310.wordpress.com/2026/12/24/muc-luc-anh-trang-soi-dinh-tuyet/",
+    "sourceType": "",
+    "sourcePath": "",
+    "airAt": "2026-12-24T08:30:00+07:00",
+    "completedAirAt": "2026-12-24T08:30:00+07:00",
+    "completedAt": "2026-12-24",
+    "scheduleParts": [
+      {
+        "part": 1,
+        "fromChapter": 1,
+        "toChapter": 22,
+        "airAt": "2026-12-24T08:30:00+07:00",
+        "label": "Trọn bộ 22 chương hoàn chỉnh"
+      }
+    ]
+  },
+  {
     "slug": "toi-chi-la-mot-dan-cong-so-binh-thuong",
     "title": "Tôi chỉ là một dân công sở bình thường",
     "author": "Tạc Mao Tinh Tinh",
@@ -36,46 +76,6 @@
         "toChapter": 18,
         "airAt": "2026-12-23T09:00:00+07:00",
         "label": "Trọn bộ 18 chương (15 chương chính văn + 3 phiên ngoại)"
-      }
-    ]
-  },
-  {
-    "slug": "anh-trang-soi-dinh-tuyet",
-    "title": "Ánh trăng soi đỉnh tuyết",
-    "author": "Nặc Danh Hàm Ngư 2",
-    "status": "hoan-thanh",
-    "length": "trung-thien",
-    "isOriginal": false,
-    "tags": [
-      "Chủ công",
-      "Thụ sủng công",
-      "Thụ truy công",
-      "Hiện đại",
-      "Vườn trường",
-      "Mỹ công",
-      "Mỹ cường",
-      "Đổi thụ",
-      "Ngọt sủng",
-      "Chữa lành",
-      "1x1",
-      "HE"
-    ],
-    "warning": "Đam mỹ hiện đại vườn trường kết hợp đô thị, mỹ cường, đổi thụ (pháo hôi thụ đầu truyện tự ảo tưởng coi công là thế thân rồi bị chính bạch nguyệt quang đá bay để rước công về cưng chiều), thụ khiết 100% nhất kiến chung tình, thanh thủy văn ngọt sủng chữa lành mở công khai 100%, HE.",
-    "cover": "assets/covers/anh-trang-soi-dinh-tuyet.jpg",
-    "synopsis": "Hoa khôi học đường Tiết Lĩnh mang vẻ ngoài thanh lãnh tựa tuyết đầu non nhưng bên trong lại ngây thơ nghiêm túc như cán bộ lão thành, mê đồ ngọt và đặc biệt yêu mèo. Chỉ vì một ván cược bất đắc dĩ mà cậu chạm mặt Giang Nguyệt Minh, để rồi vị tinh anh trẻ tuổi ôn hòa phúc hắc ấy vừa gặp đã nhất kiến chung tình, từng bước dịu dàng dệt lưới rước chú mèo tuyết về nâng niu suốt đời.",
-    "wpUrl": "https://rockefeller1310.wordpress.com/2026/12/24/muc-luc-anh-trang-soi-dinh-tuyet/",
-    "sourceType": "",
-    "sourcePath": "",
-    "airAt": "2026-12-24T09:00:00+07:00",
-    "completedAirAt": "2026-12-24T09:00:00+07:00",
-    "completedAt": "2026-12-24",
-    "scheduleParts": [
-      {
-        "part": 1,
-        "fromChapter": 1,
-        "toChapter": 22,
-        "airAt": "2026-12-24T09:00:00+07:00",
-        "label": "Trọn bộ 22 chương hoàn chỉnh"
       }
     ]
   },
