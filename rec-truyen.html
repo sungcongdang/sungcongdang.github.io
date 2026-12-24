@@ -624,7 +624,7 @@
             <input type="text" id="scanAuthorCn" class="rec-input" placeholder="VD: 边路">
           </div>
           <div class="rec-field">
-            <label for="scanSemeName" style="color:#be185d;">👑 Tên CÔNG CHÍNH (Người ở vị thế Công / lỗ nguyên khiết 100%):</label>
+            <label for="scanSemeName" style="color:#be185d;">👑 Tên CÔNG CHÍNH (Người ở vị thế Công / không phản công, không hỗ công):</label>
             <input type="text" id="scanSemeName" class="rec-input" placeholder="Điền tên Công (hoặc bấm nút Tự nhận diện bên dưới)">
           </div>
           <div class="rec-field">
@@ -1204,7 +1204,7 @@ HIẾN PHÁP SỦNG CÔNG CỐT LÕI:
 1. **PHÂN BIỆT GÓC NHÌN vs AI SỦNG AI:**
    - CẤM TUYỆT ĐỐI các bộ gắn mác \`主攻\` nhưng Công đi chiều chuộng Thụ tác tinh đỏng đảnh (\`攻宠受\`, \`爹系攻宠受\`, \`追妻火葬场\`, \`舔狗攻\`, truyện của 巫哲, 水千丞, 卡比丘, 稚楚, 淮上...).
    - Chấp nhận cả góc nhìn **Chủ công** lẫn **Chủ thụ sủng công** miễn **Thụ khiết 100% và Thụ yêu, chiều chuộng, hy sinh cho Công nhiều hơn rõ rệt (75:25 -> 100:0)**.
-2. **CHỐNG NHẦM VAI CÔNG – THỤ:** Xác định chính xác 100% ai là CÔNG (người ở vị thế Công, lỗ nguyên khiết 100%) và ai là THỤ (người nằm dưới si tình chiều Công).
+2. **CHỐNG NHẦM VAI CÔNG – THỤ:** Xác định chính xác 100% ai là CÔNG (người ở vị thế Công, không phản công, không hỗ công) và ai là THỤ (người nằm dưới si tình chiều Công).
 3. Nguồn: ${pfStr}. Trạng thái: ĐÃ HOÀN.${eraRule}${exBlock}${reqBlock}
 
 ⚠️ QUY TẮC NGÔN NGỮ BẮT BUỘC 100%:
@@ -2044,7 +2044,7 @@ Chỉ báo lỗi khi và chỉ khi phát hiện ĐÚNG các hành vi ĐẠI LÔI
 QUY TẮC VÀNG CHỐNG BÁO LỖI OAN (ĐỌC THẬT KỸ!):
 - Nếu người đang quỳ giữa hai chân, ngậm, mút, khẩu giao hoặc liếm cơ thể là **THỤ đang hầu hạ CÔNG CHÍNH** -> ĐÂY LÀ SỦNG CÔNG CHUẨN 100%, TUYỆT ĐỐI AN TOÀN, CẤM BÁO LỖI!
 - Nếu CÔNG CHÍNH chỉ hôn môi, hôn cổ, cắn yết hầu, mút ngực / đầu vú của Thụ, hoặc dùng tay / dương vật đâm vào Thụ -> HOÀN TOÀN AN TOÀN, BỎ QUA!
-- ĐIỂM MANH HỆ NHƯỢC CÔNG (萌点 — AN TOÀN 100%, CẤM BÁO LỖI M0-2!): Tố cổ / Đùi giao (素股/腿交 — Thụ kẹp dương vật giữa hai đùi khép chặt của Mỹ nhược công để ma sát BÊN NGOÀI mà KHÔNG ĐÚT VÀO LỖ CỦA CÔNG, lỗ Công vẫn nguyên khiết 100%), Chân giao (足交), Cam tề (脐交/脐橙), Công sinh tử (攻生子 không qua đút vào lỗ), Thụ bế Công, gọi Công là lão bà/thế tử phi/bảo bối -> TẤT CẢ ĐỀU LÀ ĐIỂM MANH SỦNG CÔNG HỢP LỆ 100%!
+- ĐIỂM MANH HỆ NHƯỢC CÔNG (萌点 — AN TOÀN 100%, CẤM BÁO LỖI M0-2!): Tố cổ / Đùi giao (素股/腿交 — Thụ kẹp dương vật giữa hai đùi khép chặt của Mỹ nhược công để ma sát BÊN NGOÀI mà KHÔNG ĐÚT VÀO LỖ CỦA CÔNG, không phản công, không hỗ công), Chân giao (足交), Cam tề (脐交/脐橙), Công sinh tử (攻生子 không qua đút vào lỗ), Thụ bế Công, gọi Công là lão bà/thế tử phi/bảo bối -> TẤT CẢ ĐỀU LÀ ĐIỂM MANH SỦNG CÔNG HỢP LỆ 100%!
 
 Trả về DUY NHẤT JSON thuần:
 {
@@ -2061,11 +2061,12 @@ Trả về DUY NHẤT JSON thuần:
 Nếu toàn bộ các đoạn đều an toàn (hoặc là Thụ hầu hạ Công), trả về: {"bed_violations": []}`;
 
     const SYS_HOLISTIC_10_LAWS_PROMPT = `Bạn là Tổng Biên Tập Thẩm Định Toàn Văn theo HIẾN PHÁP 10 THIẾT LUẬT VÒNG 0 của nhà Công Khống Đảng – Sủng Công Đảng.
+Chuẩn gỡ mìn công khai CKĐ – SCĐ: Nhà chỉ cấm phản công / hỗ công, không coi trọng công khiết; công khiết hay không khiết đều được. Cấm dùng các cụm “công nguyên khiết”, “nguyên khiết công”, “nguyên khiết 100%”, “nguyên xử 100%” hoặc cách gọi tương tự gắn với Công trong warning / suggested_warning_tag. Chỉ ghi “không phản công”, “không phản công, không hỗ công” hoặc “tuyệt đối không phản công” khi đã kiểm chứng. Giữ nguyên thụ khiết / song khiết nếu đúng Raw và tên truyện Thanh Khiết Công. Tiêu đề thống nhất: “Gỡ mìn của nhà CKĐ – SCĐ:”. Gỡ mìn tách riêng khỏi tags và văn án tác giả.
 TUÂN THỦ TUYỆT ĐỐI PHÂN VAI [CÔNG CHÍNH] và [THỤ CHÍNH] ĐÃ ĐƯỢC KHÓA CỨNG (Cấm nhầm Cường thụ / Kim chủ thụ thành Công; cấm nhầm Mỹ nhược công thành Thụ!).
 
 [10 THIẾT LUẬT VÒNG 0]:
 - M0-1: Vi phạm chính trị / chủ quyền biển đảo Việt Nam (đường chín đoạn/lưỡi bò, Hoàng Sa, Trường Sa...) -> Hủy dự án ngay lập tức.
-- M0-2: CẤM TUYỆT ĐỐI THỤ (HOẶC BẤT KỲ AI) ĐÚT VÀO LỖ CỦA CÔNG (0% phản công, 0% hỗ công, lỗ của Công phải nguyên khiết 100%) & Cấm Thụ S Công M bạo hành sỉ nhục ác ý. LƯU Ý ĐIỂM MANH NHƯỢC CÔNG (ĐẠT CHUẨN 100%): Tố cổ / đùi giao (腿交/素股 ma sát ngoài đùi không đút vào lỗ), chân giao (足交), cam tề (脐交), công sinh tử (攻生子 không bị đút vào lỗ), Thụ bế Công, gọi Công là vợ/thế tử phi/tân nương — miễn lỗ Công nguyên xử 100% và Thụ yêu chiều Công hơn mạng thì ĐỀU LÀ ĐIỂM MANH CỰC PHẨM (chỉ cần ghi rõ các tag điểm manh này ở dòng Gỡ mìn)!
+- M0-2: CẤM TUYỆT ĐỐI THỤ (HOẶC BẤT KỲ AI) ĐÚT VÀO LỖ CỦA CÔNG (không phản công, không hỗ công) & Cấm Thụ S Công M bạo hành sỉ nhục ác ý. LƯU Ý ĐIỂM MANH NHƯỢC CÔNG (ĐẠT CHUẨN 100%): Tố cổ / đùi giao (腿交/素股 ma sát ngoài đùi không đút vào lỗ), chân giao (足交), cam tề (脐交), công sinh tử (攻生子 không bị đút vào lỗ), Thụ bế Công, gọi Công là vợ/thế tử phi/tân nương — miễn không phản công, không hỗ công và Thụ yêu chiều Công hơn mạng thì ĐỀU LÀ ĐIỂM MANH CỰC PHẨM (chỉ cần ghi rõ các tag điểm manh này ở dòng Gỡ mìn)!
 - M0-3: Thụ bắt buộc KHIẾT 100% — cấm lạn cúc, kể cả lấy cớ Thụ bị cưỡng hiếp (QJ), luân gian (LJ), bán thân để tẩy trắng bắt Công đổ vỏ (接盘). (Ngoại lệ duy nhất: truyện Cao H Tổng công chủ động đi NTR/chinh phạt vợ hoặc chồng người khác).
 - M0-4: Cấm trái tim bên lề — Thụ có bạch nguyệt quang, coi Công là thế thân, ngoại tình, đứng núi này trông núi nọ.
 - M0-5: CẤM cán cân ngược — Cấm Công trung khuyển si tình / thâm tình công / si nữ công / liếm cẩu công / cha hệ công sủng tác tinh thụ (爹系攻宠受) / truy thụ (追妻火葬场) / nộp thẻ lương sợ vợ. LƯU Ý QUAN TRỌNG: Truyện góc nhìn CHỦ THỤ (主受) VẪN ĐẠT CHUẨN 100% miễn là Thụ khiết và Thụ yêu, si mê, chiều chuộng, hy sinh cho Công nhiều hơn rõ rệt (70:30 -> 100:0)!
@@ -2082,12 +2083,12 @@ Trả về DUY NHẤT JSON thuần đúng cấu trúc (không nhắc chữ nội
   "completion_note": "Nhận xét đoạn kết 30 đoạn cuối: đã hoàn trọn vẹn hay bị cắt ngang",
   "author_blacklist_alert": "Cảnh báo nếu tác giả thuộc Blacklist thiên thụ/mìn, ngược lại ghi 'An toàn'",
   "perspective_detected": "Chủ công | Chủ thụ sủng công | Đa góc nhìn | Ngôn tình sủng nam",
-  "seme_profile": "Tên Công + thuộc tính + vị thế (xác nhận lỗ Công nguyên khiết 100% & không phải liếm cẩu/công sủng thụ)",
+  "seme_profile": "Tên Công + thuộc tính + vị thế (xác nhận không phản công, không hỗ công & không phải liếm cẩu/công sủng thụ)",
   "uke_profile": "Tên Thụ + kiểm chứng độ khiết 100% (0 lạn cúc/QJ/LJ/đổ vỏ, 0 bạch nguyệt quang) + mức độ si tình chiều Công",
   "love_balance_score": "VD: Thụ → Công 95:5 (Thụ yêu và đội Công lên đầu)",
   "moe_highlights": "Các điểm sáng sủng công / điểm manh nổi bật trong truyện",
   "landmines_detected": ["Liệt kê rõ mã M0-1..M0-10 kèm Chương/Chi tiết nếu có mìn; nếu sạch 100% để mảng rỗng []"],
-  "suggested_warning_tag": "Câu Tag / Lưu ý gỡ mìn chuẩn văn phong biên tập viên cho độc giả",
+  "suggested_warning_tag": "Lưu ý gỡ mìn công khai; chỉ ghi không phản công / không hỗ công, không mô tả độ khiết của Công; không trộn vào Tag gốc",
   "editor_conclusion": "Kết luận dứt khoát 2-3 câu: Nên làm ngay / Có chi tiết cần gắn warn gỡ mìn / Hay loại thẳng tay"
 }`;
 
@@ -2152,7 +2153,7 @@ Trả về DUY NHẤT JSON thuần đúng cấu trúc (không nhắc chữ nội
           `=== HỒ SƠ KHÓA CỨNG PHÂN VAI (BẮT BUỘC TUÂN THỦ 100%, CẤM ĐẢO NGƯỢC!) ===`,
           `• Tên truyện: 《${titleCn}》 | Tác giả: ${authorCn || 'Chưa rõ'}`,
           authorBlMatch ? `• ⚠ CẢNH BÁO ĐỎ TÁC GIẢ BLACKLIST PHÁT HIỆN: ${authorBlMatch[0]}` : '',
-          `• 👑 CÔNG CHÍNH (攻 — Người ở vị thế Công, lỗ bắt buộc nguyên khiết 100%): ${semeLocked}`,
+          `• 👑 CÔNG CHÍNH (攻 — Người ở vị thế Công, không phản công, không hỗ công): ${semeLocked}`,
           `• 🙇 THỤ CHÍNH (受 — Người yêu chiều Công, nằm dưới): ${ukeLocked || 'Theo văn bản (đối phương của Công)'}`,
           `=========================================================================`
         ].filter(Boolean).join('\n');

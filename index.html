@@ -728,7 +728,7 @@
             ).join('');
 
             const warnHtml = s.warning
-              ? `<div class="story-warning">⚠️ ${esc(s.warning)}</div>`
+              ? `<div class="story-warning">⚠️ <strong>Gỡ mìn của nhà CKĐ – SCĐ:</strong> ${esc(s.warning)}</div>`
               : '';
             const nextAirHtml = s.isUpcoming
               ? `<div class="story-warning" style="background:rgba(245,158,11,0.10);border-color:rgba(245,158,11,0.38);color:#92400e;">✍️ <strong>ĐANG TRONG QUÁ TRÌNH BIÊN TẬP:</strong> Truyện sẽ <strong>chính thức lên sóng vào lúc ${esc(s.upcomingStr)}</strong> (trọn bộ ${s.chapterCount} chương). Bạn có thể bấm <strong>Lưu tủ</strong> trước để đón đọc ngay khi lên sóng nhé!</div>`

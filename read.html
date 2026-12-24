@@ -454,7 +454,7 @@
           `<a class="mini-tag" href="index.html#tag=${encodeURIComponent(t)}">#${esc(t)}</a>`
         ).join('');
         const warnHtml = story.warning
-          ? `<div class="story-warning" style="margin-top:8px;">⚠️ ${esc(story.warning)}</div>`
+          ? `<div class="story-warning" style="margin-top:8px;">⚠️ <strong>Gỡ mìn của nhà CKĐ – SCĐ:</strong> ${esc(story.warning)}</div>`
           : '';
         const schedHtml = story._nextAirPart
           ? `<div class="story-warning" style="margin-top:8px;background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.28);color:#065f46;">⏰ <strong>Lịch phát sóng (09:00 sáng mỗi ngày 1 vị diện):</strong> Đã mở ${story.chapters.length} / ${story._totalAllChapters || story.chapters.length} chương · Phần tiếp theo: <strong>${esc(story._nextAirPart.label)}</strong> (${new Date(story._nextAirPart.airAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })})</div>`
