@@ -3,7 +3,7 @@ html.scd-stealth-boot body{visibility:hidden!important;background:#eef0f5!import
 body.scd-stealth-active{overflow:hidden!important;background:#eef0f5!important;background-image:none!important;padding:0!important}
 body.scd-stealth-active:before,body.scd-stealth-active:after{display:none!important}
 body.scd-stealth-active>:not(#scd-workspace):not(.scd-work-menu):not(#scd-privacy-lock):not(script){display:none!important}
-body.scd-stealth-active :is(#xmas-snow-canvas,.xmas-lights,.xmas-santa-fly,.xmas-side-pillar,.xmas-village-footer,.xmas-controls-wrap,.wrap-reader,.fab-stack,#scd-companion,#quick-popover){display:none!important}
+body.scd-stealth-active :is(.tet-decor,.tet-controls,.wrap-reader,.fab-stack,#scd-companion,#quick-popover){display:none!important}
 #scd-workspace,.scd-work-menu{color-scheme:light;font:14px/1.4 'Segoe UI',Calibri,Arial,sans-serif;color:#1f2937;letter-spacing:normal;text-align:left}
 #scd-workspace *,#scd-workspace *:before,#scd-workspace *:after,.scd-work-menu *{box-sizing:border-box}
 #scd-workspace[hidden],#scd-workspace [hidden],.scd-work-menu[hidden]{display:none!important}

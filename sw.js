@@ -3,7 +3,8 @@
    - Offline App Shell + Offline Story Reader + Auto-Update Catalog
    ========================================================================= */
 
-const SW_VERSION = 'scd-pwa-v20261224b';
+const CACHE_VERSION = 'scd-pwa-tet2027-v1';
+const SW_VERSION = CACHE_VERSION;
 const SHELL_CACHE = `${SW_VERSION}-shell`;
 const STORY_CACHE = 'scd-stories-offline-v1';
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
@@ -14,6 +15,7 @@ const APP_SHELL_FILES = [
   './read.html',
   './quiz-gu-truyen.html',
   './game-sung-cong.html',
+  './game-me-chong.html',
   './cua-hang-sung-cong.html',
   './manifest.json',
   './assets/styles.css',
@@ -31,8 +33,8 @@ const APP_SHELL_FILES = [
   './assets/chibi-ma-mi.png',
   './assets/chibi-phe-vat.png',
   './assets/views.js',
-  './assets/christmas.css',
-  './assets/christmas.js',
+  './assets/tet2027.css',
+  './assets/tet2027.js',
   './assets/icon-192.svg',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/favicon-64.png',

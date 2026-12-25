@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@600&display=swap');
+
+/* Công Khống Đảng – Sủng Công Đảng · Xuân Đinh Mùi 2027 */
+body.tet-on.tet-theme-royal {
+ --bg-page:#fdf4e7;--bg-dot:#c4a16b18;--bg-card:#fffaf2;--bg-soft:#f8ecdc;--bg-note:#fff5dc;
+ --border-soft:#dec6a0;--border-dotted:#d5b887;--text-main:#562c30;--text-body:#36272a;--text-muted:#806151;
+ --rose:#a12d40;--rose-dark:#812236;--rose-bg:#fbe7e4;--rose-border:#dfb7ae;
+ --lavender:#8d5a1c;--lavender-bg:#fbefd9;--lavender-border:#dfc597;
+ --tet-gold:#9b702e;--tet-line:#d4b57d;--tet-glass:#fffaf2f5;color-scheme:light;
+}
+body.tet-on.tet-theme-night {
+ --bg-page:#160b12;--bg-dot:#cfa45f12;--bg-card:#24141e;--bg-soft:#301c27;--bg-note:#33251e;
+ --border-soft:#604234;--border-dotted:#70513c;--text-main:#f7e6cf;--text-body:#efe1d2;--text-muted:#c8ac9c;
+ --rose:#efa4a1;--rose-dark:#ffc1b5;--rose-bg:#49212f;--rose-border:#825044;
+ --lavender:#e5be7c;--lavender-bg:#35271e;--lavender-border:#705338;
+ --amber-text:#efd398;--amber-bg:#35271e;--amber-border:#715532;
+ --green-text:#b5d5b7;--green-bg:#21332a;--green-border:#47624b;--teal:#b5d2df;--teal-bg:#24313d;
+ --tet-gold:#e4c17f;--tet-line:#795735;--tet-glass:#24141ef5;color-scheme:dark;
+}
+body.tet-on{background-color:var(--bg-page);color:var(--text-main)}
+body.tet-on:not(.tet-reader) .wrap{padding-top:max(65px,env(safe-area-inset-top,0px))}
+body.tet-on .hero-card{background:radial-gradient(ellipse at 5% 0%,#c79c5a15,transparent 55%),var(--bg-card);border-color:var(--tet-line);box-shadow:0 12px 35px #4819210c}
+body.tet-on .story-card{border-color:var(--border-soft)}
+body.tet-on .hero-title{color:var(--rose-dark)}
+body.tet-on .hero-sub{color:var(--text-muted)}
+body.tet-on .pill-btn{border-color:var(--border-soft);background:var(--bg-card);color:var(--rose-dark)}
+/* Artwork stays in margins or in normal document flow. */
+.tet-decor{display:none;pointer-events:none;user-select:none}
+body.tet-on .tet-decor{display:block}
+.tet-top{position:absolute;inset:0 0 auto;height:50px;overflow:hidden;z-index:4;color:#ba823b}
+.tet-top::before{content:"";position:absolute;inset:0 0 auto;border-top:2px solid #b98a49}
+.tet-top svg{width:100%;height:50px;display:block}
+.tet-lantern{transform-box:fill-box;transform-origin:50% 0;animation:tet-sway 5s ease-in-out infinite alternate}
+.tet-lantern:nth-child(even){animation-delay:-2s}
+@keyframes tet-sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.tet-side{position:fixed;top:200px;width:58px;z-index:2;text-align:center;color:#f4d69b}
+.tet-side-left{left:18px}.tet-side-right{right:18px}
+.tet-couplet{display:flex;flex-direction:column;align-items:center;gap:4px;box-sizing:border-box;width:100%;margin:auto;padding:22px 2px;background:linear-gradient(90deg,#742237,#a33442,#742237);border:1px solid #c49854;outline:1px solid #c4985450;outline-offset:4px;border-radius:2px 2px 16px 16px;font:600 17px/1.55 'Lora','Times New Roman',serif;letter-spacing:normal}
+.tet-word{display:block;white-space:nowrap}
+.tet-side small{display:block;font-size:22px;margin-top:22px}
+body.tet-on .tet-banner{position:relative;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;text-align:left;margin:20px 0 4px;padding:25px 28px;overflow:hidden;border:1px solid #d2aa69;border-radius:18px;background:radial-gradient(ellipse at 100% 0%,#ce99532b,transparent 60%),linear-gradient(115deg,#611c30,#8b2a3b 55%,#531c2b);color:#fff0d6}
+.tet-banner::after{content:"";position:absolute;inset:7px;border:1px solid #eac98b40;border-radius:12px;pointer-events:none}
+.tet-banner small{display:block;font:600 10px/1.8 var(--font-ui,sans-serif);letter-spacing:2.5px;text-transform:uppercase;color:#f1ce92}
+.tet-banner h2{margin:6px 0;color:#ffe5ad;font:500 clamp(28px,4.5vw,44px)/1.35 'Lora',Georgia,serif;letter-spacing:.5px}
+.tet-banner p{margin:8px 0 0;font:400 12px/1.7 var(--font-ui,sans-serif);color:#f6ddcb}
+.tet-countdown{display:block;margin-top:14px;font:600 13px/1.8 var(--font-ui,sans-serif);font-variant-numeric:tabular-nums;color:#ffdf9c}
+.tet-seal{width:100px;height:110px;color:#ebc784}
+.tet-banner-branch{position:absolute;right:-22px;top:-20px;width:190px;height:145px;opacity:.23}
+body.tet-on .tet-divider{display:flex;gap:14px;justify-content:center;align-items:center;color:var(--tet-gold);margin:20px 0;font-size:16px}
+.tet-divider::before,.tet-divider::after{content:"";width:min(130px,25%);height:1px;background:linear-gradient(90deg,transparent,var(--tet-line),transparent)}
+.tet-footer{max-width:680px;margin:35px auto 10px;text-align:center;color:var(--tet-gold)}
+.tet-footer svg{display:block;width:100%;height:auto;max-height:100px}
+.tet-footer p{font:500 11px/1.8 var(--font-ui,sans-serif);letter-spacing:1px;margin:8px 0}
+#tet2027-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:3;opacity:.55}
+/* Controls stay in flow, including mobile and reader. */
+.tet-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;position:relative;z-index:5;margin:14px 0 18px;padding:10px 12px;border:1px solid var(--border-soft,#e0d5d9);border-radius:14px;background:var(--bg-card,#fff);color:var(--text-main,#513d46);font:600 12px/1.5 var(--font-ui,sans-serif)}
+.tet-controls-label{margin-right:5px;color:var(--text-muted,#786871)}
+.tet-controls button{min-height:44px;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+.tet-controls button:hover{background:var(--bg-soft,#f8f3f5)}
+.tet-controls button[aria-pressed=true]{background:var(--rose-bg,#fff0f5);border-color:var(--rose-border,#e3bdcc);color:var(--rose-dark,#9c3557)}
+.tet-controls button:focus-visible{outline:2px solid var(--rose,#a12d40);outline-offset:2px}
+.tet-effects{margin-left:auto}
+body.tet-reader .tet-controls{margin:12px 0}
+body.tet-reader .tet-top{height:3px;position:fixed}
+body.tet-reader .tet-top svg,body.tet-reader .tet-side{display:none}
+body.tet-paused .tet-lantern{animation-play-state:paused}
+body.scd-overlay-open .tet-controls{visibility:hidden}
+body.scd-stealth-active :is(.tet-decor,.tet-controls),html.scd-privacy-pending :is(.tet-decor,.tet-controls){display:none!important}
+body:not(.tet-on) .tet-decor{display:none!important}
+@media(max-width:1439px){.tet-side{display:none!important}}
+@media(max-width:600px){
+ body.tet-on .tet-banner{grid-template-columns:1fr;padding:22px 20px;gap:0}
+ .tet-seal{position:absolute;width:67px;height:75px;right:18px;top:18px;opacity:.35}
+ .tet-banner h2{position:relative;max-width:85%;font-size:30px}
+ .tet-banner small{max-width:80%;letter-spacing:1.5px}
+ .tet-countdown{font-size:12px}.tet-controls{padding:8px;gap:3px}
+ .tet-controls-label{width:100%;font-size:11px}.tet-controls button{padding:8px 10px}.tet-effects{margin-left:0}
+ body.tet-reader #tet2027-canvas{display:none}
+}
+@media(prefers-reduced-motion:reduce){.tet-lantern{animation:none!important}#tet2027-canvas{display:none!important}body.tet-on{transition:none}}
+@media print{.tet-decor,.tet-controls{display:none!important}}
+
+/* Existing game/shop panels keep a readable surface in both seasonal palettes. */
+body.tet-on :is(.shop-card,.game-card,.quiz-card,.mc-card,.wallet-bar,.scd-pwa-banner,.whats-new-box,.whats-new-item){background:var(--bg-card);border-color:var(--border-soft);color:var(--text-body)}
+body.tet-on :is(.quiz-q,.quiz-progress,.whats-new-item strong,.whats-new-item span){color:var(--text-main)}
+body.tet-on #newly-completed-box{background:var(--bg-card)!important;border-color:var(--border-soft)!important}
+body.tet-on .stat-chip{background:var(--bg-soft);border-color:var(--border-soft);color:var(--text-main)}
+
+.tet-divider svg{width:18px;height:32px;flex:none}

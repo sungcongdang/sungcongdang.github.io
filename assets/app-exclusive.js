@@ -188,7 +188,7 @@
     head.querySelector('button').onclick = () => { homeView('home', true); $('#search-input')?.scrollIntoView({ block: 'center' }); $('#search-input')?.focus({ preventScroll: true }); };
     const resume = node('div'); resume.id = 'scd-app-resume'; head.after(resume);
     const shelf = node('section', 'scd-bookshelf'); shelf.id = 'scd-bookshelf'; shelf.hidden = true; resume.after(shelf);
-    dockXmasControls(head);
+    dockTetControls(head);
     refreshHome(); homeView(lastTab, false);
     window.addEventListener('popstate', () => homeView(new URLSearchParams(location.search).get('view') === 'shelf' ? 'shelf' : 'home', false));
   }
@@ -197,27 +197,31 @@
     if (!meta || !active) return;
     const b = document.body.classList;
     const color = window.SCDStealth?.active ? (window.SCDStealth.skin === 'excel' ? '#107c41' : '#0068ff')
+      : b.contains('tet-theme-night') ? '#160b12'
+      : b.contains('tet-theme-royal') ? '#fdf4e7'
       : b.contains('theme-oled') ? '#000000'
-      : b.contains('xmas-theme-aurora') ? '#091322'
       : b.contains('theme-dark') ? '#111217'
       : b.contains('theme-ancient') ? '#f3ead8'
-      : b.contains('xmas-theme-royal') ? '#fbf0e1'
       : '#fdf8f4';
     meta.setAttribute('content', color);
   }
-  function dockXmasControls(anchorEl) {
+  function dockTetControls(anchorEl) {
     const place = () => {
-      const xmas = document.querySelector('.xmas-controls-wrap');
-      if (!xmas) return false;
+      const tet = document.querySelector('.tet-controls');
+      if (!tet) return false;
       const host = anchorEl || document.querySelector('.scd-app-header') || document.querySelector('.wrap')?.firstElementChild;
-      if (host && host.parentNode && xmas.parentNode !== host.parentNode) {
-        host.after(xmas);
+      if (host && host.parentNode && tet.parentNode !== host.parentNode) {
+        host.after(tet);
       }
+      // App home hides the original hero; keep the spring banner visible in its header.
+      const banner = document.querySelector('.tet-banner');
+      if (isHome && banner && tet.parentNode && banner.parentNode !== tet.parentNode) tet.before(banner);
       syncStatusBarTheme();
       return true;
     };
     if (!place()) {
-      window.addEventListener('load', () => { place(); setTimeout(place, 120); }, { once: true });
+      window.addEventListener('load', place, { once: true });
+      window.addEventListener('scd-tet-change', place, { once: true });
     }
     new MutationObserver(syncStatusBarTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
@@ -529,7 +533,7 @@
     if (!isReader) applyAppTheme();
     if (!isReader) mountTabs();
     if (isHome) { mountHome(); mountCompanion(); }
-    else if (!isReader) { dockXmasControls(); }
+    else if (!isReader) { dockTetControls(); }
     else { syncStatusBarTheme(); new MutationObserver(syncStatusBarTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     if (isReader) {
       originalTopbar = originalTopbar || $('#topbar-title')?.textContent || '';

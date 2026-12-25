@@ -103,7 +103,8 @@ document.querySelectorAll('.wrap-reader,.fab-stack,#quick-popover,#scd-companion
 if(next==='off'){
 document.title=originalTitle;
 icons.forEach(({el,href,type})=>{if(href===null)el.removeAttribute('href');else el.setAttribute('href',href);if(type===null)el.removeAttribute('type');else el.setAttribute('type',type);});
-if($('meta[name="theme-color"]')&&originalTheme)$('meta[name="theme-color"]').content=originalTheme;
+if(window.SCDTet2027)window.SCDTet2027.syncTheme();
+else if($('meta[name="theme-color"]')&&originalTheme)$('meta[name="theme-color"]').content=originalTheme;
 window.scrollTo(0,pageY);
 }else{
 window.speechSynthesis?.cancel();metadata();root.className=`scd-workspace work-${next}`;if(next==='excel')buildExcel();else buildZalo();root.classList.toggle('info-closed',!infoOpen);
