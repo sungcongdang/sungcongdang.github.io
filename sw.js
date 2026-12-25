@@ -3,7 +3,7 @@
    - Offline App Shell + Offline Story Reader + Auto-Update Catalog
    ========================================================================= */
 
-const CACHE_VERSION = 'scd-pwa-tet2027-v1';
+const CACHE_VERSION = 'scd-pwa-tet2027-v20261225a';
 const SW_VERSION = CACHE_VERSION;
 const SHELL_CACHE = `${SW_VERSION}-shell`;
 const STORY_CACHE = 'scd-stories-offline-v1';
@@ -89,8 +89,8 @@ self.addEventListener('activate', (event) => {
       try {
         const storyCache = await caches.open(STORY_CACHE);
         const refreshed = [
-          './data/stories/anh-trang-soi-dinh-tuyet.js',
-          './data/stories/anh-trang-soi-dinh-tuyet.json',
+          './data/stories/anh-trang-huong-ve-toi.js',
+          './data/stories/anh-trang-huong-ve-toi.json',
           './data/stories/bo-toi-cuop-nguoi-dan-ong-cua-toi.js',
           './data/stories/bo-toi-cuop-nguoi-dan-ong-cua-toi.json'
         ];
