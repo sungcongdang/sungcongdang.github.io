@@ -13,7 +13,42 @@
   <link rel="icon" href="assets/icons/favicon-64.png" type="image/png">
   <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
-  <script src="assets/pwa.js?v=v202612251426" defer></script>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <script>
+    // Bootstrap SW force-updater: wakes up even stale pre-update Service Workers on installed iOS/Android/Desktop PWAs!
+    (function () {
+      var APP_BUILD = '20261225c';
+      try {
+        var prev = localStorage.getItem('scd_app_build_ver');
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (r) {
+              r.update().catch(function () {});
+              if (r.waiting) r.waiting.postMessage({ type: 'SKIP_WAITING' });
+            });
+          });
+        }
+        if (prev && prev !== APP_BUILD && 'caches' in window) {
+          caches.keys().then(function (keys) {
+            return Promise.all(keys.filter(function (k) {
+              return k.indexOf('-shell') !== -1 || k.indexOf('-runtime') !== -1;
+            }).map(function (k) { return caches.delete(k); }));
+          }).then(function () {
+            localStorage.setItem('scd_app_build_ver', APP_BUILD);
+            if (!sessionStorage.getItem('scd_reloaded_' + APP_BUILD)) {
+              sessionStorage.setItem('scd_reloaded_' + APP_BUILD, '1');
+              location.reload();
+            }
+          });
+        } else {
+          localStorage.setItem('scd_app_build_ver', APP_BUILD);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="assets/pwa.js?v=v20261225c" defer></script>
   <meta name="description" content="Thư viện đọc truyện đam mỹ Chủ Công – Thụ Sủng Công – Công Khống không quảng cáo của Công Khống Đảng – Sủng Công Đảng.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,8 +56,8 @@
   <link rel="stylesheet" href="assets/styles.css?v=6">
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=20261225b">
-  <script src="assets/app-exclusive.js?v=v202612251426"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=v20261225c">
+  <script src="assets/app-exclusive.js?v=v20261225c"></script>
 </head>
 <body>
   <div class="wrap">
@@ -247,7 +282,7 @@
   </div>
 
   <script src="assets/views.js?v=5"></script>
-  <script src="data/catalog.js?v=v202612251426"></script>
+  <script src="data/catalog.js?v=v20261225c"></script>
   <script>
     (function () {
       const POPULAR_TAGS = [
@@ -846,6 +881,7 @@
             )) {
               window.SCD_CATALOG = fresh;
               init(fresh);
+              window.dispatchEvent(new CustomEvent('scd-catalog-synced', { detail: fresh }));
             }
           })
           .catch(() => {});

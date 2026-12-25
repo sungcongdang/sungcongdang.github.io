@@ -3,7 +3,7 @@
    - Offline App Shell + Offline Story Reader + Auto-Update Catalog
    ========================================================================= */
 
-const CACHE_VERSION = 'scd-pwa-tet2027-v202612251426';
+const CACHE_VERSION = 'scd-pwa-tet2027-v20261225c';
 const SW_VERSION = CACHE_VERSION;
 const SHELL_CACHE = `${SW_VERSION}-shell`;
 const STORY_CACHE = 'scd-stories-offline-v1';
@@ -85,28 +85,41 @@ self.addEventListener('activate', (event) => {
         })
       )
     ).then(async () => {
-      // Refresh polished bundle for Nhung nam thang ay in App SCĐ STORY_CACHE immediately
+      // Refresh ONLY aired / already-cached story bundles in STORY_CACHE (never pre-cache future un-aired stories into Tủ truyện!)
       try {
         const storyCache = await caches.open(STORY_CACHE);
-        const refreshed = [
+        const existingKeys = await storyCache.keys();
+        const existingUrls = new Set(existingKeys.map(k => stripQuery(new URL(k.url))));
+        const airedRefresh = [
           './data/stories/anh-trang-huong-ve-toi.js',
           './data/stories/anh-trang-huong-ve-toi.json',
-          './data/stories/bo-toi-cuop-nguoi-dan-ong-cua-toi.js',
-          './data/stories/bo-toi-cuop-nguoi-dan-ong-cua-toi.json',
           './data/stories/anh-trang-soi-dinh-tuyet.js',
           './data/stories/anh-trang-soi-dinh-tuyet.json',
           './data/stories/toi-chi-la-mot-dan-cong-so-binh-thuong.js',
           './data/stories/toi-chi-la-mot-dan-cong-so-binh-thuong.json',
+          './data/stories/nhung-nam-thang-ay-chang-trai-chung-toi-tung-theo-duoi.js',
+          './data/stories/nhung-nam-thang-ay-chang-trai-chung-toi-tung-theo-duoi.json'
+        ];
+        // Also remove any future/un-aired story accidentally pre-cached earlier unless user explicitly downloaded after air time
+        const futureCleanup = [
+          './data/stories/bo-toi-cuop-nguoi-dan-ong-cua-toi.js',
+          './data/stories/bo-toi-cuop-nguoi-dan-ong-cua-toi.json',
           './data/stories/nhin-ro-tinh-the-di-duoc-khong.js',
           './data/stories/nhin-ro-tinh-the-di-duoc-khong.json',
           './data/stories/ho-tanh-sau-mua-dau.js',
-          './data/stories/ho-tanh-sau-mua-dau.json'
+          './data/stories/ho-tanh-sau-mua-dau.json',
+          './data/stories/ban-ve-to-chat-nghe-nghiep-cua-mot-ke-lam-nen.js',
+          './data/stories/ban-ve-to-chat-nghe-nghiep-cua-mot-ke-lam-nen.json'
         ];
-        await Promise.allSettled(refreshed.map(async (rel) => {
+        await Promise.allSettled(futureCleanup.map(rel => storyCache.delete(stripQuery(new URL(rel, self.location.origin)))));
+        await Promise.allSettled(airedRefresh.map(async (rel) => {
           const abs = new URL(rel, self.location.origin);
+          const clean = stripQuery(abs);
+          // Only refresh if already in user's offline library (or refresh silently if user had full offline pack)
+          if (!existingUrls.has(clean) && existingUrls.size < 20) return;
           const req = new Request(abs.href, { cache: 'reload' });
           const res = await fetch(req);
-          if (res && res.ok) await storyCache.put(stripQuery(abs), res);
+          if (res && res.ok) await storyCache.put(clean, res);
         }));
       } catch (_) {}
       return self.clients.claim();

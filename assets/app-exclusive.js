@@ -247,7 +247,15 @@
     const el = $('#scd-bookshelf'); if (!el) return;
     const h = historyMap(), f = favorites(), o = offline();
     const slugs = new Set([...Object.keys(f).filter(k => f[k]), ...Object.keys(o).filter(k => o[k]), ...Object.keys(h)]);
-    const list = [...slugs].map(story).filter(Boolean).sort((a,b) => (Number(h[b.slug]?.ts) || 0) - (Number(h[a.slug]?.ts) || 0));
+    const list = [...slugs].map(story).filter(s => {
+      if (!s) return false;
+      if (s.airAt) {
+        const t = Date.parse(s.airAt);
+        // Only show upcoming story in Tủ truyện if user explicitly favorited or read it, NOT just from background cache
+        if (!isNaN(t) && Date.now() < t && !f[s.slug] && !h[s.slug]) return false;
+      }
+      return true;
+    }).sort((a,b) => (Number(h[b.slug]?.ts) || 0) - (Number(h[a.slug]?.ts) || 0));
     const filters = [
       ['all', 'Tất cả', () => true],
       ['reading', 'Đang đọc', s => Number(h[s.slug]?.chapter) > 0],
@@ -531,9 +539,18 @@
   }
 
   async function loadCatalog() {
-    if (!stories().length) {
-      try { const response = await fetch('data/catalog.json'); if (response.ok) { const data = await response.json(); catalog = Array.isArray(data.stories) ? data.stories : []; } } catch (_) {}
-    }
+    try {
+      const response = await fetch('data/catalog.json?_t=' + Date.now(), { cache: 'no-store' });
+      if (response.ok) {
+        const data = await response.json();
+        if (data && Array.isArray(data.stories)) {
+          catalog = data.stories;
+          if (!window.SCD_CATALOG || data.generatedAt !== window.SCD_CATALOG.generatedAt || data.totalStories !== window.SCD_CATALOG.totalStories) {
+            window.SCD_CATALOG = data;
+          }
+        }
+      }
+    } catch (_) {}
     if (isHome) refreshHome();
     if ($('#scd-member-card-wrap')) $('#scd-member-card-wrap').innerHTML = memberCard();
   }
@@ -563,6 +580,7 @@
       if (tools) { const profile = node('button', 'icon-pill'); profile.type = 'button'; profile.textContent = 'Cá nhân'; profile.onclick = openProfile; tools.append(profile); }
     }
     window.addEventListener('scd-offline-updated', e => { if (isHome) { refreshHome(); if (e.detail?.cached) mountCompanion('Đã cất truyện offline, mình cùng đọc nhé!'); } });
+    window.addEventListener('scd-catalog-synced', () => { if (isHome) refreshHome(); if ($('#scd-member-card-wrap')) $('#scd-member-card-wrap').innerHTML = memberCard(); });
     window.addEventListener('scd-wallet-updated', e => { walletSnapshot(e.detail); if ($('#scd-member-card-wrap')) $('#scd-member-card-wrap').innerHTML = memberCard(); });
     window.addEventListener('storage', e => {
       if (e.key === pinKey) {

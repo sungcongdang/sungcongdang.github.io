@@ -348,7 +348,47 @@
     return false;
   }
 
+  const FULL_OFFLINE_PACK_KEY = 'scd_offline_full_pack_v1';
+
+  async function autoTopUpOfflinePack() {
+    try {
+      const map = await syncCachedStoriesFromStorage();
+      const cachedCount = Object.keys(map).length;
+      const hasFullPack = localStorage.getItem(FULL_OFFLINE_PACK_KEY) === '1' || cachedCount >= 25;
+      if (!hasFullPack || !navigator.onLine) return;
+      if (localStorage.getItem(FULL_OFFLINE_PACK_KEY) !== '1') {
+        localStorage.setItem(FULL_OFFLINE_PACK_KEY, '1');
+      }
+      let stories = (window.SCD_CATALOG && Array.isArray(window.SCD_CATALOG.stories)) ? window.SCD_CATALOG.stories : [];
+      if (!stories.length) {
+        const r = await fetch('data/catalog.json?_t=' + Date.now(), { cache: 'no-store' });
+        if (r && r.ok) {
+          const j = await r.json();
+          stories = j.stories || [];
+        }
+      }
+      const nowMs = Date.now();
+      const missingAired = stories.filter((s) => {
+        if (!s || !s.hasLocal) return false;
+        if (s.airAt && !isNaN(Date.parse(s.airAt)) && nowMs < Date.parse(s.airAt)) return false;
+        return !map[s.slug];
+      });
+      if (!missingAired.length) return;
+      let added = 0;
+      for (const st of missingAired) {
+        const ok = await downloadStoryOffline(st.slug, st.cover);
+        if (ok) added++;
+      }
+      if (added > 0) {
+        await syncCachedStoriesFromStorage();
+        window.dispatchEvent(new CustomEvent('scd-offline-updated', { detail: { autoTopUp: added } }));
+        showToast(`🌸 Đã tự động đồng bộ thêm ${added} bộ truyện mới vào Tủ Offline!`);
+      }
+    } catch (e) {}
+  }
+
   async function downloadAllStoriesOffline(onProgress) {
+    try { localStorage.setItem(FULL_OFFLINE_PACK_KEY, '1'); } catch (e) {}
     const cat = window.SCD_CATALOG;
     let stories = (cat && Array.isArray(cat.stories)) ? cat.stories : [];
     if (!stories.length) {
@@ -597,7 +637,10 @@
               }
             });
           });
-          syncCachedStoriesFromStorage();
+          syncCachedStoriesFromStorage().then(() => {
+            window.dispatchEvent(new CustomEvent('scd-offline-updated', { detail: { initSync: true } }));
+            autoTopUpOfflinePack();
+          });
           // Check for new story/app updates whenever app comes to foreground
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
