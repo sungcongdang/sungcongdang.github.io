@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <script>
     (function () {
-      var APP_BUILD = 'v20261225d';
+      var APP_BUILD = 'v20261225e';
       try {
         var prev = localStorage.getItem('scd_app_build_ver');
         if ('serviceWorker' in navigator) {
@@ -44,17 +44,17 @@
       } catch (e) {}
     })();
   </script>
-  <script src="assets/pwa.js?v=v20261225d" defer></script>
+  <script src="assets/pwa.js?v=v20261225e" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Comfortaa:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css?v=6">
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=v20261225d">
-  <script src="assets/app-exclusive.js?v=v20261225d"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=v20261225e">
+  <script src="assets/app-exclusive.js?v=v20261225e"></script>
   <link rel="stylesheet" href="assets/work-stealth.css?v=2027tet1">
-  <script src="assets/work-stealth.js?v=v20261225d"></script>
+  <script src="assets/work-stealth.js?v=v20261225e"></script>
 </head>
 <body class="theme-cream">
   <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
@@ -443,26 +443,49 @@
         return null;
       }
 
+      function loadStoryFromJsonFallback(slug) {
+        return fetch(`data/stories/${encodeURIComponent(slug)}.json?_t=` + Date.now(), { cache: 'no-store' })
+          .then(r => { if (!r.ok) throw new Error('404'); return r.json(); })
+          .then(data => {
+            if (!data || typeof data !== 'object' || !Array.isArray(data.chapters)) {
+              throw new Error('Invalid story JSON');
+            }
+            window.SCD_STORIES = (window.SCD_STORIES && typeof window.SCD_STORIES === 'object' && !Array.isArray(window.SCD_STORIES.chapters)) ? window.SCD_STORIES : {};
+            window.SCD_STORIES[slug] = data;
+            return data;
+          });
+      }
+
       function loadStoryScript(slug) {
         return new Promise((resolve, reject) => {
-          if (window.SCD_STORIES && window.SCD_STORIES[slug]) {
+          if (window.SCD_STORIES && window.SCD_STORIES[slug] && Array.isArray(window.SCD_STORIES[slug].chapters)) {
             resolve(window.SCD_STORIES[slug]);
             return;
           }
+          // Self-heal if an older cached bundle accidentally assigned the story object directly onto window.SCD_STORIES
+          if (window.SCD_STORIES && window.SCD_STORIES.slug === slug && Array.isArray(window.SCD_STORIES.chapters)) {
+            const recovered = window.SCD_STORIES;
+            window.SCD_STORIES = {};
+            window.SCD_STORIES[slug] = recovered;
+            resolve(recovered);
+            return;
+          }
           const s = document.createElement('script');
-          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=v20261225d`;
+          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=v20261225e`;
           s.onload = () => {
-            if (window.SCD_STORIES && window.SCD_STORIES[slug]) {
+            if (window.SCD_STORIES && window.SCD_STORIES[slug] && Array.isArray(window.SCD_STORIES[slug].chapters)) {
               resolve(window.SCD_STORIES[slug]);
+            } else if (window.SCD_STORIES && window.SCD_STORIES.slug === slug && Array.isArray(window.SCD_STORIES.chapters)) {
+              const recovered = window.SCD_STORIES;
+              window.SCD_STORIES = {};
+              window.SCD_STORIES[slug] = recovered;
+              resolve(recovered);
             } else {
-              reject(new Error('Story payload missing'));
+              loadStoryFromJsonFallback(slug).then(resolve).catch(reject);
             }
           };
           s.onerror = () => {
-            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=v20261225d`, { cache: 'no-store' })
-              .then(r => { if (!r.ok) throw new Error('404'); return r.json(); })
-              .then(resolve)
-              .catch(reject);
+            loadStoryFromJsonFallback(slug).then(resolve).catch(reject);
           };
           document.body.appendChild(s);
         });

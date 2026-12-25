@@ -3,7 +3,7 @@
    - Offline App Shell + Offline Story Reader + Auto-Update Catalog
    ========================================================================= */
 
-const CACHE_VERSION = 'scd-pwa-tet2027-v202612251632';
+const CACHE_VERSION = 'scd-pwa-tet2027-v20261225e';
 const SW_VERSION = CACHE_VERSION;
 const SHELL_CACHE = `${SW_VERSION}-shell`;
 const STORY_CACHE = 'scd-stories-offline-v1';
@@ -114,6 +114,15 @@ self.addEventListener('activate', (event) => {
           './data/stories/ban-ve-to-chat-nghe-nghiep-cua-mot-ke-lam-nen.json'
         ];
         await Promise.allSettled(futureCleanup.map(rel => storyCache.delete(stripQuery(new URL(rel, self.location.origin)))));
+        // Always evict/refresh anh-trang-huong-ve-toi & bo-toi-cuop-nguoi-dan-ong-cua-toi in STORY_CACHE so no device keeps the broken SCD_STORIES prefix!
+        for (const mustFix of ['./data/stories/anh-trang-huong-ve-toi.js', './data/stories/anh-trang-huong-ve-toi.json']) {
+          try {
+            const abs = new URL(mustFix, self.location.origin);
+            const clean = stripQuery(abs);
+            const res = await fetch(new Request(abs.href, { cache: 'reload' }));
+            if (res && res.ok) await storyCache.put(clean, res);
+          } catch (_) {}
+        }
         await Promise.allSettled(airedRefresh.map(async (rel) => {
           const abs = new URL(rel, self.location.origin);
           const clean = stripQuery(abs);
