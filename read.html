@@ -13,7 +13,7 @@
   <link rel="icon" href="assets/icons/favicon-64.png" type="image/png">
   <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
-  <script src="assets/pwa.js?v=20261225b" defer></script>
+  <script src="assets/pwa.js?v=v202612251426" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Comfortaa:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -21,9 +21,9 @@
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
   <link rel="stylesheet" href="assets/app-exclusive.css?v=20261225b">
-  <script src="assets/app-exclusive.js?v=20261225b"></script>
+  <script src="assets/app-exclusive.js?v=v202612251426"></script>
   <link rel="stylesheet" href="assets/work-stealth.css?v=2027tet1">
-  <script src="assets/work-stealth.js?v=2027tet1"></script>
+  <script src="assets/work-stealth.js?v=v202612251426"></script>
 </head>
 <body class="theme-cream">
   <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
@@ -205,7 +205,7 @@
 
   <script src="assets/views.js?v=5"></script>
   <script type="module" src="assets/comments.js?v=6"></script>
-  <script type="module" src="assets/coins.js?v=20261223c"></script>
+  <script type="module" src="assets/coins.js?v=v202612251426"></script>
   <script>
     (function () {
       const PREF_KEY = 'scd_reader_prefs';
@@ -419,7 +419,7 @@
             return;
           }
           const s = document.createElement('script');
-          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=20261225b`;
+          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=v202612251426`;
           s.onload = () => {
             if (window.SCD_STORIES && window.SCD_STORIES[slug]) {
               resolve(window.SCD_STORIES[slug]);
@@ -428,7 +428,7 @@
             }
           };
           s.onerror = () => {
-            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=20261225b`)
+            fetch(`data/stories/${encodeURIComponent(slug)}.json?v=v202612251426`)
               .then(r => { if (!r.ok) throw new Error('404'); return r.json(); })
               .then(resolve)
               .catch(reject);

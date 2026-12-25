@@ -13,7 +13,7 @@
   <link rel="icon" href="assets/icons/favicon-64.png" type="image/png">
   <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
-  <script src="assets/pwa.js?v=20261225b" defer></script>
+  <script src="assets/pwa.js?v=v202612251426" defer></script>
   <meta name="description" content="Thư viện đọc truyện đam mỹ Chủ Công – Thụ Sủng Công – Công Khống không quảng cáo của Công Khống Đảng – Sủng Công Đảng.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
   <link rel="stylesheet" href="assets/app-exclusive.css?v=20261225b">
-  <script src="assets/app-exclusive.js?v=20261225b"></script>
+  <script src="assets/app-exclusive.js?v=v202612251426"></script>
 </head>
 <body>
   <div class="wrap">
@@ -247,7 +247,7 @@
   </div>
 
   <script src="assets/views.js?v=5"></script>
-  <script src="data/catalog.js?v=20261225b"></script>
+  <script src="data/catalog.js?v=v202612251426"></script>
   <script>
     (function () {
       const POPULAR_TAGS = [
@@ -836,7 +836,7 @@
       if (window.SCD_CATALOG) {
         init(window.SCD_CATALOG);
         // Silent background live-sync for installed PWA / mobile WebView so newly aired stories always appear immediately without reinstalling!
-        fetch('data/catalog.json?_t=' + Date.now(), { cache: 'no-store' })
+        fetch('data/catalog.js?v=v202612251426' + Date.now(), { cache: 'no-store' })
           .then(r => r.ok ? r.json() : null)
           .then(fresh => {
             if (fresh && Array.isArray(fresh.stories) && (
@@ -850,7 +850,7 @@
           })
           .catch(() => {});
       } else {
-        fetch('data/catalog.json?_t=' + Date.now(), { cache: 'no-store' })
+        fetch('data/catalog.js?v=v202612251426' + Date.now(), { cache: 'no-store' })
           .then(r => r.json())
           .then(init)
           .catch(() => {
