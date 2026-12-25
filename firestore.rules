@@ -1,35 +1,104 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model – Công Khống Đảng – Sủng Công Đảng (sungcongdang.github.io)
+// Assumed Data Model – Công Khống Đảng – Sủng Công Đảng (sung-cong-dang-web)
 // ===============================================================
 //
-// Owner Identity:
-//   - Verified Google accounts (email_verified == true):
+// Unified Cloud Firestore Security Rules for project `sung-cong-dang-web`:
+//   1. `sungcongdang.github.io` (`SungCongDang_Web` reader community, coins/3D game,
+//      owner analytics, and internal Rec-Truyen database)
+//   2. `quat-lua-studio` (`/workspaces/{workspaceId}` secret-key-scoped editorial
+//      sync & `/blocks/{blockId}`, `/custom_quotes/{quoteId}` subcollections)
+//
+// NOTE ON CEL STRING LENGTHS (`string.size()`):
+//   In Firestore Security Rules (CEL), `str.size()` returns UTF-8 BYTE length,
+//   NOT JavaScript UTF-16 code unit length. Vietnamese accented characters take
+//   2–3 UTF-8 bytes each and emojis/ZWJ sequences take 4+ bytes, so all string
+//   bounds are sized to accommodate full UTF-8 byte lengths (e.g. 4x JS char cap)
+//   while still enforcing strict DoS / resource-exhaustion bounds.
+//
+// Owner Identity (`isOwner()` — 0-arg admin owner check):
+//   - Verified Google accounts (`email_verified == true`):
 //       * anhnv.131013@gmail.com
 //       * anh.ntv@gmail.com
 //       * rockefeller1310@gmail.com
-//   - Trusted Rec-Truyen Collaborator (rec_* collections ONLY):
-//       * phamduynhadoan@gmail.com (plus dynamic whitelist in /rec_config/access.allowedEmails)
-//   - Readers browse, react, like, and comment without signing in (zero PII stored).
+//
+// Trusted Rec-Truyen Collaborators (`isRecMember()` — `rec_*` collections ONLY):
+//   - Verified Google accounts (`email_verified == true`):
+//       * All owners above
+//       * phamduynhadoan@gmail.com
+//       * Plus dynamic whitelist in `/rec_config/access.allowedEmails`
 //
 // Collection: /comments/{commentId}
+//   - Public chapter/story/paragraph comments & reviews (zero PII stored).
+//   - Fields (all 10 required, strict schema):
+//       * storySlug: string (1..120 bytes, matches `^[a-z0-9-]+$`)
+//       * chapterId: int (0..5000)
+//       * chapterTitle: string (0..640 bytes)
+//       * parentId: string (0..128 bytes)
+//       * authorName: string (1..160 bytes)
+//       * avatar: string (1..64 bytes)
+//       * content: string (1..6000 bytes)
+//       * isOwner: bool (`true` allowed ONLY when `isOwner()`)
+//       * likes: int (0..1000000000; 0 on create, +1 atomic public like update)
+//       * createdAt: timestamp (`== request.time` on create, immutable on update)
+//
 // Collection: /reactions/{targetKey}
+//   - Document ID: `{storySlug}__{chapterId}` (3..140 bytes, matches `^[a-z0-9-]+__[0-9]+$`)
+//   - Fields (1..5 keys from `['heart', 'flutter', 'fire', 'cry', 'laugh']`, int 1..1000000000):
+//       * Create initializes a single reaction key to 1.
+//       * Update atomically increments a single reaction key by +1.
+//
 // Collection: /users/{userId}
-// Collection: /owner_analytics/{docId}  (STRICT OWNER-ONLY READ & WRITE — Private Growth Dashboard)
-// Collection: /rec_config/{docId}       (PRIVATE REC-TRUYEN CONFIG: 'keys' writable by RecMembers, 'access' & others owner-only)
-//   - /rec_config/keys: map of API keys & model settings (<= 15 fields, string/bool/int/timestamp/map)
-//   - /rec_config/access: { allowedEmails: list<string> (<= 50), updatedAt/updatedBy optional }
-// Collection: /rec_stories/{storyId}    (PRIVATE REC-TRUYEN DATABASE & SCAN REPORTS — RecMembers read/write)
-//   - Fields (<= 35 keys): title_cn, norm_title_cn, title_vi, author_cn, norm_author_cn, author_vi,
-//     platform, source_url, perspective, seme_name, uke_name, cp_roles, love_ratio, gongkong_score,
-//     status_text, tags, summary, audit_proof, query_note, is_picked, picked_by, is_blacklisted,
-//     blacklist_reason, scan_verdict, scan_report_json (up to ~250KB string or map), scanned_at,
-//     added_by, created_at, updated_at, etc.
+//   - Private per-user reader wallet & 3D Sủng Công room profile (`isSelf(userId) || isOwner()`).
+//   - Fields (all 8 required, strict schema, zero email/phone PII stored):
+//       * readerName: string (1..160 bytes, UTF-8 safe for 40 Vietnamese chars)
+//       * congName: string (1..160 bytes, UTF-8 safe for 40 Vietnamese chars)
+//       * congType: string in `['tra-cong', 'my-cong', 'ma-mi', 'phe-vat', 'vuong-gia', 'nhuoc-cong']`
+//       * coins: int (0..1000000; 20 on regular create)
+//       * affection: int (0..1000000; 0 on regular create)
+//       * claimedChapters: list (max 2000 items)
+//       * giftsCount: int (0..100000; 0 on regular create)
+//       * updatedAt: timestamp (`== request.time`)
+//
+// Collection: /owner_analytics/{docId}
+//   - STRICT OWNER-ONLY READ & WRITE (`isOwner()`) — Private Growth Dashboard.
+//
+// Collection: /rec_config/{docId}
+//   - `/rec_config/keys`: shared API keys & model settings (1..15 allowed fields; RecMembers read/write).
+//   - `/rec_config/access`: `{ allowedEmails: list<string> (<= 50), updatedAt/updatedBy }` (Owners write, RecMembers read).
+//
+// Collection: /rec_stories/{storyId}
+//   - Private Rec-Truyen database & full-TXT landmine scan reports (RecMembers read/write).
+//   - Strict field allowlist (<= 35 keys) with UTF-8 safe bounds (`summary` <= 60000,
+//     `audit_proof` <= 90000, `query_note` <= 30000, `scan_report_json` <= 500000 bytes or map <= 60 keys).
+//
+// Collection: /workspaces/{workspaceId} (Quạt Lửa Studio sync)
+//   - Capability-scoped by unguessable `workspaceId` (6..64 bytes, `^[a-zA-Z0-9_-]{6,64}$`).
+//   - Root listing is strictly DENIED (`allow list: if false`) to prevent key enumeration.
+//   - Fields (non-empty map, strict allowlist):
+//       * updatedAt: timestamp or number (0..9999999999999)
+//       * deviceLabel: string (0..240 bytes)
+//       * activeChapter: string (0..120 bytes) or int (0..1000)
+//       * favorites: list of strings (<= 500 items)
+//       * customVaultItems: list (<= 200 items)
+//       * chapterStatuses: map (<= 50 keys)
+//       * notes: string (0..100000 bytes) or map (<= 100 keys)
+//   - Subcollection `/blocks/{blockId}` (`blockId` 1..80 bytes `^[a-zA-Z0-9_.:-]{1,80}$`):
+//       * content (0..200000 bytes), status (`keep|needs_edit|editing|done`),
+//         authorNote (0..40000 bytes), pinnedQuoteId (0..200 bytes), updatedAt, updatedBy (0..160 bytes).
+//   - Subcollection `/custom_quotes/{quoteId}` (`quoteId` 1..80 bytes `^[a-zA-Z0-9_.:-]{1,80}$`):
+//       * text (required, 1..100000 bytes), category (0..120 bytes), source (0..600 bytes),
+//         author (0..400 bytes), tags (list <= 15 strings, each 1..120 bytes),
+//         createdAt (immutable once set), updatedAt.
 // ===============================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ===============================================================
+    // Common Authentication & Schema Helper Functions
+    // ===============================================================
 
     function isAuthenticated() {
       return request.auth != null;
@@ -37,6 +106,17 @@ service cloud.firestore {
 
     function isSelf(userId) {
       return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+             (isAuthenticated() && request.resource.data.uid == request.auth.uid);
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             (!('uid' in resource.data)) ||
+             request.resource.data.uid == resource.data.uid;
     }
 
     function isOwner() {
@@ -83,16 +163,29 @@ service cloud.firestore {
       return request.resource.data.keys().hasOnly(fields);
     }
 
-    function validStringLength(data, field, minLen, maxLen) {
-      return data[field] is string &&
-             data[field].size() >= minLen &&
-             data[field].size() <= maxLen;
+    function isNonEmptyMap(data) {
+      return data is map && data.keys().size() >= 1;
     }
 
-    function isOptionalStringMax(data, field, maxLen) {
+    // Note: `size()` on strings in CEL checks UTF-8 byte count
+    function validStringLength(data, field, minBytes, maxBytes) {
+      return (field in data) &&
+             data[field] is string &&
+             data[field].size() >= minBytes &&
+             data[field].size() <= maxBytes;
+    }
+
+    function isOptionalStringMax(data, field, maxBytes) {
       return !(field in data) ||
              data[field] == null ||
-             (data[field] is string && data[field].size() <= maxLen);
+             (data[field] is string && data[field].size() <= maxBytes);
+    }
+
+    function isValidOptionalString(data, field, minBytes, maxBytes) {
+      return !(field in data) ||
+             (data[field] is string &&
+              data[field].size() >= minBytes &&
+              data[field].size() <= maxBytes);
     }
 
     function isOptionalBool(data, field) {
@@ -101,21 +194,38 @@ service cloud.firestore {
              (data[field] is bool);
     }
 
-    function isOptionalNumberOrString(data, field, maxStrLen) {
+    function isOptionalNumberOrString(data, field, maxStrBytes) {
       return !(field in data) ||
              data[field] == null ||
              ((data[field] is int || data[field] is float) &&
               data[field] >= -1000000 &&
               data[field] <= 1000000000) ||
-             (data[field] is string && data[field].size() <= maxStrLen);
+             (data[field] is string && data[field].size() <= maxStrBytes);
     }
 
     function isOptionalTimestampOrDateStr(data, field) {
       return !(field in data) ||
              data[field] == null ||
              (data[field] is timestamp) ||
-             (data[field] is int && data[field] >= 0) ||
-             (data[field] is string && data[field].size() <= 80);
+             (data[field] is int && data[field] >= 0 && data[field] <= 9999999999999) ||
+             (data[field] is string && data[field].size() <= 120);
+    }
+
+    function isValidTimeValue(val) {
+      return val is timestamp ||
+             (val is number && val >= 0 && val <= 9999999999999);
+    }
+
+    function isValidOptionalTime(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidTimeValue(data[field]);
+    }
+
+    function isImmutableIfPresent(field) {
+      return !(field in resource.data) ||
+             ((field in request.resource.data) &&
+              request.resource.data[field] == resource.data[field]);
     }
 
     // ===============================================================
@@ -141,16 +251,16 @@ service cloud.firestore {
       let allowed = CommentAllowedFields();
       return hasRequiredFields(allowed) &&
              hasOnlyAllowedFields(allowed) &&
-             validStringLength(data, 'storySlug', 1, 80) &&
+             validStringLength(data, 'storySlug', 1, 120) &&
              data.storySlug.matches('^[a-z0-9-]+$') &&
              data.chapterId is int &&
              data.chapterId >= 0 &&
-             data.chapterId <= 2000 &&
-             validStringLength(data, 'chapterTitle', 0, 160) &&
-             validStringLength(data, 'parentId', 0, 64) &&
-             validStringLength(data, 'authorName', 1, 40) &&
-             validStringLength(data, 'avatar', 1, 16) &&
-             validStringLength(data, 'content', 1, 1500) &&
+             data.chapterId <= 5000 &&
+             validStringLength(data, 'chapterTitle', 0, 640) &&
+             validStringLength(data, 'parentId', 0, 128) &&
+             validStringLength(data, 'authorName', 1, 160) &&
+             validStringLength(data, 'avatar', 1, 64) &&
+             validStringLength(data, 'content', 1, 6000) &&
              data.isOwner is bool &&
              data.likes is int &&
              data.likes >= 0 &&
@@ -190,7 +300,7 @@ service cloud.firestore {
     function isValidReactionTargetKey(targetKey) {
       return targetKey is string &&
              targetKey.size() >= 3 &&
-             targetKey.size() <= 96 &&
+             targetKey.size() <= 140 &&
              targetKey.matches('^[a-z0-9-]+__[0-9]+$');
     }
 
@@ -277,12 +387,24 @@ service cloud.firestore {
       ];
     }
 
+    function isValidClaimedChaptersList(listVal) {
+      return listVal is list &&
+             listVal.size() <= 2000 &&
+             (listVal.size() == 0 ||
+              (listVal[0] is string &&
+               listVal[0].size() >= 1 &&
+               listVal[0].size() <= 200 &&
+               listVal[listVal.size() - 1] is string &&
+               listVal[listVal.size() - 1].size() >= 1 &&
+               listVal[listVal.size() - 1].size() <= 200));
+    }
+
     function isValidUserProfile(data) {
       let allowed = UserAllowedFields();
       return hasRequiredFields(allowed) &&
              hasOnlyAllowedFields(allowed) &&
-             validStringLength(data, 'readerName', 1, 40) &&
-             validStringLength(data, 'congName', 1, 40) &&
+             validStringLength(data, 'readerName', 1, 160) &&
+             validStringLength(data, 'congName', 1, 160) &&
              data.congType is string &&
              data.congType in ValidCongTypes() &&
              data.coins is int &&
@@ -291,8 +413,7 @@ service cloud.firestore {
              data.affection is int &&
              data.affection >= 0 &&
              data.affection <= 1000000 &&
-             data.claimedChapters is list &&
-             data.claimedChapters.size() <= 2000 &&
+             isValidClaimedChaptersList(data.claimedChapters) &&
              data.giftsCount is int &&
              data.giftsCount >= 0 &&
              data.giftsCount <= 100000 &&
@@ -303,9 +424,10 @@ service cloud.firestore {
     function isValidUserProfileCreate() {
       let data = request.resource.data;
       return isValidUserProfile(data) &&
-             data.coins == 20 &&
-             data.affection == 0 &&
-             data.giftsCount == 0;
+             (isOwner() ||
+              (data.coins == 20 &&
+               data.affection == 0 &&
+               data.giftsCount == 0));
     }
 
     function isValidGiftPurchase(oldCoins, newCoins, oldAff, newAff) {
@@ -331,12 +453,9 @@ service cloud.firestore {
                data.coins == old.coins
              ) ||
              (
-               (data.coins == old.coins + 3 || data.coins == old.coins + 10) &&
-               data.claimedChapters.size() >= 1 &&
-               data.claimedChapters != old.claimedChapters
-             ) ||
-             (
-               data.coins == old.coins + 100 &&
+               (data.coins == old.coins + 3 ||
+                data.coins == old.coins + 10 ||
+                data.coins == old.coins + 100) &&
                data.claimedChapters.size() >= 1 &&
                data.claimedChapters != old.claimedChapters
              );
@@ -373,74 +492,277 @@ service cloud.firestore {
     // Domain Validators: /rec_config/{docId} & /rec_stories/{storyId}
     // ===============================================================
 
+    function RecKeysAllowedFields() {
+      return [
+        'geminiKey',
+        'geminiApiKey',
+        'openrouterKey',
+        'openRouterKey',
+        'openrouterApiKey',
+        'deepseekKey',
+        'geminiModel',
+        'openrouterModel',
+        'scanModel',
+        'updatedBy',
+        'updated_by',
+        'updatedAt',
+        'updated_at'
+      ];
+    }
+
     function isValidRecKeysDoc(data) {
-      return data.keys().size() >= 1 &&
+      return isNonEmptyMap(data) &&
              data.keys().size() <= 15 &&
+             hasOnlyAllowedFields(RecKeysAllowedFields()) &&
              isOptionalStringMax(data, 'geminiKey', 500) &&
              isOptionalStringMax(data, 'geminiApiKey', 500) &&
              isOptionalStringMax(data, 'openrouterKey', 500) &&
              isOptionalStringMax(data, 'openRouterKey', 500) &&
              isOptionalStringMax(data, 'openrouterApiKey', 500) &&
              isOptionalStringMax(data, 'deepseekKey', 500) &&
-             isOptionalStringMax(data, 'geminiModel', 120) &&
-             isOptionalStringMax(data, 'openrouterModel', 120) &&
-             isOptionalStringMax(data, 'scanModel', 120) &&
-             isOptionalStringMax(data, 'updatedBy', 160) &&
-             isOptionalStringMax(data, 'updated_by', 160) &&
+             isOptionalStringMax(data, 'geminiModel', 160) &&
+             isOptionalStringMax(data, 'openrouterModel', 160) &&
+             isOptionalStringMax(data, 'scanModel', 160) &&
+             isOptionalStringMax(data, 'updatedBy', 200) &&
+             isOptionalStringMax(data, 'updated_by', 200) &&
              isOptionalTimestampOrDateStr(data, 'updatedAt') &&
              isOptionalTimestampOrDateStr(data, 'updated_at');
+    }
+
+    function RecAccessAllowedFields() {
+      return [
+        'allowedEmails',
+        'updatedBy',
+        'updated_by',
+        'updatedAt',
+        'updated_at'
+      ];
+    }
+
+    function isValidRecAccessEmails(listVal) {
+      return listVal is list &&
+             listVal.size() <= 50 &&
+             (listVal.size() == 0 ||
+              (listVal[0] is string &&
+               listVal[0].size() >= 3 &&
+               listVal[0].size() <= 200 &&
+               listVal[listVal.size() - 1] is string &&
+               listVal[listVal.size() - 1].size() >= 3 &&
+               listVal[listVal.size() - 1].size() <= 200));
     }
 
     function isValidRecAccessDoc(data) {
-      return data.keys().size() >= 1 &&
+      return isNonEmptyMap(data) &&
              data.keys().size() <= 10 &&
-             (!('allowedEmails' in data) ||
-              (data.allowedEmails is list && data.allowedEmails.size() <= 50)) &&
-             isOptionalStringMax(data, 'updatedBy', 160) &&
-             isOptionalStringMax(data, 'updated_by', 160) &&
+             hasOnlyAllowedFields(RecAccessAllowedFields()) &&
+             (!('allowedEmails' in data) || isValidRecAccessEmails(data.allowedEmails)) &&
+             isOptionalStringMax(data, 'updatedBy', 200) &&
+             isOptionalStringMax(data, 'updated_by', 200) &&
              isOptionalTimestampOrDateStr(data, 'updatedAt') &&
              isOptionalTimestampOrDateStr(data, 'updated_at');
     }
 
+    function RecStoryAllowedFields() {
+      return [
+        'title_cn',
+        'norm_title_cn',
+        'title_vi',
+        'author_cn',
+        'norm_author_cn',
+        'author_vi',
+        'platform',
+        'source_url',
+        'perspective',
+        'seme_name',
+        'uke_name',
+        'cp_roles',
+        'love_ratio',
+        'gongkong_score',
+        'status_text',
+        'finish_year',
+        'tags',
+        'summary',
+        'audit_proof',
+        'query_note',
+        'is_picked',
+        'picked_by',
+        'is_blacklisted',
+        'blacklist_reason',
+        'scan_verdict',
+        'scan_report_json',
+        'scanned_at',
+        'added_by',
+        'created_at',
+        'updated_at'
+      ];
+    }
+
     function isValidRecStoryDoc(data) {
-      return data.keys().size() >= 1 &&
+      return isNonEmptyMap(data) &&
              data.keys().size() <= 35 &&
-             isOptionalStringMax(data, 'title_cn', 500) &&
-             isOptionalStringMax(data, 'norm_title_cn', 500) &&
-             isOptionalStringMax(data, 'title_vi', 500) &&
-             isOptionalStringMax(data, 'author_cn', 300) &&
-             isOptionalStringMax(data, 'norm_author_cn', 300) &&
-             isOptionalStringMax(data, 'author_vi', 300) &&
-             isOptionalStringMax(data, 'platform', 120) &&
-             isOptionalStringMax(data, 'source_url', 2000) &&
-             isOptionalStringMax(data, 'perspective', 120) &&
-             isOptionalStringMax(data, 'seme_name', 300) &&
-             isOptionalStringMax(data, 'uke_name', 300) &&
-             isOptionalStringMax(data, 'cp_roles', 600) &&
-             isOptionalStringMax(data, 'love_ratio', 300) &&
-             isOptionalNumberOrString(data, 'gongkong_score', 120) &&
-             isOptionalStringMax(data, 'status_text', 300) &&
-             isOptionalStringMax(data, 'finish_year', 80) &&
+             hasOnlyAllowedFields(RecStoryAllowedFields()) &&
+             isOptionalStringMax(data, 'title_cn', 800) &&
+             isOptionalStringMax(data, 'norm_title_cn', 800) &&
+             isOptionalStringMax(data, 'title_vi', 800) &&
+             isOptionalStringMax(data, 'author_cn', 500) &&
+             isOptionalStringMax(data, 'norm_author_cn', 500) &&
+             isOptionalStringMax(data, 'author_vi', 500) &&
+             isOptionalStringMax(data, 'platform', 200) &&
+             isOptionalStringMax(data, 'source_url', 2048) &&
+             isOptionalStringMax(data, 'perspective', 240) &&
+             isOptionalStringMax(data, 'seme_name', 600) &&
+             isOptionalStringMax(data, 'uke_name', 600) &&
+             isOptionalStringMax(data, 'cp_roles', 1200) &&
+             isOptionalStringMax(data, 'love_ratio', 400) &&
+             isOptionalNumberOrString(data, 'gongkong_score', 200) &&
+             isOptionalStringMax(data, 'status_text', 400) &&
+             isOptionalStringMax(data, 'finish_year', 120) &&
              (!('tags' in data) ||
               data.tags == null ||
               (data.tags is list && data.tags.size() <= 80) ||
-              (data.tags is string && data.tags.size() <= 2000)) &&
-             isOptionalStringMax(data, 'summary', 20000) &&
-             isOptionalStringMax(data, 'audit_proof', 30000) &&
-             isOptionalStringMax(data, 'query_note', 10000) &&
+              (data.tags is string && data.tags.size() <= 4000)) &&
+             isOptionalStringMax(data, 'summary', 60000) &&
+             isOptionalStringMax(data, 'audit_proof', 90000) &&
+             isOptionalStringMax(data, 'query_note', 30000) &&
              isOptionalBool(data, 'is_picked') &&
-             isOptionalStringMax(data, 'picked_by', 200) &&
+             isOptionalStringMax(data, 'picked_by', 240) &&
              isOptionalBool(data, 'is_blacklisted') &&
-             isOptionalStringMax(data, 'blacklist_reason', 5000) &&
-             isOptionalStringMax(data, 'scan_verdict', 300) &&
+             isOptionalStringMax(data, 'blacklist_reason', 10000) &&
+             isOptionalStringMax(data, 'scan_verdict', 400) &&
              (!('scan_report_json' in data) ||
               data.scan_report_json == null ||
-              (data.scan_report_json is string && data.scan_report_json.size() <= 300000) ||
+              (data.scan_report_json is string && data.scan_report_json.size() <= 500000) ||
               (data.scan_report_json is map && data.scan_report_json.keys().size() <= 60)) &&
              isOptionalTimestampOrDateStr(data, 'scanned_at') &&
-             isOptionalStringMax(data, 'added_by', 200) &&
+             isOptionalStringMax(data, 'added_by', 240) &&
              isOptionalTimestampOrDateStr(data, 'created_at') &&
              isOptionalTimestampOrDateStr(data, 'updated_at');
+    }
+
+    // ===============================================================
+    // Domain Validators: /workspaces/{workspaceId} (Quạt Lửa Studio)
+    // ===============================================================
+
+    function isValidWorkspaceId(workspaceId) {
+      return workspaceId is string &&
+             workspaceId.size() >= 6 &&
+             workspaceId.size() <= 64 &&
+             workspaceId.matches('^[a-zA-Z0-9_-]{6,64}$');
+    }
+
+    function isValidSubdocId(docId) {
+      return docId is string &&
+             docId.size() >= 1 &&
+             docId.size() <= 80 &&
+             docId.matches('^[a-zA-Z0-9_.:-]{1,80}$');
+    }
+
+    function isValidTagItem(listVal, idx) {
+      return listVal.size() <= idx ||
+             (listVal[idx] is string &&
+              listVal[idx].size() >= 1 &&
+              listVal[idx].size() <= 120);
+    }
+
+    function isValidTagsList(listVal) {
+      return listVal is list &&
+             listVal.size() <= 15 &&
+             isValidTagItem(listVal, 0) &&
+             isValidTagItem(listVal, 1) &&
+             isValidTagItem(listVal, 2) &&
+             isValidTagItem(listVal, 3) &&
+             isValidTagItem(listVal, 4) &&
+             isValidTagItem(listVal, 5) &&
+             isValidTagItem(listVal, 6) &&
+             isValidTagItem(listVal, 7) &&
+             isValidTagItem(listVal, 8) &&
+             isValidTagItem(listVal, 9) &&
+             isValidTagItem(listVal, 10) &&
+             isValidTagItem(listVal, 11) &&
+             isValidTagItem(listVal, 12) &&
+             isValidTagItem(listVal, 13) &&
+             isValidTagItem(listVal, 14);
+    }
+
+    function isValidFavoritesList(listVal) {
+      return listVal is list &&
+             listVal.size() <= 500 &&
+             (listVal.size() == 0 ||
+              (listVal[0] is string &&
+               listVal[0].size() >= 1 &&
+               listVal[0].size() <= 160 &&
+               listVal[listVal.size() - 1] is string &&
+               listVal[listVal.size() - 1].size() >= 1 &&
+               listVal[listVal.size() - 1].size() <= 160));
+    }
+
+    function isValidWorkspace(data) {
+      return isNonEmptyMap(data) &&
+             hasOnlyAllowedFields([
+               'updatedAt',
+               'deviceLabel',
+               'activeChapter',
+               'favorites',
+               'customVaultItems',
+               'chapterStatuses',
+               'notes'
+             ]) &&
+             isValidOptionalTime(data, 'updatedAt') &&
+             isValidOptionalString(data, 'deviceLabel', 0, 240) &&
+             (!('activeChapter' in data) ||
+              (data.activeChapter is string && data.activeChapter.size() <= 120) ||
+              (data.activeChapter is int && data.activeChapter >= 0 && data.activeChapter <= 1000)) &&
+             (!('favorites' in data) || isValidFavoritesList(data.favorites)) &&
+             (!('customVaultItems' in data) ||
+              (data.customVaultItems is list && data.customVaultItems.size() <= 200)) &&
+             (!('chapterStatuses' in data) ||
+              (data.chapterStatuses is map && data.chapterStatuses.keys().size() <= 50)) &&
+             (!('notes' in data) ||
+              (data.notes is string && data.notes.size() <= 100000) ||
+              (data.notes is map && data.notes.keys().size() <= 100));
+    }
+
+    function isValidBlock(data) {
+      return isNonEmptyMap(data) &&
+             hasOnlyAllowedFields([
+               'content',
+               'status',
+               'authorNote',
+               'pinnedQuoteId',
+               'updatedAt',
+               'updatedBy'
+             ]) &&
+             isValidOptionalString(data, 'content', 0, 200000) &&
+             (!('status' in data) ||
+              (data.status is string &&
+               data.status in ['keep', 'needs_edit', 'editing', 'done'])) &&
+             isValidOptionalString(data, 'authorNote', 0, 40000) &&
+             isValidOptionalString(data, 'pinnedQuoteId', 0, 200) &&
+             isValidOptionalTime(data, 'updatedAt') &&
+             isValidOptionalString(data, 'updatedBy', 0, 160);
+    }
+
+    function isValidCustomQuote(data) {
+      return isNonEmptyMap(data) &&
+             hasOnlyAllowedFields([
+               'category',
+               'source',
+               'author',
+               'tags',
+               'text',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             ('text' in data) &&
+             data.text is string &&
+             data.text.size() >= 1 &&
+             data.text.size() <= 100000 &&
+             isValidOptionalString(data, 'category', 0, 120) &&
+             isValidOptionalString(data, 'source', 0, 600) &&
+             isValidOptionalString(data, 'author', 0, 400) &&
+             (!('tags' in data) || isValidTagsList(data.tags)) &&
+             isValidOptionalTime(data, 'createdAt') &&
+             isValidOptionalTime(data, 'updatedAt');
     }
 
     // ===============================================================
@@ -478,7 +800,9 @@ service cloud.firestore {
       allow read: if isRecMember();
       allow create, update: if (docId == 'keys' && isRecMember() && isValidRecKeysDoc(request.resource.data)) ||
                                (docId == 'access' && isOwner() && isValidRecAccessDoc(request.resource.data)) ||
-                               (docId != 'keys' && docId != 'access' && isOwner() && request.resource.data.keys().size() <= 20);
+                               (docId != 'keys' && docId != 'access' && isOwner() &&
+                                isNonEmptyMap(request.resource.data) &&
+                                request.resource.data.keys().size() <= 20);
       allow delete: if (docId == 'keys' && isRecMember()) || isOwner();
     }
 
@@ -489,7 +813,41 @@ service cloud.firestore {
       allow delete: if isRecMember();
     }
 
-    // Default deny for all other collections and paths
+    // Secret-key-scoped Quạt Lửa Studio editorial workspaces (shared on `sung-cong-dang-web`)
+    match /workspaces/{workspaceId} {
+      allow get: if isValidWorkspaceId(workspaceId);
+      allow list: if false;
+      allow create, update: if isValidWorkspaceId(workspaceId) &&
+                               isValidWorkspace(request.resource.data);
+      allow delete: if isOwner();
+
+      match /blocks/{blockId} {
+        allow get: if isValidWorkspaceId(workspaceId) &&
+                      isValidSubdocId(blockId);
+        allow list: if isValidWorkspaceId(workspaceId);
+        allow create, update: if isValidWorkspaceId(workspaceId) &&
+                                 isValidSubdocId(blockId) &&
+                                 isValidBlock(request.resource.data);
+        allow delete: if isOwner();
+      }
+
+      match /custom_quotes/{quoteId} {
+        allow get: if isValidWorkspaceId(workspaceId) &&
+                      isValidSubdocId(quoteId);
+        allow list: if isValidWorkspaceId(workspaceId);
+        allow create: if isValidWorkspaceId(workspaceId) &&
+                         isValidSubdocId(quoteId) &&
+                         isValidCustomQuote(request.resource.data);
+        allow update: if isValidWorkspaceId(workspaceId) &&
+                         isValidSubdocId(quoteId) &&
+                         isValidCustomQuote(request.resource.data) &&
+                         isImmutableIfPresent('createdAt');
+        allow delete: if isValidWorkspaceId(workspaceId) &&
+                         isValidSubdocId(quoteId);
+      }
+    }
+
+    // Default deny catch-all for all other collections and paths
     match /{document=**} {
       allow read, write: if false;
     }

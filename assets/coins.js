@@ -31,6 +31,7 @@ setPersistence(auth, browserLocalPersistence).catch(() => {});
 let currentUser = null;
 let currentProfile = null;
 let profileLoading = false;
+let profileSyncError = '';
 let cloudProfileSynced = false;
 let activeSlug = '';
 let activeChId = 0;
@@ -291,9 +292,15 @@ window.addEventListener('scroll', updateScrollProgress, { passive: true });
 window.addEventListener('scd-page-progress', updateScrollProgress);
 window.addEventListener('resize', updateScrollProgress, { passive: true });
 
+function sanitizeReaderName(user) {
+  const raw = (user && (user.displayName || (user.email ? user.email.split('@')[0] : ''))) || '';
+  const cleaned = String(raw).trim().slice(0, 40);
+  return cleaned || 'Độc giả Sủng Công';
+}
+
 function defaultProfile(user) {
   return {
-    readerName: (user && user.displayName ? user.displayName : 'Độc giả Sủng Công').slice(0, 40),
+    readerName: sanitizeReaderName(user),
     congName: 'Công Bảo',
     congType: 'tra-cong',
     coins: 20,
@@ -313,22 +320,34 @@ async function loadOrCreateProfile(user) {
     renderClaimBar();
   } else if (!currentProfile) {
     profileLoading = true;
+    profileSyncError = '';
     renderClaimBar();
   }
 
   let snap = null;
   let lastErr = null;
+  let refreshedToken = false;
   for (let i = 0; i < 3; i++) {
     try {
       snap = await withTimeout(getDoc(ref), i === 0 ? 9000 : 14000);
       break;
     } catch (err) {
       lastErr = err;
+      const code = String((err && err.code) || '');
+      if ((code.includes('permission-denied') || code.includes('unauthenticated')) && auth.currentUser) {
+        if (!refreshedToken) {
+          refreshedToken = true;
+          try { await auth.currentUser.getIdToken(true); } catch (_) {}
+          continue;
+        }
+        break;
+      }
       if (i < 2) await new Promise(r => setTimeout(r, 1400 * (i + 1)));
     }
   }
   if (!snap) {
     profileLoading = false;
+    profileSyncError = (lastErr && (lastErr.code || lastErr.message)) || 'timeout';
     renderClaimBar();
     throw lastErr || new Error('timeout');
   }
@@ -341,6 +360,7 @@ async function loadOrCreateProfile(user) {
     currentProfile = { ...init, claimedChapters: [] };
   }
   profileLoading = false;
+  profileSyncError = '';
   cloudProfileSynced = true;
   saveCachedProfile(currentProfile, user.uid);
   return currentProfile;
@@ -399,9 +419,12 @@ function renderClaimBar() {
 
   if (!currentProfile) {
     const accName = esc(currentUser.displayName || currentUser.email || 'Gmail');
+    const errHint = String(profileSyncError || '').includes('permission-denied')
+      ? '⚠️ Đang làm mới quyền truy cập ví Xu, hãy bấm "🔄 Tải lại ví Xu" nhé.'
+      : '⚠️ Chưa đồng bộ xong ví Xu, hãy bấm "🔄 Tải lại ví Xu" nhé.';
     box.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-        <span>🪙 <strong>${accName}</strong> · ${profileLoading ? '⏳ Đang đồng bộ ví Xu từ đám mây...' : '⚠️ Mạng di động đang chậm nên chưa tải xong ví Xu.'}</span>
+        <span>🪙 <strong>${accName}</strong> · ${profileLoading ? '⏳ Đang đồng bộ ví Xu từ đám mây...' : errHint}</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-read" id="btn-coin-resync" ${profileLoading ? 'disabled' : ''} style="padding:7px 14px;font-size:0.85rem;">${profileLoading ? '⏳ Đang tải ví Xu...' : '🔄 Tải lại ví Xu'}</button>
           <a class="btn-wp-secondary" href="cua-hang-sung-cong.html" style="padding:7px 12px;font-size:0.84rem;">🎁 Phòng Nuôi Công 3D</a>

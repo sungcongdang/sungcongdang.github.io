@@ -13,7 +13,41 @@
   <link rel="icon" href="assets/icons/favicon-64.png" type="image/png">
   <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
-  <script src="assets/pwa.js?v=v20261225c" defer></script>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <script>
+    (function () {
+      var APP_BUILD = 'v20261225f';
+      try {
+        var prev = localStorage.getItem('scd_app_build_ver');
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (r) {
+              r.update().catch(function () {});
+              if (r.waiting) r.waiting.postMessage({ type: 'SKIP_WAITING' });
+            });
+          });
+        }
+        if (prev && prev !== APP_BUILD && 'caches' in window) {
+          caches.keys().then(function (keys) {
+            return Promise.all(keys.filter(function (k) {
+              return k.indexOf('-shell') !== -1 || k.indexOf('-runtime') !== -1;
+            }).map(function (k) { return caches.delete(k); }));
+          }).then(function () {
+            localStorage.setItem('scd_app_build_ver', APP_BUILD);
+            if (!sessionStorage.getItem('scd_reloaded_shop_' + APP_BUILD)) {
+              sessionStorage.setItem('scd_reloaded_shop_' + APP_BUILD, '1');
+              location.reload();
+            }
+          });
+        } else {
+          localStorage.setItem('scd_app_build_ver', APP_BUILD);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="assets/pwa.js?v=v20261225f" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1729,8 +1763,11 @@
           btnAuth.textContent = `⏳ Đang tải ví Xu (${labelAcc})...`;
           greetEl.textContent = `Đã nhận diện tài khoản ${currentUser.email || labelAcc}, đang đồng bộ ví Xu từ đám mây...`;
         } else {
+          const isPermErr = String(authSyncError || '').includes('permission-denied');
           btnAuth.textContent = `🔄 Tải lại ví Xu (${labelAcc})`;
-          greetEl.textContent = `Đã đăng nhập: ${currentUser.email || labelAcc} · Mạng di động đang chậm nên chưa tải xong ví Xu, hãy bấm nút "🔄 Tải lại ví Xu" ở trên nhé!`;
+          greetEl.textContent = isPermErr
+            ? `Đã đăng nhập: ${currentUser.email || labelAcc} · Hệ thống vừa làm mới phiên quyền truy cập ví Xu, hãy bấm nút "🔄 Tải lại ví Xu" ở trên để kích hoạt ngay nhé!`
+            : `Đã đăng nhập: ${currentUser.email || labelAcc} · Chưa đồng bộ xong ví Xu, hãy bấm nút "🔄 Tải lại ví Xu" ở trên để thử lại nhé!`;
         }
         coinsEl.textContent = '...';
         affEl.textContent = '...';
@@ -1881,14 +1918,29 @@
       statusEl.textContent = '📸 Đã tải ảnh Thẻ Chứng Nhận Sủng Công (PNG) về máy!';
     }
 
+    function sanitizeProfileText(raw, fallback) {
+      const cleaned = String(raw || '').trim().slice(0, 40);
+      return cleaned || fallback;
+    }
+
     async function fetchUserSnapWithRetry(ref, attempts = 3) {
       let lastErr = null;
+      let refreshedToken = false;
       for (let i = 0; i < attempts; i++) {
         try {
           const timeoutMs = i === 0 ? 9000 : 14000;
           return await withTimeout(getDoc(ref), timeoutMs);
         } catch (err) {
           lastErr = err;
+          const code = String((err && err.code) || '');
+          if ((code.includes('permission-denied') || code.includes('unauthenticated')) && auth.currentUser) {
+            if (!refreshedToken) {
+              refreshedToken = true;
+              try { await auth.currentUser.getIdToken(true); } catch (_) {}
+              continue;
+            }
+            break;
+          }
           if (i < attempts - 1) {
             await new Promise(r => setTimeout(r, 1400 * (i + 1)));
           }
@@ -1899,10 +1951,11 @@
 
     async function loadOrCreate(user) {
       const ref = doc(db, 'users', user.uid);
+      const safeDefaultName = sanitizeProfileText(user.displayName || (user.email ? user.email.split('@')[0] : ''), 'Độc giả Sủng Công');
       if (isOwner()) {
         // Hydrate immediately from local cache so owner never waits on mobile WebChannel
         profile = mergeOwnerLocalState({
-          readerName: (user.displayName || 'Độc giả Sủng Công').slice(0, 40),
+          readerName: safeDefaultName,
           congName: 'Công Bảo',
           congType: 'tra-cong',
           coins: 999999,
@@ -1945,7 +1998,7 @@
           profile = snap.data();
         } else {
           const initProfile = {
-            readerName: (user.displayName || 'Độc giả Sủng Công').slice(0, 40),
+            readerName: safeDefaultName,
             congName: 'Công Bảo',
             congType: 'tra-cong',
             coins: 20,
@@ -1979,9 +2032,12 @@
         authSyncLoading = false;
         authSyncError = err.code || err.message || 'timeout';
         syncUI();
+        const isPermErr = String(authSyncError).includes('permission-denied');
         statusEl.textContent = profile
-          ? '⚠️ Mạng đang chậm, tạm hiển thị số Xu lưu trên máy. Bạn có thể bấm "🔄 Đồng bộ Xu" sau vài giây nhé!'
-          : '⚠️ Mạng đang chậm chưa tải xong ví Xu (' + authSyncError + '). Hãy bấm "🔄 Tải lại ví Xu" ở trên để thử lại nhé!';
+          ? '⚠️ Kết nối đám mây đang bận, tạm hiển thị số Xu lưu trên máy. Bạn có thể bấm "🔄 Đồng bộ Xu" sau vài giây nhé!'
+          : (isPermErr
+              ? '⚠️ Đang làm mới quyền đồng bộ ví Xu (' + authSyncError + '). Hãy bấm "🔄 Tải lại ví Xu" ở trên (hoặc tải lại trang) nhé!'
+              : '⚠️ Chưa tải xong ví Xu (' + authSyncError + '). Hãy bấm "🔄 Tải lại ví Xu" ở trên để thử lại nhé!');
       } finally {
         if (btnSyncWallet) btnSyncWallet.disabled = false;
       }
@@ -2115,8 +2171,8 @@
         statusEl.textContent = 'Bạn đăng nhập Gmail trước để lưu thiết lập nhé!';
         return;
       }
-      const rName = inpReader.value.trim().slice(0, 40) || 'Độc giả Sủng Công';
-      const cName = inpCong.value.trim().slice(0, 40) || 'Công Bảo';
+      const rName = sanitizeProfileText(inpReader.value, 'Độc giả Sủng Công');
+      const cName = sanitizeProfileText(inpCong.value, 'Công Bảo');
       const cType = isCongLocked() ? (profile.congType || 'tra-cong') : (selType.value || 'tra-cong');
       const curList = getClaimedList();
       const nextList = (!isOwner() && !curList.includes('lock::cong'))
