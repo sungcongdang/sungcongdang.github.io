@@ -282,7 +282,7 @@
   </div>
 
   <script src="assets/views.js?v=5"></script>
-  <script src="data/catalog.js?v=v20261225d"></script>
+  <script src="data/catalog.js?v=v202612251632"></script>
   <script>
     (function () {
       const POPULAR_TAGS = [
@@ -912,7 +912,7 @@
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(false);
         syncInFlight = true;
         lastSyncAttemptMs = now;
-        return fetch('data/catalog.json?_t=' + now, { cache: 'no-store' })
+        return fetch('data/catalog.js?v=v202612251632on?_t=' + now, { cache: 'no-store' })
           .then(r => r.ok ? r.json() : null)
           .then(fresh => {
             syncInFlight = false;
@@ -931,7 +931,7 @@
         // Silent background live-sync for installed PWA / mobile WebView so newly aired stories always appear immediately without reinstalling!
         syncLiveCatalog(true);
       } else {
-        fetch('data/catalog.json?_t=' + Date.now(), { cache: 'no-store' })
+        fetch('data/catalog.js?v=v202612251632on?_t=' + Date.now(), { cache: 'no-store' })
           .then(r => r.json())
           .then(fresh => {
             applyFreshCatalog(fresh, true);
