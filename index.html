@@ -13,7 +13,7 @@
   <link rel="icon" href="assets/icons/favicon-64.png" type="image/png">
   <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
-  <script src="assets/pwa.js?v=1" defer></script>
+  <script src="assets/pwa.js?v=20261225b" defer></script>
   <meta name="description" content="Thư viện đọc truyện đam mỹ Chủ Công – Thụ Sủng Công – Công Khống không quảng cáo của Công Khống Đảng – Sủng Công Đảng.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,8 +21,8 @@
   <link rel="stylesheet" href="assets/styles.css?v=6">
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=2027tet1">
-  <script src="assets/app-exclusive.js?v=2027tet1"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=20261225b">
+  <script src="assets/app-exclusive.js?v=20261225b"></script>
 </head>
 <body>
   <div class="wrap">
@@ -247,7 +247,7 @@
   </div>
 
   <script src="assets/views.js?v=5"></script>
-  <script src="data/catalog.js?v=20261225a"></script>
+  <script src="data/catalog.js?v=20261225b"></script>
   <script>
     (function () {
       const POPULAR_TAGS = [
@@ -384,14 +384,20 @@
         });
       }
 
+      let boundOnce = false;
+      let currentCatalog = null;
+      let currentStories = [];
+
       function init(rawCatalog) {
-        const catalog = applyScheduleToCatalog(rawCatalog);
-        const stories = catalog.stories || [];
+        currentCatalog = applyScheduleToCatalog(rawCatalog);
+        currentStories = currentCatalog.stories || [];
+        const catalog = currentCatalog;
+        const stories = currentStories;
         document.getElementById('stat-total').textContent = catalog.totalStories || stories.length;
         document.getElementById('stat-local').textContent = catalog.readableStories || stories.filter(s => s.hasLocal).length;
         document.getElementById('stat-chapters').textContent = catalog.totalChapters || 0;
 
-        if (window.SCDViews) {
+        if (!boundOnce && window.SCDViews) {
           const cachedSite = SCDViews.getCachedSite();
           if (cachedSite !== null) {
             document.getElementById('stat-views').textContent = SCDViews.format(cachedSite);
@@ -405,7 +411,7 @@
             SCDViews.fetchSiteViews(true).then(v => {
               document.getElementById('stat-views').textContent = SCDViews.format(v);
             });
-            renderList(stories);
+            renderList(currentStories);
           });
         }
 
@@ -449,71 +455,76 @@
           }, 900);
         }
 
-        // Apply URL hash tag filter if coming from read.html (e.g., index.html#tag=Trùng%20tộc) or App Shortcut (?tab=favorites)
-        if (location.hash && location.hash.startsWith('#tag=')) {
-          state.tag = decodeURIComponent(location.hash.slice(5));
+        if (!boundOnce) {
+          // Apply URL hash tag filter if coming from read.html (e.g., index.html#tag=Trùng%20tộc) or App Shortcut (?tab=favorites)
+          if (location.hash && location.hash.startsWith('#tag=')) {
+            state.tag = decodeURIComponent(location.hash.slice(5));
+          }
+          const urlParams = new URLSearchParams(location.search);
+          if (urlParams.get('tab') === 'favorites') {
+            state.status = 'favorites';
+            document.querySelectorAll('#status-tabs .filter-tab').forEach(b => {
+              b.classList.toggle('active', b.dataset.filter === 'favorites');
+            });
+          }
+          window.addEventListener('scd-offline-updated', () => renderList(currentStories));
         }
-        const urlParams = new URLSearchParams(location.search);
-        if (urlParams.get('tab') === 'favorites') {
-          state.status = 'favorites';
-          document.querySelectorAll('#status-tabs .filter-tab').forEach(b => {
-            b.classList.toggle('active', b.dataset.filter === 'favorites');
-          });
-        }
-        window.addEventListener('scd-offline-updated', () => renderList(stories));
 
         renderTagChips();
         renderNewlyCompleted(stories);
         renderContinueReading(stories);
         renderList(stories);
 
-        // Bind events
+        // Bind events once
         const searchInput = document.getElementById('search-input');
         const searchClear = document.getElementById('search-clear');
-        searchInput.addEventListener('input', function () {
-          state.query = this.value.trim();
-          searchClear.classList.toggle('visible', state.query.length > 0);
-          renderList(stories);
-        });
-        searchClear.addEventListener('click', function () {
-          searchInput.value = '';
-          state.query = '';
-          searchClear.classList.remove('visible');
-          renderList(stories);
-        });
+        if (!boundOnce) {
+          boundOnce = true;
+          searchInput.addEventListener('input', function () {
+            state.query = this.value.trim();
+            searchClear.classList.toggle('visible', state.query.length > 0);
+            renderList(currentStories);
+          });
+          searchClear.addEventListener('click', function () {
+            searchInput.value = '';
+            state.query = '';
+            searchClear.classList.remove('visible');
+            renderList(currentStories);
+          });
 
-        document.getElementById('sort-select').addEventListener('change', function () {
-          state.sort = this.value;
-          renderList(stories);
-          if (state.sort === 'views' && window.SCDViews) {
-            Promise.all(stories.map(s => SCDViews.fetchStoryViews(s.slug, 'normal', 'sort-views')))
-              .then(() => {
-                if (state.sort === 'views') renderList(stories);
-              });
-          }
-        });
+          document.getElementById('sort-select').addEventListener('change', function () {
+            state.sort = this.value;
+            renderList(currentStories);
+            if (state.sort === 'views' && window.SCDViews) {
+              Promise.all(currentStories.map(s => SCDViews.fetchStoryViews(s.slug, 'normal', 'sort-views')))
+                .then(() => {
+                  if (state.sort === 'views') renderList(currentStories);
+                });
+            }
+          });
 
-        document.getElementById('status-tabs').addEventListener('click', function (e) {
-          const btn = e.target.closest('[data-filter]');
-          if (!btn) return;
-          state.status = btn.dataset.filter;
-          this.querySelectorAll('.filter-tab').forEach(b => b.classList.toggle('active', b === btn));
-          renderList(stories);
-        });
+          document.getElementById('status-tabs').addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-filter]');
+            if (!btn) return;
+            state.status = btn.dataset.filter;
+            this.querySelectorAll('.filter-tab').forEach(b => b.classList.toggle('active', b === btn));
+            renderList(currentStories);
+          });
 
-        document.getElementById('length-row').addEventListener('click', function (e) {
-          const btn = e.target.closest('[data-len]');
-          if (!btn) return;
-          state.length = btn.dataset.len;
-          this.querySelectorAll('.tag-chip').forEach(b => b.classList.toggle('active', b === btn));
-          renderList(stories);
-        });
+          document.getElementById('length-row').addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-len]');
+            if (!btn) return;
+            state.length = btn.dataset.len;
+            this.querySelectorAll('.tag-chip').forEach(b => b.classList.toggle('active', b === btn));
+            renderList(currentStories);
+          });
 
-        document.getElementById('btn-clear-history').addEventListener('click', function () {
-          localStorage.removeItem('scd_reading_history');
-          renderContinueReading(stories);
-          renderList(stories);
-        });
+          document.getElementById('btn-clear-history').addEventListener('click', function () {
+            localStorage.removeItem('scd_reading_history');
+            renderContinueReading(currentStories);
+            renderList(currentStories);
+          });
+        }
 
         function renderNewlyCompleted(stories) {
           const box = document.getElementById('newly-completed-box');
@@ -824,8 +835,22 @@
 
       if (window.SCD_CATALOG) {
         init(window.SCD_CATALOG);
+        // Silent background live-sync for installed PWA / mobile WebView so newly aired stories always appear immediately without reinstalling!
+        fetch('data/catalog.json?_t=' + Date.now(), { cache: 'no-store' })
+          .then(r => r.ok ? r.json() : null)
+          .then(fresh => {
+            if (fresh && Array.isArray(fresh.stories) && (
+              fresh.generatedAt !== window.SCD_CATALOG.generatedAt ||
+              fresh.totalStories !== window.SCD_CATALOG.totalStories ||
+              fresh.totalChapters !== window.SCD_CATALOG.totalChapters
+            )) {
+              window.SCD_CATALOG = fresh;
+              init(fresh);
+            }
+          })
+          .catch(() => {});
       } else {
-        fetch('data/catalog.json')
+        fetch('data/catalog.json?_t=' + Date.now(), { cache: 'no-store' })
           .then(r => r.json())
           .then(init)
           .catch(() => {

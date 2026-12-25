@@ -13,7 +13,7 @@
   <link rel="icon" href="assets/icons/favicon-64.png" type="image/png">
   <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
-  <script src="assets/pwa.js?v=1" defer></script>
+  <script src="assets/pwa.js?v=20261225b" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -260,8 +260,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=2027tet1">
-  <script src="assets/app-exclusive.js?v=2027tet1"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=20261225b">
+  <script src="assets/app-exclusive.js?v=20261225b"></script>
 </head>
 <body>
   <div class="wrap">
@@ -269,7 +269,7 @@
       <div class="hero-badge">✦ Vũ Trụ Sủng Công Đảng · Phiên Bản Đầy Đủ ✦</div>
       <h1 class="hero-title" style="font-size:1.56rem;">🎮 Nhập Vai Sủng Công · Tra Công Phũ Thụ</h1>
       <p class="hero-sub">
-        Kéo lướt chọn nhanh <strong>trọn bộ 26 truyện Trung – Trường thiên</strong> của <strong>Công Khống Đảng – Sủng Công Đảng</strong> hoặc tự phối <strong>10 bối cảnh × 10 gu Công × 10 gu Thụ/Nữ chính</strong> — 8 chương tương tác cực cuốn!
+        Kéo lướt chọn nhanh <strong>trọn bộ 38 truyện tiêu biểu</strong> của <strong>Công Khống Đảng – Sủng Công Đảng</strong> hoặc tự phối <strong>10 bối cảnh × 10 gu Công × 10 gu Thụ/Nữ chính</strong> — 8 chương tương tác cực cuốn!
       </p>
     </header>
 
@@ -284,8 +284,8 @@
       <div class="collection-bar" id="collection-bar"></div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-        <span style="font-weight:800;font-size:0.9rem;color:#6b2e47;">⚡ Kéo lướt chọn nhanh 26 truyện Trung – Trường thiên của Công Khống Đảng – Sủng Công Đảng:</span>
-        <span style="font-size:0.78rem;color:#9b6a7e;">← Vuốt ngang để xem đủ 26 bộ →</span>
+        <span style="font-weight:800;font-size:0.9rem;color:#6b2e47;">⚡ Kéo lướt chọn nhanh 38 truyện tiêu biểu của Công Khống Đảng – Sủng Công Đảng:</span>
+        <span style="font-size:0.78rem;color:#9b6a7e;">← Vuốt ngang để xem đủ 38 bộ →</span>
       </div>
       <div class="preset-slider" id="preset-slider"></div>
 
@@ -408,6 +408,19 @@
       ];
 
       const PRESETS = [
+        { key: 'anh-trang-huong-ve-toi', icon: '🌙', title: 'Ánh trăng hướng về tôi', sub: 'Lính gác Dẫn đường · Ninh Hoàn × Thái tử Ứng Phương Tự', genre: 'dam-my', world: 'trung-toc', cong: 'Ninh Hoàn', thu: 'Ứng Phương Tự', congType: 'ngao-kieu', thuType: 'ma-ton', call: 'anh' },
+        { key: 'bo-toi-cuop-nguoi', icon: '🔥', title: 'Bố tôi cướp người đàn ông của tôi', sub: 'Hào môn mẹ kế nhỏ mỹ công · Cố Thanh Hòa × Tạ Lâm', genre: 'dam-my', world: 'hien-dai', cong: 'Cố Thanh Hòa', thu: 'Tạ Lâm', congType: 'nhuoc-cong', thuType: 'chiem-huu', call: 'anh' },
+        { key: 'anh-trang-soi-dinh-tuyet', icon: '❄️', title: 'Ánh trăng soi đỉnh tuyết', sub: 'Vườn trường đô thị · Hoa khôi Tiết Lĩnh × Giang Nguyệt Minh', genre: 'dam-my', world: 'vuon-truong', cong: 'Tiết Lĩnh', thu: 'Giang Nguyệt Minh', congType: 'my-cong', thuType: 'trung-khuyen', call: 'anh' },
+        { key: 'dan-cong-so', icon: '💼', title: 'Tôi chỉ là một dân công sở bình thường', sub: 'Công sở gương vỡ lại lành · Lộ Diễn Châu × Tổng tài Khâu Du Niên', genre: 'dam-my', world: 'hien-dai', cong: 'Lộ Diễn Châu', thu: 'Khâu Du Niên', congType: 'nhuoc-cong', thuType: 'kim-chu', call: 'anh' },
+        { key: 'nhung-nam-thang-ay', icon: '🤍', title: 'Những năm tháng ấy, chàng trai chúng tôi từng theo đuổi', sub: 'Vạn nhân mê bạch nguyệt quang · Lâm Phong Miên × Bạc Dã', genre: 'dam-my', world: 'hien-dai', cong: 'Lâm Phong Miên', thu: 'Bạc Dã', congType: 'doan-sung', thuType: 'mu-quang', call: 'anh' },
+        { key: 'han-duc', icon: '🖤', title: 'Hàn dục', sub: 'Vạn nhân mê bạc tình × Dàn thụ bệnh kiều tu la tràng', genre: 'dam-my', world: 'tu-la', cong: 'Hàn Phóng', thu: 'Kiều Du', congType: 'tra-cong', thuType: 'tu-la-dan', call: 'anh' },
+        { key: 'ban-trai-cu-chan-ai', icon: '🪭', title: 'Bạn trai cũ đều cảm thấy mình là chân ái', sub: 'Giang hồ đa mã giáp · Giáo chủ Tiết Vãn Trầm × Dàn thụ', genre: 'dam-my', world: 'co-dai', cong: 'Tiết Vãn Trầm', thu: 'Ứng Hồng Tuyết', congType: 'tra-cong', thuType: 'tu-la-dan', call: 'dien-ha' },
+        { key: 'thu-ky-trung-thanh', icon: '📎', title: 'Thư ký chỉ trung thành chứ không yêu', sub: 'Đô thị vạn nhân mê nhược công · Thư Ngôn × Tổng tài Dịch An', genre: 'dam-my', world: 'hien-dai', cong: 'Thư Ngôn', thu: 'Dịch An', congType: 'nhuoc-cong', thuType: 'kim-chu', call: 'bao-boi' },
+        { key: 'tan-mat', icon: '🥀', title: 'Tần Mật', sub: 'Hiện đại cưỡng chế ái · Mỹ nhược công × Bệnh kiều Phùng Lương', genre: 'dam-my', world: 'kinh-di', cong: 'Tần Mật', thu: 'Phùng Lương', congType: 'nhuoc-cong', thuType: 'chiem-huu', call: 'chong' },
+        { key: 'giao-dich-do-xanh', icon: '💳', title: 'Giao dịch đỏ xanh', sub: 'Hai tuyến thời gian D/s · Trần Cứ Trạch × Bá tổng Lý Bùi', genre: 'dam-my', world: 'hien-dai', cong: 'Trần Cứ Trạch', thu: 'Lý Bùi', congType: 'cuong-cong', thuType: 'mu-quang', call: 'thieu-gia' },
+        { key: 'vai-chinh-benh-trang', icon: '⛓️', title: 'Tôi bị vai chính bệnh trạng quấn lấy', sub: 'Khoái xuyên hệ thống · Mỹ công Yến Lân × Phục Tôn', genre: 'dam-my', world: 'xuyen-nhanh', cong: 'Yến Lân', thu: 'Phục Tôn', congType: 'my-cong', thuType: 'chiem-huu', call: 'anh' },
+        { key: 'bong-quy-nhay-mua', icon: '🕯️', title: 'Ai từng thấy bóng quỷ nhảy múa', sub: 'Dân quốc linh dị · Đạo trưởng Giang Dự Hoài × Hoắc Thư Thanh', genre: 'dam-my', world: 'kinh-di', cong: 'Giang Dự Hoài', thu: 'Hoắc Thư Thanh', congType: 'cuong-cong', thuType: 'trung-khuyen', call: 'anh' },
+        { key: 'phenacetin', icon: '💊', title: 'Phenacetin', sub: 'Hiện đại D/s · Lạnh nhạt Đàm Vanh × Trung khuyển Thành Tụng', genre: 'dam-my', world: 'hien-dai', cong: 'Đàm Vanh', thu: 'Thành Tụng', congType: 'cuong-cong', thuType: 'trung-khuyen', call: 'thieu-gia' },
         { key: 'lua-long', icon: '🎬', title: 'Lửa lòng thiêu đốt', sub: 'Giới giải trí · Nhược công × Ảnh đế si tình', genre: 'dam-my', world: 'giai-tri', cong: 'Liên Đồng', thu: 'Bùi Vân Khởi', congType: 'minh-tinh', thuType: 'mu-quang', call: 'anh' },
         { key: 'can-ba', icon: '🖤', title: 'Ca tụng kẻ cặn bã', sub: 'Hiện đại · Tra công phóng túng × Thụ quỳ gối', genre: 'dam-my', world: 'hien-dai', cong: 'Đàm Tại Thanh', thu: 'Cố Yến', congType: 'tra-cong', thuType: 'mu-quang', call: 'thieu-gia' },
         { key: 'ma-nu', icon: '🔮', title: 'Ma nữ theo đuổi tôi năm ngàn năm', sub: 'Hiện đại tu tiên BG · Ma nữ si tình ngàn năm', genre: 'ngon-tinh', world: 'tu-tien', cong: 'Cao Hình', thu: 'Bạch Ảnh', congType: 'my-cong', thuType: 'ma-nu', call: 'anh' },

@@ -13,6 +13,8 @@
     [Parameter(Mandatory=$true)][string]$ChaptersJsonPath,
     [string]$Password = "congkhongdangsungcongdang",
     [int]$LockFromChapter = 1,
+    [string]$AirAt = "",
+    [string]$CompletedAt = "",
     [switch]$PushGitHub
 )
 
@@ -124,9 +126,13 @@ $storyObj = [ordered]@{
 }
 Write-JsonAndJs (Join-Path $storiesDir "$Slug.json") (Join-Path $storiesDir "$Slug.js") ("window.SCD_STORIES=window.SCD_STORIES||{};window.SCD_STORIES[`"$Slug`"]=") $storyObj
 
-# 3. Upsert into stories_meta.json (at top) & rebuild catalog.json / catalog.js
+# 3. Upsert into stories_meta.json (at top, preserving airAt/completedAt) & rebuild catalog.json / catalog.js
 $existingMeta = [System.IO.File]::ReadAllText($metaPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
-$newMetaEntry = [pscustomobject]([ordered]@{
+$prevMetaItem = $existingMeta | Where-Object { $_.slug -eq $Slug } | Select-Object -First 1
+$effAirAt = if ($AirAt) { $AirAt } elseif ($prevMetaItem -and $prevMetaItem.PSObject.Properties['airAt'] -and $prevMetaItem.airAt) { [string]$prevMetaItem.airAt } else { "" }
+$effCompAt = if ($CompletedAt) { $CompletedAt } elseif ($prevMetaItem -and $prevMetaItem.PSObject.Properties['completedAt'] -and $prevMetaItem.completedAt) { [string]$prevMetaItem.completedAt } else { (Get-Date).ToString("yyyy-MM-dd") }
+
+$newMetaHash = [ordered]@{
     slug       = $Slug
     title      = $Title
     author     = $Author
@@ -140,7 +146,12 @@ $newMetaEntry = [pscustomobject]([ordered]@{
     wpUrl      = $WpUrl
     sourceType = ""
     sourcePath = ""
-})
+    completedAt = $effCompAt
+}
+if ($effAirAt) { $newMetaHash['airAt'] = $effAirAt }
+if ($prevMetaItem -and $prevMetaItem.PSObject.Properties['completedAirAt'] -and $prevMetaItem.completedAirAt) { $newMetaHash['completedAirAt'] = $prevMetaItem.completedAirAt }
+if ($prevMetaItem -and $prevMetaItem.PSObject.Properties['scheduleParts'] -and $prevMetaItem.scheduleParts) { $newMetaHash['scheduleParts'] = $prevMetaItem.scheduleParts }
+$newMetaEntry = [pscustomobject]$newMetaHash
 $finalMeta = New-Object System.Collections.Generic.List[object]
 $finalMeta.Add($newMetaEntry)
 foreach ($m in $existingMeta) {
@@ -201,7 +212,27 @@ $catPayload = [ordered]@{
     stories          = $catItems.ToArray()
 }
 Write-JsonAndJs (Join-Path $dataDir "catalog.json") (Join-Path $dataDir "catalog.js") "window.SCD_CATALOG=" $catPayload
-Write-Output "[WEB OK] $Slug ($($outChaps.Count) chapters, $lockedCount encrypted) -> Total $totStories stories / $totChaps chapters."
+
+# Bump PWA Service Worker & HTML cache-busting query strings so installed App SCĐ auto-refreshes immediately!
+$verStamp = "v" + (Get-Date).ToString("yyyyMMddHHmm")
+$swPath = Join-Path $webRoot "sw.js"
+if (Test-Path $swPath) {
+    $swTxt = [System.IO.File]::ReadAllText($swPath, [System.Text.Encoding]::UTF8)
+    $swTxt = [regex]::Replace($swTxt, "const CACHE_VERSION = '[^']+';", "const CACHE_VERSION = 'scd-pwa-tet2027-$verStamp';")
+    [System.IO.File]::WriteAllText($swPath, $swTxt, $utf8NoBom)
+}
+foreach ($hf in @("index.html", "read.html", "quiz-gu-truyen.html")) {
+    $hp = Join-Path $webRoot $hf
+    if (Test-Path $hp) {
+        $ht = [System.IO.File]::ReadAllText($hp, [System.Text.Encoding]::UTF8)
+        $ht = [regex]::Replace($ht, 'data/catalog\.js(\?v=[^"'']+)?', "data/catalog.js?v=$verStamp")
+        $ht = [regex]::Replace($ht, '\.js\?v=202\d[0-9a-zA-Z]+', ".js?v=$verStamp")
+        $ht = [regex]::Replace($ht, '\.json\?v=202\d[0-9a-zA-Z]+', ".json?v=$verStamp")
+        [System.IO.File]::WriteAllText($hp, $ht, $utf8NoBom)
+    }
+}
+
+Write-Output "[WEB & APP OK] $Slug ($($outChaps.Count) chapters, $lockedCount encrypted, PWA=$verStamp) -> Total $totStories stories / $totChaps chapters."
 
 # 4. Auto git commit & push if requested and .git exists
 if ($PushGitHub -and (Test-Path (Join-Path $webRoot ".git"))) {

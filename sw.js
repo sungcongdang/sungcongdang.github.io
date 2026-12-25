@@ -3,7 +3,7 @@
    - Offline App Shell + Offline Story Reader + Auto-Update Catalog
    ========================================================================= */
 
-const CACHE_VERSION = 'scd-pwa-tet2027-v20261225a';
+const CACHE_VERSION = 'scd-pwa-tet2027-v20261225b';
 const SW_VERSION = CACHE_VERSION;
 const SHELL_CACHE = `${SW_VERSION}-shell`;
 const STORY_CACHE = 'scd-stories-offline-v1';
@@ -92,7 +92,15 @@ self.addEventListener('activate', (event) => {
           './data/stories/anh-trang-huong-ve-toi.js',
           './data/stories/anh-trang-huong-ve-toi.json',
           './data/stories/bo-toi-cuop-nguoi-dan-ong-cua-toi.js',
-          './data/stories/bo-toi-cuop-nguoi-dan-ong-cua-toi.json'
+          './data/stories/bo-toi-cuop-nguoi-dan-ong-cua-toi.json',
+          './data/stories/anh-trang-soi-dinh-tuyet.js',
+          './data/stories/anh-trang-soi-dinh-tuyet.json',
+          './data/stories/toi-chi-la-mot-dan-cong-so-binh-thuong.js',
+          './data/stories/toi-chi-la-mot-dan-cong-so-binh-thuong.json',
+          './data/stories/nhin-ro-tinh-the-di-duoc-khong.js',
+          './data/stories/nhin-ro-tinh-the-di-duoc-khong.json',
+          './data/stories/ho-tanh-sau-mua-dau.js',
+          './data/stories/ho-tanh-sau-mua-dau.json'
         ];
         await Promise.allSettled(refreshed.map(async (rel) => {
           const abs = new URL(rel, self.location.origin);
@@ -130,7 +138,8 @@ async function networkFirst(request, cacheName, canonicalKey, timeoutMs = 4200) 
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
-    const fresh = await fetch(request, { signal: controller.signal });
+    const bypassReq = new Request(request.url, { cache: 'no-cache' });
+    const fresh = await fetch(bypassReq, { signal: controller.signal });
     clearTimeout(timer);
     if (fresh && fresh.ok) {
       cache.put(key, fresh.clone());
@@ -157,7 +166,7 @@ async function staleWhileRevalidate(request, cacheName, canonicalKey) {
   const key = canonicalKey || request;
   const cached = await cache.match(key);
 
-  const networkPromise = fetch(request)
+  const networkPromise = fetch(new Request(request.url, { cache: 'no-cache' }))
     .then((fresh) => {
       if (fresh && (fresh.ok || fresh.type === 'opaque')) {
         cache.put(key, fresh.clone());

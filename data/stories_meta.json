@@ -1,78 +1,38 @@
 [
   {
-    "slug": "anh-trang-soi-dinh-tuyet",
-    "title": "Ánh trăng soi đỉnh tuyết",
-    "author": "Nặc Danh Hàm Ngư 2",
-    "status": "hoan-thanh",
-    "length": "trung-thien",
-    "isOriginal": false,
-    "tags": [
-      "Chủ công",
-      "Thụ sủng công",
-      "Thụ truy công",
-      "Hiện đại",
-      "Vườn trường",
-      "Mỹ công",
-      "Mỹ cường",
-      "Đổi thụ",
-      "Ngọt sủng",
-      "Chữa lành",
-      "1x1",
-      "HE"
-    ],
-    "warning": "Đam mỹ hiện đại vườn trường kết hợp đô thị, mỹ cường, đổi thụ (pháo hôi thụ đầu truyện tự ảo tưởng coi công là thế thân rồi bị chính bạch nguyệt quang đá bay để rước công về cưng chiều), thụ khiết 100% nhất kiến chung tình, thanh thủy văn ngọt sủng chữa lành mở công khai 100%, HE.",
-    "cover": "assets/covers/anh-trang-soi-dinh-tuyet.jpg",
-    "synopsis": "Hoa khôi học đường Tiết Lĩnh mang vẻ ngoài thanh lãnh tựa tuyết đầu non nhưng bên trong lại ngây thơ nghiêm túc như cán bộ lão thành, mê đồ ngọt và đặc biệt yêu mèo. Chỉ vì một ván cược bất đắc dĩ mà cậu chạm mặt Giang Nguyệt Minh, để rồi vị tinh anh trẻ tuổi ôn hòa phúc hắc ấy vừa gặp đã nhất kiến chung tình, từng bước dịu dàng dệt lưới rước chú mèo tuyết về nâng niu suốt đời.",
-    "wpUrl": "https://rockefeller1310.wordpress.com/2026/12/24/muc-luc-anh-trang-soi-dinh-tuyet/",
-    "sourceType": "",
-    "sourcePath": "",
-    "airAt": "2026-12-24T08:30:00+07:00",
-    "completedAirAt": "2026-12-24T08:30:00+07:00",
-    "completedAt": "2026-12-24",
-    "scheduleParts": [
-      {
-        "part": 1,
-        "fromChapter": 1,
-        "toChapter": 22,
-        "airAt": "2026-12-24T08:30:00+07:00",
-        "label": "Trọn bộ 22 chương hoàn chỉnh"
-      }
-    ]
-  },
-  {
-    "slug": "toi-chi-la-mot-dan-cong-so-binh-thuong",
-    "title": "Tôi chỉ là một dân công sở bình thường",
-    "author": "Tạc Mao Tinh Tinh",
+    "slug": "anh-trang-huong-ve-toi",
+    "title": "Ánh trăng hướng về tôi",
+    "author": "verdot",
     "status": "hoan-thanh",
     "length": "trung-thien",
     "isOriginal": false,
     "tags": [
       "Nguyên sang",
       "Đam mỹ",
-      "Đoản văn",
+      "Trung thiên",
       "Hoàn thành",
-      "Hiện đại",
-      "Ngôi thứ nhất",
-      "Chủ công",
-      "Thụ sủng công",
-      "Gương vỡ lại lành"
+      "HE",
+      "Bánh ngọt nhỏ",
+      "Lính gác dẫn đường",
+      "Gương vỡ lại lành",
+      "Thụ sủng công"
     ],
-    "warning": "Chủ công ngôi thứ nhất (Lộ Diễn Châu × Khâu Du Niên), nhược cường, gương vỡ lại lành, tổng tài thụ lụy tình mua lại cả công ty lẫn căn hộ đối diện để theo đuổi lại công, song khiết 100%, không phản công, không hỗ công, HE ngọt sủng. Các chương có cảnh 18+ (Chương 4, 5, 7, 10, 11, 13, 14) khóa mật khẩu chung của nhà.",
-    "cover": "assets/covers/toi-chi-la-mot-dan-cong-so-binh-thuong.jpg",
-    "synopsis": "Bạn trai cũ thu mua công ty tôi đang làm phải tính sao đây.\n\nNgười bạn trai cũ chia tay đã hơn hai năm bỗng chốc biến thành sếp của tôi, lại còn toan giở trò với tôi…\n\nLộ Diễn Châu công × Khâu Du Niên thụ.",
-    "wpUrl": "https://rockefeller1310.wordpress.com/2026/12/23/muc-luc-toi-chi-la-mot-dan-cong-so-binh-thuong/",
+    "warning": "Tinh tế học viện quân sự, thế giới Lính gác – Dẫn đường (Lính gác công độc miệng kiên cường Ninh Hoàn, tinh thần thể rắn đen nhỏ Tiểu Hắc × Hoàng trữ Thái tử Dẫn đường cấp S thâm tình bao dung thụ Ứng Phương Tự, tinh thần thể sói tuyết trắng Kỳ Bạch), gương vỡ lại lành, thụ sủng công vô điều kiện, song khiết 100%, không phản công, HE. Chương 9 và Phiên ngoại 2 khóa mật khẩu chung của nhà (Phiên ngoại 3 là chuyện của CP phụ Trần Dật công × Hạ Diễn thụ).",
+    "cover": "assets/covers/anh-trang-huong-ve-toi.jpg",
+    "synopsis": "Nhưng tôi chỉ muốn hái vầng trăng sáng này xuống giẫm dưới gót chân.\n\nLính gác cấp thấp âm u cực đoan công × Dẫn đường hùng mạnh si tình thụ.\n\nLà một Lính gác cấp D ra đời nơi Khu 16 hẻo lánh lạc hậu, đáng lẽ cả đời Ninh Hoàn chẳng bao giờ chạm tới được sự tồn tại trân quý như Dẫn đường.\n\nNào ngờ một sớm cơ duyên xảo hợp, cậu mạo nhận ân tình của em trai, một bước nhảy lên làm bạn lữ của Thái tử điện hạ, vị Dẫn đường mạnh nhất Đế quốc.\n\nNghe đám Lính gác cấp cao vẫn trăm bề ghẻ lạnh mình trong Học viện Quân sự số 1 hết lời tung hô Thái tử điện hạ là ánh trăng Đế quốc, Ninh Hoàn ôm đầy ác ý nghĩ thầm:\n\nTiếc thay trăng sáng lại soi rãnh ngầm.\n\nCông có khiếm khuyết tính cách khá nghiêm trọng, nhưng tình cảm hướng về nhau từ hai phía. Bản chất là một chiếc bánh ngọt nhỏ phảng phất vị chua chát.",
+    "wpUrl": "https://rockefeller1310.wordpress.com/2026/12/25/muc-luc-anh-trang-huong-ve-toi/",
     "sourceType": "",
     "sourcePath": "",
-    "airAt": "2026-12-23T09:00:00+07:00",
-    "completedAirAt": "2026-12-23T09:00:00+07:00",
-    "completedAt": "2026-12-23",
+    "airAt": "2026-12-25T09:00:00+07:00",
+    "completedAirAt": "2026-12-25T09:00:00+07:00",
+    "completedAt": "2026-12-25",
     "scheduleParts": [
       {
         "part": 1,
         "fromChapter": 1,
-        "toChapter": 18,
-        "airAt": "2026-12-23T09:00:00+07:00",
-        "label": "Trọn bộ 18 chương (15 chương chính văn + 3 phiên ngoại)"
+        "toChapter": 23,
+        "airAt": "2026-12-25T09:00:00+07:00",
+        "label": "Trọn bộ 23 chương (20 chương chính văn + 3 phiên ngoại)"
       }
     ]
   },
@@ -108,43 +68,6 @@
         "toChapter": 11,
         "airAt": "2026-12-25T17:00:00+07:00",
         "label": "Trọn bộ 11 chương hoàn chỉnh"
-      }
-    ]
-  },
-  {
-    "slug": "anh-trang-huong-ve-toi",
-    "title": "Ánh trăng hướng về tôi",
-    "author": "verdot",
-    "status": "hoan-thanh",
-    "length": "trung-thien",
-    "isOriginal": false,
-    "tags": [
-      "Nguyên sang",
-      "Đam mỹ",
-      "Trung thiên",
-      "Hoàn thành",
-      "HE",
-      "Bánh ngọt nhỏ",
-      "Lính gác dẫn đường",
-      "Gương vỡ lại lành",
-      "Thụ sủng công"
-    ],
-    "warning": "Tinh tế học viện quân sự, thế giới Lính gác – Dẫn đường (Lính gác công độc miệng kiên cường Ninh Hoàn, tinh thần thể rắn đen nhỏ Tiểu Hắc × Hoàng trữ Thái tử Dẫn đường cấp S thâm tình bao dung thụ Ứng Phương Tự, tinh thần thể sói tuyết trắng Kỳ Bạch), gương vỡ lại lành, thụ sủng công vô điều kiện, song khiết 100%, không phản công, HE. Chương 9 và Phiên ngoại 2 khóa mật khẩu chung của nhà (Phiên ngoại 3 là chuyện của CP phụ Trần Dật công × Hạ Diễn thụ).",
-    "cover": "assets/covers/anh-trang-huong-ve-toi.jpg",
-    "synopsis": "Nhưng tôi chỉ muốn hái vầng trăng sáng này xuống giẫm dưới gót chân.\n\nLính gác cấp thấp âm u cực đoan công × Dẫn đường hùng mạnh si tình thụ.\n\nLà một Lính gác cấp D ra đời nơi Khu 16 hẻo lánh lạc hậu, đáng lẽ cả đời Ninh Hoàn chẳng bao giờ chạm tới được sự tồn tại trân quý như Dẫn đường.\n\nNào ngờ một sớm cơ duyên xảo hợp, cậu mạo nhận ân tình của em trai, một bước nhảy lên làm bạn lữ của Thái tử điện hạ, vị Dẫn đường mạnh nhất Đế quốc.\n\nNghe đám Lính gác cấp cao vẫn trăm bề ghẻ lạnh mình trong Học viện Quân sự số 1 hết lời tung hô Thái tử điện hạ là ánh trăng Đế quốc, Ninh Hoàn ôm đầy ác ý nghĩ thầm:\n\nTiếc thay trăng sáng lại soi rãnh ngầm.\n\nCông có khiếm khuyết tính cách khá nghiêm trọng, nhưng tình cảm hướng về nhau từ hai phía. Bản chất là một chiếc bánh ngọt nhỏ phảng phất vị chua chát.",
-    "wpUrl": "https://rockefeller1310.wordpress.com/2026/12/25/muc-luc-anh-trang-huong-ve-toi/",
-    "sourceType": "",
-    "sourcePath": "",
-    "airAt": "2026-12-25T09:00:00+07:00",
-    "completedAirAt": "2026-12-25T09:00:00+07:00",
-    "completedAt": "2026-12-25",
-    "scheduleParts": [
-      {
-        "part": 1,
-        "fromChapter": 1,
-        "toChapter": 23,
-        "airAt": "2026-12-25T09:00:00+07:00",
-        "label": "Trọn bộ 23 chương (20 chương chính văn + 3 phiên ngoại)"
       }
     ]
   },
@@ -227,27 +150,81 @@
     ]
   },
   {
-    "slug": "han-duc",
-    "title": "Hàn dục",
-    "author": "Biên Lộ",
+    "slug": "anh-trang-soi-dinh-tuyet",
+    "title": "Ánh trăng soi đỉnh tuyết",
+    "author": "Nặc Danh Hàm Ngư 2",
     "status": "hoan-thanh",
-    "length": "truong-thien",
+    "length": "trung-thien",
     "isOriginal": false,
     "tags": [
-      "Đam mỹ",
-      "Hiện đại giá không",
       "Chủ công",
-      "Tương ái tương sát",
       "Thụ sủng công",
-      "Cưỡng chế ái"
+      "Thụ truy công",
+      "Hiện đại",
+      "Vườn trường",
+      "Mỹ công",
+      "Mỹ cường",
+      "Đổi thụ",
+      "Ngọt sủng",
+      "Chữa lành",
+      "1x1",
+      "HE"
     ],
-    "warning": "Vạn nhân mê bạc tình mỹ thiếu niên công × dàn thụ bệnh kiều si tình (Kiều Du, Cận Ký Nhan, Ôn Dư, Chu Phù, Cận Ký Đông, Lý Du, Bạch Thụy Ý, Trần Lương). Tuyệt đối không phản công, không hỗ công, thụ cưng chiều giam lỏng công tận xương; kết chính văn mở / Vô CP (Hàn Phóng cao chạy xa bay giữ trọn tự do). Các chương cốt truyện mở tự do; riêng 7 chương có cảnh 18+ (Chương 43, 65, 67, 70, 73, 90, 91) khóa mật khẩu chung của nhà.",
-    "cover": "assets/covers/han-duc.jpg",
-    "synopsis": "Kiều Du muốn hôn lên cánh môi cậu, chẳng ngờ Hàn Phóng theo phản xạ né tránh, ánh mắt hắn trầm xuống.\n“Hôn anh.”\nHàn Phóng mím môi, Kiều Du giữ mặt cậu xoay lại rồi hôn xuống.\n“Anh là ai?”\n“Kiều Du.”\n“Em thuộc về ai?”\nMôi Hàn Phóng khẽ mấp máy: “… Thuộc về anh.”\nKiều Du nhếch khóe môi: “Hôn anh.”\n\nLời tác giả:\n1. Chủ công, thụ sủng công, thụ truy công.\n2. Công thuộc phái thực lực diễn xuất, biết co biết duỗi, vừa ngông cuồng lên tận trời xanh lại vừa biết cụp đuôi làm người. (Tái bút: Ngàn vạn lần đừng để vẻ bề ngoài đánh lừa.)\n3. Truyện có một bàn tay vàng phế vật: trong não công có thể giao tiếp với “đồ vật”, xem như một người bạn đồng hành, cảm giác tồn tại cực mờ nhạt, biết đâu ngày nào đó tác giả sực nhớ ra sẽ cho nó phát huy tác dụng.",
-    "wpUrl": "https://rockefeller1310.wordpress.com/2026/12/21/muc-luc-han-duc/",
+    "warning": "Đam mỹ hiện đại vườn trường kết hợp đô thị, mỹ cường, đổi thụ (pháo hôi thụ đầu truyện tự ảo tưởng coi công là thế thân rồi bị chính bạch nguyệt quang đá bay để rước công về cưng chiều), thụ khiết 100% nhất kiến chung tình, thanh thủy văn ngọt sủng chữa lành mở công khai 100%, HE.",
+    "cover": "assets/covers/anh-trang-soi-dinh-tuyet.jpg",
+    "synopsis": "Hoa khôi học đường Tiết Lĩnh mang vẻ ngoài thanh lãnh tựa tuyết đầu non nhưng bên trong lại ngây thơ nghiêm túc như cán bộ lão thành, mê đồ ngọt và đặc biệt yêu mèo. Chỉ vì một ván cược bất đắc dĩ mà cậu chạm mặt Giang Nguyệt Minh, để rồi vị tinh anh trẻ tuổi ôn hòa phúc hắc ấy vừa gặp đã nhất kiến chung tình, từng bước dịu dàng dệt lưới rước chú mèo tuyết về nâng niu suốt đời.",
+    "wpUrl": "https://rockefeller1310.wordpress.com/2026/12/24/muc-luc-anh-trang-soi-dinh-tuyet/",
     "sourceType": "",
     "sourcePath": "",
-    "completedAt": "2026-12-21"
+    "airAt": "2026-12-24T08:30:00+07:00",
+    "completedAirAt": "2026-12-24T08:30:00+07:00",
+    "completedAt": "2026-12-24",
+    "scheduleParts": [
+      {
+        "part": 1,
+        "fromChapter": 1,
+        "toChapter": 22,
+        "airAt": "2026-12-24T08:30:00+07:00",
+        "label": "Trọn bộ 22 chương hoàn chỉnh"
+      }
+    ]
+  },
+  {
+    "slug": "toi-chi-la-mot-dan-cong-so-binh-thuong",
+    "title": "Tôi chỉ là một dân công sở bình thường",
+    "author": "Tạc Mao Tinh Tinh",
+    "status": "hoan-thanh",
+    "length": "trung-thien",
+    "isOriginal": false,
+    "tags": [
+      "Nguyên sang",
+      "Đam mỹ",
+      "Đoản văn",
+      "Hoàn thành",
+      "Hiện đại",
+      "Ngôi thứ nhất",
+      "Chủ công",
+      "Thụ sủng công",
+      "Gương vỡ lại lành"
+    ],
+    "warning": "Chủ công ngôi thứ nhất (Lộ Diễn Châu × Khâu Du Niên), nhược cường, gương vỡ lại lành, tổng tài thụ lụy tình mua lại cả công ty lẫn căn hộ đối diện để theo đuổi lại công, song khiết 100%, không phản công, không hỗ công, HE ngọt sủng. Các chương có cảnh 18+ (Chương 4, 5, 7, 10, 11, 13, 14) khóa mật khẩu chung của nhà.",
+    "cover": "assets/covers/toi-chi-la-mot-dan-cong-so-binh-thuong.jpg",
+    "synopsis": "Bạn trai cũ thu mua công ty tôi đang làm phải tính sao đây.\n\nNgười bạn trai cũ chia tay đã hơn hai năm bỗng chốc biến thành sếp của tôi, lại còn toan giở trò với tôi…\n\nLộ Diễn Châu công × Khâu Du Niên thụ.",
+    "wpUrl": "https://rockefeller1310.wordpress.com/2026/12/23/muc-luc-toi-chi-la-mot-dan-cong-so-binh-thuong/",
+    "sourceType": "",
+    "sourcePath": "",
+    "airAt": "2026-12-23T09:00:00+07:00",
+    "completedAirAt": "2026-12-23T09:00:00+07:00",
+    "completedAt": "2026-12-23",
+    "scheduleParts": [
+      {
+        "part": 1,
+        "fromChapter": 1,
+        "toChapter": 18,
+        "airAt": "2026-12-23T09:00:00+07:00",
+        "label": "Trọn bộ 18 chương (15 chương chính văn + 3 phiên ngoại)"
+      }
+    ]
   },
   {
     "slug": "nhung-nam-thang-ay-chang-trai-chung-toi-tung-theo-duoi",
@@ -286,55 +263,27 @@
     ]
   },
   {
-    "slug": "sau-khi-ket-hon-chop-nhoang-cung-omega-nha-giau-moi-noi",
-    "title": "Sau khi kết hôn chớp nhoáng cùng Omega nhà giàu mới nổi",
-    "author": "Cựu Đình Vãn",
+    "slug": "han-duc",
+    "title": "Hàn dục",
+    "author": "Biên Lộ",
     "status": "hoan-thanh",
-    "length": "trung-thien",
+    "length": "truong-thien",
     "isOriginal": false,
     "tags": [
-      "Nguyên sang",
       "Đam mỹ",
-      "Hiện đại",
+      "Hiện đại giá không",
       "Chủ công",
-      "ABO",
-      "Cưới trước yêu sau",
-      "Ngọt sủng",
-      "Sinh tử",
+      "Tương ái tương sát",
       "Thụ sủng công",
-      "Có H",
-      "HE"
+      "Cưỡng chế ái"
     ],
-    "warning": "Bản hoàn chỉnh có H (đã bổ sung đầy đủ 4 đoạn H văn nguyên tác). Khóa mật khẩu chung tại các chương có H (Chương 9, 11, 14, 16, 17, 18, 22). Lưu ý: CP chính (Tô Thanh Thế × Lục Huyền) ngọt sủng, thụ khiết 100%, có sinh tử; CP phụ (Sở Tiêu × Hạ Chiêu) công trước khi gặp thụ là dân ăn chơi đào hoa, thụ khiết 100%.",
-    "cover": "assets/covers/sau-khi-ket-hon-chop-nhoang-cung-omega-nha-giau-moi-noi.jpg",
-    "synopsis": "Hai mươi ba năm đầu đời, Tô Thanh Thế lớn lên trong cảnh ghẻ lạnh của người nhà. Triển lãm tranh thất bại cùng nỗi đau bị người yêu cũ phản bội đã đẩy anh xuống vực sâu tuyệt vọng. Rơi vào thế cùng đường, anh đành chấp nhận đi xem mắt theo sắp đặt của gia đình.\n\nNgay khoảnh khắc đầu tiên chạm mặt đối tượng xem mắt, Tô Thanh Thế đã sững sờ: Tại sao người này lại có diện mạo giống bạn trai cũ của anh đến thế?\n\nVốn chỉ định mượn buổi xem mắt để kéo dài thời gian đối phó với gia đình, nào ngờ đối phương lại chủ động đề nghị có thể kết hôn giả, khiến Tô Thanh Thế đâm ra do dự.\n\nTô Thanh Thế: “Hiện tại xung quanh không có ai, chúng ta không cần diễn nữa đâu, cậu có thể buông eo tôi ra được chưa?”\nLục Huyền: “Không được, lỡ đâu có người đột ngột bước vào thì sao.”\nTô Thanh Thế: “Đó là lý do để cậu ôm tôi chặt tới mức này à?”\n\n***\n\nBạn trai cũ: “Mày bị người ta coi là thế thân mà không tự thấy ghê tởm à?”\nLục Huyền (hai mắt sáng rực): “Cái gì cơ? Tôi đã đủ trình được coi là thế thân rồi sao?!”\nBạn trai cũ (khóe miệng giật giật): “… ”\n\nHọa sĩ thanh lãnh thân thế đáng thương mỹ nhân công (Tô Thanh Thế) × Con trai ngốc nhà giàu mới nổi trời đất bao la chồng là lớn nhất trung khuyển cường thụ (Lục Huyền). Thụ cưng chiều công hơn, thiên công, ABO sinh tử (Omega không song tính).",
-    "wpUrl": "https://rockefeller1310.wordpress.com/2026/08/11/sau-khi-ket-hon-chop-nhoang-cung-omega-nha-giau-moi-noi-cuu-dinh-van/",
+    "warning": "Vạn nhân mê bạc tình mỹ thiếu niên công × dàn thụ bệnh kiều si tình (Kiều Du, Cận Ký Nhan, Ôn Dư, Chu Phù, Cận Ký Đông, Lý Du, Bạch Thụy Ý, Trần Lương). Tuyệt đối không phản công, không hỗ công, thụ cưng chiều giam lỏng công tận xương; kết chính văn mở / Vô CP (Hàn Phóng cao chạy xa bay giữ trọn tự do). Các chương cốt truyện mở tự do; riêng 7 chương có cảnh 18+ (Chương 43, 65, 67, 70, 73, 90, 91) khóa mật khẩu chung của nhà.",
+    "cover": "assets/covers/han-duc.jpg",
+    "synopsis": "Kiều Du muốn hôn lên cánh môi cậu, chẳng ngờ Hàn Phóng theo phản xạ né tránh, ánh mắt hắn trầm xuống.\n“Hôn anh.”\nHàn Phóng mím môi, Kiều Du giữ mặt cậu xoay lại rồi hôn xuống.\n“Anh là ai?”\n“Kiều Du.”\n“Em thuộc về ai?”\nMôi Hàn Phóng khẽ mấp máy: “… Thuộc về anh.”\nKiều Du nhếch khóe môi: “Hôn anh.”\n\nLời tác giả:\n1. Chủ công, thụ sủng công, thụ truy công.\n2. Công thuộc phái thực lực diễn xuất, biết co biết duỗi, vừa ngông cuồng lên tận trời xanh lại vừa biết cụp đuôi làm người. (Tái bút: Ngàn vạn lần đừng để vẻ bề ngoài đánh lừa.)\n3. Truyện có một bàn tay vàng phế vật: trong não công có thể giao tiếp với “đồ vật”, xem như một người bạn đồng hành, cảm giác tồn tại cực mờ nhạt, biết đâu ngày nào đó tác giả sực nhớ ra sẽ cho nó phát huy tác dụng.",
+    "wpUrl": "https://rockefeller1310.wordpress.com/2026/12/21/muc-luc-han-duc/",
     "sourceType": "",
-    "sourcePath": ""
-  },
-  {
-    "slug": "bach-diec-so",
-    "title": "Bạch Diệc Sơ",
-    "author": "Tương Tư Bộ Bộ Lai",
-    "status": "hoan-thanh",
-    "length": "doan-van",
-    "isOriginal": false,
-    "tags": [
-      "Chủ công",
-      "Hiện đại",
-      "Mỹ nhược công",
-      "Cường thụ",
-      "Đổi thụ",
-      "Sủng công",
-      "1x1",
-      "HE"
-    ],
-    "warning": "",
-    "cover": "assets/covers/bach-diec-so.jpg",
-    "synopsis": "Bạch Diệc Sơ được Ngụy Chinh nhặt về giữa một ngày tuyết rơi trắng xóa. Trải qua những giằng xé nghiệt ngã của quá khứ để tìm thấy bến đỗ dịu dàng ở chính văn, và thêm một nhánh Phiên ngoại IF nơi cha nuôi Ngụy Chinh quay lại từ đầu nâng niu, cưng chiều cậu cả đời.",
-    "wpUrl": "https://rockefeller1310.wordpress.com/2017/08/04/bach-diec-so-tuong-tu-bo-bo-lai/",
-    "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "completedAt": "2026-12-21"
   },
   {
     "slug": "ban-trai-cu-deu-cam-thay-minh-la-chan-ai",
@@ -411,6 +360,57 @@
         "label": "Trọn bộ 17 chương (12 chương chính văn + 5 phiên ngoại)"
       }
     ]
+  },
+  {
+    "slug": "sau-khi-ket-hon-chop-nhoang-cung-omega-nha-giau-moi-noi",
+    "title": "Sau khi kết hôn chớp nhoáng cùng Omega nhà giàu mới nổi",
+    "author": "Cựu Đình Vãn",
+    "status": "hoan-thanh",
+    "length": "trung-thien",
+    "isOriginal": false,
+    "tags": [
+      "Nguyên sang",
+      "Đam mỹ",
+      "Hiện đại",
+      "Chủ công",
+      "ABO",
+      "Cưới trước yêu sau",
+      "Ngọt sủng",
+      "Sinh tử",
+      "Thụ sủng công",
+      "Có H",
+      "HE"
+    ],
+    "warning": "Bản hoàn chỉnh có H (đã bổ sung đầy đủ 4 đoạn H văn nguyên tác). Khóa mật khẩu chung tại các chương có H (Chương 9, 11, 14, 16, 17, 18, 22). Lưu ý: CP chính (Tô Thanh Thế × Lục Huyền) ngọt sủng, thụ khiết 100%, có sinh tử; CP phụ (Sở Tiêu × Hạ Chiêu) công trước khi gặp thụ là dân ăn chơi đào hoa, thụ khiết 100%.",
+    "cover": "assets/covers/sau-khi-ket-hon-chop-nhoang-cung-omega-nha-giau-moi-noi.jpg",
+    "synopsis": "Hai mươi ba năm đầu đời, Tô Thanh Thế lớn lên trong cảnh ghẻ lạnh của người nhà. Triển lãm tranh thất bại cùng nỗi đau bị người yêu cũ phản bội đã đẩy anh xuống vực sâu tuyệt vọng. Rơi vào thế cùng đường, anh đành chấp nhận đi xem mắt theo sắp đặt của gia đình.\n\nNgay khoảnh khắc đầu tiên chạm mặt đối tượng xem mắt, Tô Thanh Thế đã sững sờ: Tại sao người này lại có diện mạo giống bạn trai cũ của anh đến thế?\n\nVốn chỉ định mượn buổi xem mắt để kéo dài thời gian đối phó với gia đình, nào ngờ đối phương lại chủ động đề nghị có thể kết hôn giả, khiến Tô Thanh Thế đâm ra do dự.\n\nTô Thanh Thế: “Hiện tại xung quanh không có ai, chúng ta không cần diễn nữa đâu, cậu có thể buông eo tôi ra được chưa?”\nLục Huyền: “Không được, lỡ đâu có người đột ngột bước vào thì sao.”\nTô Thanh Thế: “Đó là lý do để cậu ôm tôi chặt tới mức này à?”\n\n***\n\nBạn trai cũ: “Mày bị người ta coi là thế thân mà không tự thấy ghê tởm à?”\nLục Huyền (hai mắt sáng rực): “Cái gì cơ? Tôi đã đủ trình được coi là thế thân rồi sao?!”\nBạn trai cũ (khóe miệng giật giật): “… ”\n\nHọa sĩ thanh lãnh thân thế đáng thương mỹ nhân công (Tô Thanh Thế) × Con trai ngốc nhà giàu mới nổi trời đất bao la chồng là lớn nhất trung khuyển cường thụ (Lục Huyền). Thụ cưng chiều công hơn, thiên công, ABO sinh tử (Omega không song tính).",
+    "wpUrl": "https://rockefeller1310.wordpress.com/2026/08/11/sau-khi-ket-hon-chop-nhoang-cung-omega-nha-giau-moi-noi-cuu-dinh-van/",
+    "sourceType": "",
+    "sourcePath": ""
+  },
+  {
+    "slug": "bach-diec-so",
+    "title": "Bạch Diệc Sơ",
+    "author": "Tương Tư Bộ Bộ Lai",
+    "status": "hoan-thanh",
+    "length": "doan-van",
+    "isOriginal": false,
+    "tags": [
+      "Chủ công",
+      "Hiện đại",
+      "Mỹ nhược công",
+      "Cường thụ",
+      "Đổi thụ",
+      "Sủng công",
+      "1x1",
+      "HE"
+    ],
+    "warning": "",
+    "cover": "assets/covers/bach-diec-so.jpg",
+    "synopsis": "Bạch Diệc Sơ được Ngụy Chinh nhặt về giữa một ngày tuyết rơi trắng xóa. Trải qua những giằng xé nghiệt ngã của quá khứ để tìm thấy bến đỗ dịu dàng ở chính văn, và thêm một nhánh Phiên ngoại IF nơi cha nuôi Ngụy Chinh quay lại từ đầu nâng niu, cưng chiều cậu cả đời.",
+    "wpUrl": "https://rockefeller1310.wordpress.com/2017/08/04/bach-diec-so-tuong-tu-bo-bo-lai/",
+    "sourceType": "",
+    "sourcePath": ""
   },
   {
     "slug": "tan-mat",
@@ -726,7 +726,8 @@
     "synopsis": "Mỹ nhân tra công dịu dàng mà ác liệt, thực lực hùng mạnh, bạc tình × Đủ kiểu thụ đẹp tựa hoa si tình não yêu đương.\n\n“Thiên Vấn” là một bộ truyện tu tiên vả mặt truyền thống, nhân vật chính sở hữu dung mạo kinh thế, thân thế bi thảm, khí vận nghịch thiên, cuối cùng xưng bá thiên hạ, cái thế vô địch.\n\nThế nhưng trời có gió mây bất trắc, tuyến thế giới “Thiên Vấn” xảy ra sự cố nghiêm trọng: Nhân! Vật! Chính! Lại! Chưa! Ra! Đời!\n\nLà nhân viên xuất sắc nhất năm của tổ sửa chữa, Bùi Tố nghĩa vô phản cố nhận lấy nhiệm vụ khôi phục cốt truyện lần này, quyết đặt dấu chấm rực rỡ khép lại công việc cuối cùng của mình.\n\nKết quả xuất sư chưa thắng thân đã thác, hệ thống bất ngờ rớt mạng, anh đầu thai thành vị vương gia đầy dã tâm của một tiểu quốc Đông Châu, ngày đêm đấu trí đấu dũng với ông vua cha giả vờ thương yêu mình cùng gã thái tử bất tài luôn đối đầu gay gắt, ròng rã mười tám năm đằng đẵng mới ngóng được ngày hệ thống kết nối lại.\n\n[Chào ký chủ, tôi là Hệ thống 148, hiện chịu toàn quyền hỗ trợ ngài khôi phục tuyến thế giới trật bánh của “Thiên Vấn”, hy vọng chúng ta hợp tác cùng thắng, tiến tới tương lai tươi sáng.]\n\nBùi Tố: Hệ thống, mẹ kiếp nhà ngươi!\n\n…\n\nTrường kiếm đâm xuyên lồng ngực, bàn tay nắm chuôi kiếm tựa như men theo thân kiếm thọc thẳng vào tim, bị sắc đỏ tươi nuốt chửng.\n\nMáu từ mũi kiếm lăn dài như rót rượu ngon, rỏ đầy mặt đất tanh nồng.\n\nKhoảnh khắc trái tim bị đâm thủng, Hoàng đế dường như hồi quang phản chiếu, đồng tử có thần phản chiếu gương mặt vấy máu trước mắt, tựa hồ nhìn thấu vẻ tàn nhẫn và giễu cợt vô tình lộ ra nơi đáy mắt anh.\n\n“Bùi Tố!”\n\nHuynh trưởng!\n\n…\n\nTrên yến tiệc sinh thần mười bốn tuổi của Bùi Vân, người huynh trưởng cậu yêu kính nhất đã dâng tặng cậu một cơn ác mộng đẫm máu thí phụ sát huynh, thứ đánh thức cậu tỉnh giấc lại chính là lưỡi đao sắc bén tự tay cậu đâm vào ngực huynh trưởng.\n\nCòn cậu chỉ biết sững sờ rơi lệ, dõi nhìn bóng hình huynh trưởng tan vào biển lửa dữ, chẳng còn dấu vết.\n\n*\n\nThí phụ sát huynh rồi giả chết rời đi, Bùi Tố chính thức mở phó bản tu tiên, lăn lộn chốn tu chân giới hơn trăm năm, từ gã tán tu vô danh vươn lên thành bậc đại năng một tay che trời, tất cả cũng chỉ để nhân vật chính sớm ngày chào đời.\n\nChỉ có điều tại sao đứa bé nhân vật chính vừa chào đời trông lại giống anh đến thế?\n\nBùi Tố bế tiểu nhân vật chính mới lọt lòng lên, trầm mặc hồi lâu rồi cất tiếng: “Hình như ta là cha ruột của Long Ngạo Thiên.”\n\nHệ thống 148 nhìn thấu tất thảy: […]\n\n*\n\nCon người Bùi Tố vừa đa tình lại vừa bạc tình.\n\nMái tóc đen dày buông xõa tựa khói mực, mày mắt tuấn mỹ, bờ môi điểm sắc yên chi đỏ mà không diễm tục, chỉ cần khẽ chấm lên gò má, mỉm cười hỏi: “Ngươi không muốn hôn ta sao?”\n\nLiền có vô số kẻ lao tới như thiêu thân nguyện làm kẻ sùng bái dưới chân anh.\n\nKhốn nỗi người này tu Thái Thượng Vong Tình, xưa nay vốn chẳng có chân tâm, lời ngon tiếng ngọt thảy đều là lợi dụng, từng bước toan tính chỉ vì tu luyện, mà lẽ đương nhiên anh cũng sẽ thâu tóm tất cả, bao gồm cả chân tâm lẫn sức mạnh.\n\n[Ngươi vốn cao tay hơn một bậc, ta cố chấp với tình yêu nguyện dâng hiến tất thảy, không oán không hối.]\n\n*\n\n“Trời đất quán trọ đều khách qua đường, nửa làm người ngắm nửa làm khách.”\n\nGỡ mìn của tác giả:\n1. Nhân vật chính là đại tổng công vạn nhân mê cộng đại tra công bạc tình, thiên về cường công, nhân vật chính không phải người hoàn hảo cũng chẳng phải người tốt, sẽ lợi dụng tình cảm để mưu cầu lợi ích, truyện chia đều hai nửa tu luyện và yêu đương.\n2. Truyện chậm nhiệt, tình tiết văn án có lẽ khá về sau mới diễn ra, chương mười bắt đầu tu tiên, viết theo phong cách tu tiên truyền thống có thêm chút thiết lập riêng, tác giả cố gắng viết chỉn chu, xin đừng quá bắt bẻ vài chi tiết logic nhỏ, mọi cốt truyện chỉ phục vụ cho nhân vật chính.\n3. Toàn bộ thụ đều khiết và dung mạo tuyệt đẹp (sạch cả thân lẫn tâm, ngay cả nắm tay bừa bãi cũng chưa từng, tác giả thuộc phái phong kiến cổ hủ), không mua cổ phiếu chọn thụ, chỉ có gom hết hoặc không ai cả.\n4. Truyện có sinh tử (hiện dự kiến hai ba đứa).\n5. Lần đầu tác giả viết thể loại này, tác phẩm thuần thỏa mãn sở thích cá nhân kiêm luyện bút, văn phong mộc mạc đơn giản, mọi người cân nhắc kỹ trước khi nhảy hố.\n\nGiới thiệu một câu: Sao ta lại thành cha ruột của Long Ngạo Thiên thế này?\nLập ý: Không sợ đớn đau, hướng về tương lai.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/hinh-nhu-ta-la-cha-ruot-cua-long-ngao-thien/",
     "sourceType": "json",
-    "sourcePath": "..\\SungCongAudio_ChaRuotLongNgaoThien\\data\\chapters.json"
+    "sourcePath": "..\\SungCongAudio_ChaRuotLongNgaoThien\\data\\chapters.json",
+    "warning": ""
   },
   {
     "slug": "25-cau-chuyen-tinh-yeu",
@@ -750,7 +751,8 @@
     "synopsis": "Ngày đầu tiên sinh viên năm ba Khương Tân Châu chuyển sang cơ sở cũ của trường, cậu đã nghe đồn gần cổng Nam có một tiệm trà sữa mà ông chủ sở hữu nhan sắc nghiêng nước nghiêng thành. Tối hôm ấy, mấy cậu bạn cùng phòng rủ nhau đi mở mang tầm mắt, Khương Tân Châu lạnh lùng từ chối: “Người đẹp nhất tôi từng thấy rồi.”\n\nĐám bạn đi ngắm người đẹp trở về, bạn cùng phòng A lập tức tuyên bố đã rơi vào lưới tình, bắt cả phòng ký túc xá hiến kế theo đuổi người ta. Khương Tân Châu phiền không chịu nổi, buông gọn một câu: “Mặt dày lên, một chiêu tất thắng.”\n\nMột tuần sau, Khương Tân Châu tình cờ chạm mặt đại mỹ nhân nghiêng nước nghiêng thành trong lời đồn kia… Xong đời, gương mặt ấy giống hệt người tình trong mộng của chính cậu.\n\nĐêm đó, trên diễn đàn đại học S xuất hiện một bài đăng cầu cứu khẩn cấp: Tôi bày mưu cho anh em theo đuổi người đẹp, đuổi nửa ngày mới phát hiện đó là người trong lòng của chính tôi, giờ phải mở lời với thằng bạn thế nào đây?\n\nMỹ nhân công đại lão giả gái trong ngoài bất nhất (Ninh Thúy) × Thụ cuồng chiều người yêu trầm mặc ít lời (Khương Tân Châu). Ninh Thúy là công.\n\nHành trình theo đuổi chồng bằng đủ mọi kỹ năng, bánh ngọt tình yêu, thụ theo đuổi công, thụ sủng công.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/25-cau-chuyen-tinh-yeu/",
     "sourceType": "docx",
-    "sourcePath": "..\\25 câu chuyện tình yêu.docx"
+    "sourcePath": "..\\25 câu chuyện tình yêu.docx",
+    "warning": ""
   },
   {
     "slug": "ca-tung-ke-can-ba",
@@ -870,7 +872,8 @@
     "synopsis": "Thuở ban đầu, cây cao vượt rừng, gió ắt quật gãy.\nAnh yêu nồng nhiệt chân thành, đổi lại chỉ toàn thê lương lạnh lẽo.\nVề sau, hòa ánh sáng lẫn vào tàn tro.\n\nLưu ý đọc truyện:\n1. Mỹ công ngạo khí vạn nhân mê hơi ngốc nghếch, thụ chính bài là Trịnh tiên sinh.\n2. Đổi thụ, tu la tràng. Mô típ cũ, máu chó, làm màu. Cưỡng chế ái; NTR; giới nhà giàu hỗn loạn; quậy trời khuấy đất. Viết xả láng theo ý mình.\n3. Không nhận phê bình hay bắt bẻ soi mói, hiện chưa uống thuốc, đang từ bỏ điều trị.\n\nGiới thiệu một câu: Tiện công tra thụ, đoán xem tác giả vừa chịu kích thích gì.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/anh-sang-tu-tan-tro/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "trung-toc-chi-thoat-khoi-doan-sung",
@@ -895,7 +898,8 @@
     "synopsis": "Diệp Lăng xuyên cả người tới một hành tinh hoang, bị bắt đem bán đấu giá như nhân loại cổ đại, nào ngờ lại được Trùng tộc nhận ra là hùng tử vô cùng trân quý.\n\nMang thân phận hùng tử cấp S mấy ngàn năm chưa từng xuất hiện, Diệp Lăng được nuông chiều hết mực, đại lão khắp các ngả đỏ hoe vành mắt, chỉ khao khát chiếm hữu cậu rồi phủ phục dưới chân cậu.\n\nThế nhưng để trở về nhà, cậu bắt buộc phải thu thập độ hảo cảm của ba hùng trùng. Giữa cả vũ trụ có số hùng trùng đếm trên đầu ngón tay, nhiệm vụ này đang đùa cậu chắc?\n\nHuống hồ còn có những ánh mắt si mê chằm chằm rình rập của đám thư trùng kia…\n\nĐủ kiểu thư trùng: Thượng tướng núi băng lạnh lùng, Thái tử cún sữa thuần tình, Tinh tặc ngông nghênh bất kham, Thiếu chủ cún sói nhỏ phúc hắc, Thủ lĩnh mặt lạnh cố chấp…\nTu la tràng khắp chốn.\n\nHướng dẫn thưởng thức:\n1. Có đủ kiểu mô típ tự vả, hỏa táng tràng, tu la tràng, cường thủ hào đoạt, rớt mã giáp, hơi hướng M nhẹ, siêu ngọt siêu tô.\n3. Truyện giải trí nhẹ nhàng đơn giản, bệnh mỹ nhân kiêu ngạo ranh mãnh vạn nhân mê hùng trùng công và đại lão hùng mạnh cố chấp thụ.\n\nGiới thiệu một câu: Xuyên thành hùng tử cấp S rơi vào tu la tràng vạn nhân mê.\nLập ý: Giữa kẽ hở tu la tràng vạn nhân mê tìm đường sinh tồn.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/trung-toc-chi-thoat-khoi-doan-sung/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "hung-trung-duy-nhat-cua-trung-toc",
@@ -918,7 +922,8 @@
     "synopsis": "[Song nam chính, công khống, trùng tộc, đoàn sủng, thụ sủng công]\n\nAbel là một hùng trùng thuần huyết trân quý, cậu là báu vật của Trùng tộc, là Vương của Trùng tộc.\n\nThế nhưng sự bao bọc thái quá của Trùng tộc khiến cậu thấy phiền chán vô cùng, cậu chỉ muốn làm một chú trùng tự do tự tại, muốn đi đâu thì đi.\n\nCuối cùng Abel không chịu nổi nữa, cậu quyết định bỏ nhà ra đi!\n\nCó điều ai nói cho cậu biết đây là đâu được không? Sao còn chưa kịp bỏ đi đã rời khỏi nhà, lại còn đi một mạch tới tận hai ngàn năm sau thế này.\n\nAbel phát hiện Trùng tộc hai ngàn năm sau không còn hùng trùng nào nữa.\n\nCậu quyết tâm bằng mọi giá phải giữ chặt lớp vỏ ngụy trang của mình, tuyệt đối không được để bại lộ!\n\nĐám thư trùng: Chú trùng này yếu ớt quá, ta chỉ cần một tay là… là bế gọn lên được rồi.\n\nTái bút:\nNhân vật chính là công, là công, là đại tổng công tuyệt đối.\nSiêu tô, nhân vật chính vạn nhân mê, cả thế giới đều yêu cậu, đoàn sủng.\nNhân vật chính khá kiều khí tùy hứng, ai kỵ xin cân nhắc kỹ trước khi vào.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/hung-trung-duy-nhat-cua-trung-toc/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "ai-se-la-nguoi-tiep-theo-nuoi-toi",
@@ -990,7 +995,8 @@
     "synopsis": "Ô dê!! Nam thần phá sản rồi, cuối cùng tôi cũng có cơ hội thừa nước đục thả câu rồi! (Tống Lăng Ức)\n\nPhú nhị đại phá sản công × Minh tinh trung khuyển thụ.\nGiới thiệu một câu: Phú nhị đại phá sản công × Minh tinh trung khuyển thụ.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/san-hu-nhi-nhap/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "ngay-giam-cam",
@@ -1036,7 +1042,8 @@
     "synopsis": "Lục Lan Sênh làm nghề tiếp khách nam, khi vị khách hàng nam đầu tiên ngỏ lời kết hôn cùng cậu, cậu chẳng mảy may suy nghĩ đã gật đầu đồng ý ngay, dẫu sao cuộc đời cậu quá đỗi bình lặng, không chút thăng trầm nào cả. Chi bằng thêm chút kích thích, ân oán hào môn yêu hận dây dưa gì đó, mới nghe thôi đã thấy hào hứng rồi. Thế nhưng cậu nằm mơ cũng không ngờ nổi, thứ mình vớ phải lại là một viên kẹo mạch nha có vẫy cách mấy cũng chẳng rũ ra được.\n\nLục Lan Sênh [vẻ mặt ghét bỏ]: “Chẳng phải đã giao ước ba điều, không ai được phép phải lòng ai, bằng không sẽ ly hôn và toàn bộ tài sản đều thuộc về người kia sao?”\n\nĐàm Tương Hòa [cười si hán]: “Không sao, đằng nào tiền của anh cũng đều là của em, ừm… ngay cả anh cũng là của em.” [Nhào tới đè xuống]\n\nMỹ nhược công tùy hứng ngoài chất lượng cuộc sống ra chẳng bận tâm bất cứ thứ gì, thích trêu hoa ghẹo nguyệt lung tung, lúc nào cũng có thể ngoại tình, không tiết tháo lại tự luyến × Cường thụ tổng tài si hán trung khuyển.\n\nChủ công, thụ sủng công, thụ truy công.\nNhược công cường thụ.\nCông vẫn cứ là siêu tô!\nCưới trước yêu sau, trước ngược công sau ngược thụ.\n\nVề chuyện ngược công: Đó là dưới góc nhìn của thụ thấy vậy thôi, thực chất bản thân công hoàn toàn không có cảm giác bị ngược chút nào, bởi chất lượng cuộc sống mà cậu để tâm nhất lại cực kỳ sung túc, những chuyện khác cậu chẳng mảy may để bụng, hơn nữa cậu cũng không thích thụ.\nVề chuyện ngược thụ: Cái đó thì ngược thật sự, vì thụ lỡ phải lòng công mất rồi, trong khi công vẫn chẳng hề thích anh.\n\nGiới thiệu một câu: Câu chuyện máu chó anh yêu cậu mà cậu chẳng yêu anh.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/lan-senh/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "vuc-sau",
@@ -1058,7 +1065,8 @@
     "synopsis": "Có quỷ súc biến thái thụ, cũng có nhân thê ôn nhu thụ.\n\nBất luận mang thuộc tính gì, cuối cùng đều là bệnh kiều si tình thụ.\n\nĐoạn đầu có ngược nhẹ, tiếp đến sẽ chỉ toàn ấm áp ngọt ngào.\n\nKết cục: 1v1, CP Kỷ Uyên × Tạ Cảnh Thần, truyện chủ công.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/vuc-sau/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "giac-mong-ngan-nam",
@@ -1083,7 +1091,8 @@
     "synopsis": "Quý Trần Lăng chẳng thể diễn tả nổi cảm xúc trong lòng mình. Ngay khoảnh khắc vô tình bắt gặp bức hình mỹ nam trên mạng, hồn vía cậu lập tức bay thẳng lên chín tầng mây. Trong tâm trí cậu chỉ còn quẩn quanh duy nhất hình ảnh chàng trai tuyệt sắc nghiêng đầu thoáng ngoái nhìn mình.\n\nNgay cả nơi thầm kín xưa nay vốn chẳng chịu nghe lời cũng bỗng chốc trỗi dậy mãnh liệt. Quý Trần Lăng buồn rầu vò rối mái tóc, không muốn để cảm xúc của bản thân bị chi phối bởi một tấm ảnh vô tri, song rốt cuộc vẫn chẳng tài nào khống chế nổi chính mình. Đợi đến khi hoàn hồn trở lại, cậu đã ngồi yên vị trước màn hình máy vi tính tự bao giờ.\n\nNói ngắn gọn là: Tiểu thụ vừa nhìn thấy công một lần đã lập tức nhất kiến chung tình.\n\nTiểu công là con ruột của tác giả, không ngược công, thụ sủng công.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/giac-mong-ngan-nam/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "du-nhu-cuong-ca",
@@ -1106,7 +1115,8 @@
     "synopsis": "Sát thần mặt lạnh Diệp Cuồng Ca nhận nuôi hai đứa trẻ, trong tay một Diệp Cuồng Ca không chút kinh nghiệm nuôi con, hai đứa nhỏ ấy một đứa bị nuôi chết, một đứa bị nuôi hư.\n\nĐoản văn nhỏ, sẽ không quá dài.\n\nHướng công khống, 1v1, không ngược, ngọt văn (chắc vậy).\n\nPhóng túng tùy ý trước cường sau nhược công × Nhỏ tuổi hơn hắc hóa trước nhược sau cường thụ.\nGiới thiệu một câu: Phóng túng tùy ý công × Nhỏ tuổi hơn hắc hóa thụ.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/du-nhu-cuong-ca/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "khong-gian-chi-tu-ai",
@@ -1125,7 +1135,8 @@
     "synopsis": "Một câu chuyện đan xen giữa không gian khép kín và chấp niệm yêu thương mãnh liệt, giằng co cảm xúc nhưng đầy sức hút.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/khong-gian-chi-tu-ai/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "toi-yeu-nguoi-khi-nguoi-vinh-vien-roi-xa-toi",
@@ -1147,7 +1158,8 @@
     "synopsis": "Anh thích em, em không thích anh.\n\nAnh yêu em, em thích anh.\n\nAnh rời xa em, em mới biết mình đã yêu anh.\n\nĐổi thụ, trước ngược công sau ngược thụ. Truyện chủ công: Cố Qua (công) × Hoắc Hồ (thụ chính), Bạch Độ (pháo hôi thụ).",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/toi-yeu-nguoi-khi-nguoi-vinh-vien-roi-xa-toi/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "duong-tu-tu-nguoi-lau-dai",
@@ -1169,7 +1181,8 @@
     "synopsis": "Mười năm đau thương, mười năm thương nhớ, mấy ai chưa từng bẽ bàng, chưa từng ngỡ ngàng.\n\nEm cố chấp theo sau bước chân người, trông mong một lần người ngoảnh mặt nhìn lại, vậy mà người vẫn vô tâm dẫu biết em vì người mà buồn thê thảm.\n\nĐồ ngốc, quay lại nhìn em đi!\n\nMười năm cố chấp cuối cùng cũng được đền đáp, cớ sao lại có kẻ nhảy vào phá ngang? Chỉ cần người ở bên, em nguyện gồng gánh cả thế giới. Chuyện tình đôi ta đẹp nhất thế gian này.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/duong-tu-tu-nguoi-lau-dai/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "bao-duong",
@@ -1189,7 +1202,8 @@
     "synopsis": "Đoản văn hiện đại gọn gàng, ngọt ngào với mô-típ quan hệ bao dưỡng chuyển hóa thành tình yêu chân thành.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/bao-duong/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "cai-goi-la-tam-su",
@@ -1213,7 +1227,8 @@
     "synopsis": "Đến đây nào, làm tổn thương nhau đi nào.\n\nChỉ một câu thôi: Tôi không yêu em, tôi yêu cậu ấy.\n\nLưu ý gỡ mìn: Công thuộc tính vạn nhân mê, đứng núi này trông núi nọ, có tình tiết một chân đạp hai thuyền.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/cai-goi-la-tam-su/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "moi-ngay-deu-co-mot-guong-mat-khac-nhau",
@@ -1236,7 +1251,8 @@
     "synopsis": "Nhãn nội dung: Tình hữu độc chung.\nVai chính: Trát Kỷ, Trì Hàm Thọ. Khác: Chủ công, si hán.",
     "wpUrl": "https://rockefeller1310.wordpress.com/category/moi-ngay-deu-co-mot-guong-mat-khac-nhau/",
     "sourceType": "",
-    "sourcePath": ""
+    "sourcePath": "",
+    "warning": ""
   },
   {
     "slug": "chu-nha-beo",
