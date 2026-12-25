@@ -17,6 +17,9 @@ body.scd-app-mode .pwa-hide-in-standalone,body.scd-app-home .hero-card,body.scd-
 .scd-app-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 4px 14px}
 .scd-app-header small{display:block;color:var(--text-muted);margin-bottom:6px}
 .scd-app-header h1{font:800 clamp(1.25rem,4vw,1.8rem)/1.4 var(--font-ui);margin:0}
+.scd-app-sync-meta{margin-top:5px;font:600 .8rem/1.4 var(--font-ui);color:var(--rose)}
+.scd-ptr-indicator{margin:6px 0 4px;padding:9px 14px;border-radius:14px;background:var(--rose-bg,#fff0f6);border:1px dashed var(--rose,#d95884);color:var(--rose-dark,#9d174d);font:700 .82rem/1.4 var(--font-ui);text-align:center}
+.scd-ptr-indicator[hidden]{display:none!important}
 .scd-app-icon{width:46px;height:46px;display:inline-grid;place-items:center;border-radius:16px;border:1px solid var(--border-soft);background:var(--bg-card);color:var(--rose);cursor:pointer;flex-shrink:0}
 .scd-app-icon svg,.scd-tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
 .scd-resume{display:block;margin:0 0 18px;padding:18px 20px;border:1px solid var(--rose-border);border-radius:22px;background:linear-gradient(120deg,var(--rose-bg),var(--lavender-bg));color:var(--text-main);text-decoration:none}

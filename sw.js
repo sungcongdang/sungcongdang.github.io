@@ -3,7 +3,7 @@
    - Offline App Shell + Offline Story Reader + Auto-Update Catalog
    ========================================================================= */
 
-const CACHE_VERSION = 'scd-pwa-tet2027-v20261225c';
+const CACHE_VERSION = 'scd-pwa-tet2027-v20261225d';
 const SW_VERSION = CACHE_VERSION;
 const SHELL_CACHE = `${SW_VERSION}-shell`;
 const STORY_CACHE = 'scd-stories-offline-v1';
@@ -108,6 +108,8 @@ self.addEventListener('activate', (event) => {
           './data/stories/nhin-ro-tinh-the-di-duoc-khong.json',
           './data/stories/ho-tanh-sau-mua-dau.js',
           './data/stories/ho-tanh-sau-mua-dau.json',
+          './data/stories/sau-khi-phao-hoi-doan-tinh-tuyet-duc-bon-ho-hoi-han-khong-kip.js',
+          './data/stories/sau-khi-phao-hoi-doan-tinh-tuyet-duc-bon-ho-hoi-han-khong-kip.json',
           './data/stories/ban-ve-to-chat-nghe-nghiep-cua-mot-ke-lam-nen.js',
           './data/stories/ban-ve-to-chat-nghe-nghiep-cua-mot-ke-lam-nen.json'
         ];
@@ -220,14 +222,17 @@ self.addEventListener('fetch', (event) => {
   const cleanKey = stripQuery(urlObj);
   const path = urlObj.pathname;
 
-  // 1. Catalog data & HTML pages -> Network-First (always auto-updates new stories immediately!)
+  // 1. Catalog data, HTML pages & core App JS/CSS -> Network-First (always auto-updates new stories & App UI immediately!)
   if (
     req.mode === 'navigate' ||
     path.endsWith('.html') ||
     path.endsWith('/') ||
     path.endsWith('/data/catalog.js') ||
     path.endsWith('/data/catalog.json') ||
-    path.endsWith('/manifest.json')
+    path.endsWith('/manifest.json') ||
+    path.endsWith('/assets/pwa.js') ||
+    path.endsWith('/assets/app-exclusive.js') ||
+    path.endsWith('/assets/app-exclusive.css')
   ) {
     event.respondWith(networkFirst(req, SHELL_CACHE, cleanKey, 4000));
     return;

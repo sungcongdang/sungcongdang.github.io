@@ -178,15 +178,70 @@
   function openPlay() {
     openSheet('Một chút thư giãn', `<p class="scd-app-note">Nghỉ giữa những chương truyện, tìm thêm một niềm vui.</p><a class="scd-app-btn" href="${href('game-sung-cong.html')}">Chơi game Sủng Công</a><a class="scd-app-btn" href="${href('quiz-gu-truyen.html')}">Khám phá gu truyện</a><a class="scd-app-btn" href="https://www.youtube.com/@SungCongAudio" target="_blank" rel="noopener">Nghe Sủng Công Audio ↗</a>`, 'play');
   }
+  function appSyncMetaHtml() {
+    const visible = stories();
+    const now = Date.now();
+    const readable = visible.filter(s => s && s.hasLocal && (!s.airAt || isNaN(Date.parse(s.airAt)) || now >= Date.parse(s.airAt))).length;
+    const upcoming = visible.filter(s => s && s.airAt && !isNaN(Date.parse(s.airAt)) && now < Date.parse(s.airAt)).length;
+    if (!visible.length) return '';
+    return `📚 <strong>${readable} bộ đọc ngay</strong>${upcoming ? ` · ⏰ ${upcoming} bộ sắp lên sóng` : ''} · Tự động cập nhật`;
+  }
+  function updateAppHeaderMeta() {
+    const el = $('#scd-app-sync-meta');
+    if (el) el.innerHTML = appSyncMetaHtml();
+    const btn = $('#scd-shelf-explore-all');
+    if (btn) {
+      const readable = stories().filter(s => s && s.hasLocal && (!s.airAt || isNaN(Date.parse(s.airAt)) || Date.now() >= Date.parse(s.airAt))).length;
+      btn.textContent = `📚 Xem trọn bộ ${readable || stories().length} truyện mới nhất ở Khám phá →`;
+    }
+  }
+  function mountPullToRefresh(wrap) {
+    let startY = 0, pulling = false, armed = false;
+    const indicator = node('div', 'scd-ptr-indicator', '↓ Kéo xuống để cập nhật truyện mới nhất');
+    indicator.id = 'scd-ptr-indicator';
+    indicator.hidden = true;
+    wrap.prepend(indicator);
+    window.addEventListener('touchstart', e => {
+      if ((window.scrollY || document.documentElement.scrollTop || 0) <= 2 && e.touches.length === 1 && !$('dialog[open]')) {
+        startY = e.touches[0].clientY;
+        pulling = true;
+        armed = false;
+      } else {
+        pulling = false;
+      }
+    }, { passive: true });
+    window.addEventListener('touchmove', e => {
+      if (!pulling) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy > 38 && (window.scrollY || 0) <= 2) {
+        indicator.hidden = false;
+        armed = dy > 82;
+        indicator.textContent = armed ? '✨ Thả tay để đồng bộ truyện mới nhất...' : '↓ Kéo xuống thêm để làm mới thư viện';
+      } else if (dy < 10) {
+        indicator.hidden = true;
+        armed = false;
+      }
+    }, { passive: true });
+    window.addEventListener('touchend', async () => {
+      if (!pulling) return;
+      pulling = false;
+      if (!armed) { indicator.hidden = true; return; }
+      armed = false;
+      indicator.textContent = '⏳ Đang đồng bộ truyện mới nhất...';
+      await softLiveSync(true);
+      setTimeout(() => { indicator.hidden = true; }, 700);
+    }, { passive: true });
+  }
   function mountHome() {
     const wrap = $('.wrap'); if (!wrap) return;
     document.body.classList.add('scd-app-home');
     const hour = new Date().getHours();
     const greeting = hour < 5 ? 'Đêm đã khuya' : hour < 11 ? 'Chào buổi sáng' : hour < 14 ? 'Chào buổi trưa' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
-    const head = node('header', 'scd-app-header', `<div><small>${greeting} · Công Khống Đảng – Sủng Công Đảng</small><h1>Hôm nay đọc bộ nào?</h1></div><div style="display:flex;gap:8px;align-items:center;"><button class="scd-app-icon" type="button" data-app-sync title="Đồng bộ truyện mới nhất" aria-label="Đồng bộ truyện mới nhất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button><button class="scd-app-icon" type="button" data-app-search aria-label="Tìm truyện">${svg('search')}</button></div>`);
+    const head = node('header', 'scd-app-header', `<div><small>${greeting} · Công Khống Đảng – Sủng Công Đảng</small><h1>Hôm nay đọc bộ nào?</h1><div id="scd-app-sync-meta" class="scd-app-sync-meta">${appSyncMetaHtml()}</div></div><div style="display:flex;gap:8px;align-items:center;"><button class="scd-app-icon" type="button" data-app-sync title="Đồng bộ truyện mới nhất" aria-label="Đồng bộ truyện mới nhất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button><button class="scd-app-icon" type="button" data-app-search aria-label="Tìm truyện">${svg('search')}</button></div>`);
     wrap.prepend(head);
+    mountPullToRefresh(wrap);
     head.querySelector('[data-app-search]').onclick = () => { homeView('home', true); $('#search-input')?.scrollIntoView({ block: 'center' }); $('#search-input')?.focus({ preventScroll: true }); };
-    head.querySelector('[data-app-sync]').onclick = forceAppSync;
+    head.querySelector('[data-app-sync]').onclick = () => softLiveSync(true);
     const resume = node('div'); resume.id = 'scd-app-resume'; head.after(resume);
     const shelf = node('section', 'scd-bookshelf'); shelf.id = 'scd-bookshelf'; shelf.hidden = true; resume.after(shelf);
     dockTetControls(head);
@@ -227,6 +282,7 @@
     new MutationObserver(syncStatusBarTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
   function refreshHome() {
+    updateAppHeaderMeta();
     const recent = Object.entries(historyMap()).filter(([, h]) => h && typeof h === 'object').sort((a, b) => (Number(b[1].ts) || 0) - (Number(a[1].ts) || 0));
     const first = recent.find(([slug]) => story(slug));
     const target = $('#scd-app-resume');
@@ -263,7 +319,9 @@
       ['offline', 'Đã lưu máy', s => !!o[s.slug]]
     ];
     if (!el.querySelector('.scd-shelf-filters')) {
-      el.innerHTML = `<h2>Tủ truyện</h2><p class="scd-app-note">Những bộ bạn yêu thích, đã lưu máy và vừa đọc gần đây.</p><div class="scd-shelf-filters" role="group" aria-label="Lọc tủ truyện">${filters.map(([key]) => `<button type="button" data-shelf-filter="${key}" aria-controls="scd-shelf-results"></button>`).join('')}</div><div id="scd-shelf-results"></div>`;
+      const readableCnt = stories().filter(s => s && s.hasLocal && (!s.airAt || isNaN(Date.parse(s.airAt)) || Date.now() >= Date.parse(s.airAt))).length;
+      el.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;"><h2>Tủ truyện cá nhân</h2><button class="scd-app-btn" type="button" id="scd-shelf-explore-all" style="margin:0;padding:8px 13px;min-height:38px;font-size:.8rem;">📚 Xem trọn bộ ${readableCnt || stories().length} truyện mới nhất ở Khám phá →</button></div><p class="scd-app-note">Những bộ bạn bấm Yêu thích, Đã lưu máy hoặc vừa đọc gần đây (toàn bộ truyện mới lên sóng nằm ở mục Khám phá).</p><div class="scd-shelf-filters" role="group" aria-label="Lọc tủ truyện">${filters.map(([key]) => `<button type="button" data-shelf-filter="${key}" aria-controls="scd-shelf-results"></button>`).join('')}</div><div id="scd-shelf-results"></div>`;
+      el.querySelector('#scd-shelf-explore-all').addEventListener('click', () => homeView('home', true));
       el.querySelector('.scd-shelf-filters').addEventListener('click', e => {
         const button = e.target.closest('[data-shelf-filter]'); if (!button) return;
         shelfFilter = button.dataset.shelfFilter;
@@ -520,8 +578,34 @@
     return { progress };
   }
 
+  async function softLiveSync(showToastMsg) {
+    if (showToastMsg) toast('⏳ Đang cập nhật danh sách truyện mới nhất...');
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        regs.forEach(r => {
+          r.update().catch(() => {});
+          if (r.waiting) r.waiting.postMessage({ type: 'SKIP_WAITING' });
+        });
+      }
+      if (typeof window.SCDLiveSync === 'function') {
+        await window.SCDLiveSync();
+      }
+      await loadCatalog();
+      if (window.SCDPwa?.syncCachedStoriesFromStorage) {
+        await window.SCDPwa.syncCachedStoriesFromStorage();
+      }
+      if (showToastMsg) {
+        const readable = stories().filter(s => s && s.hasLocal && (!s.airAt || isNaN(Date.parse(s.airAt)) || Date.now() >= Date.parse(s.airAt))).length;
+        toast(`✨ Đã đồng bộ mới nhất (${readable} bộ đọc ngay)!`);
+      }
+    } catch (_) {
+      if (showToastMsg) toast('⚠️ Chưa kết nối được mạng, đang hiển thị bản lưu trong máy.');
+    }
+  }
+
   async function forceAppSync() {
-    toast('⏳ Đang kéo danh sách truyện mới nhất về App...');
+    toast('⏳ Đang làm mới toàn bộ App & danh sách truyện...');
     try {
       if ('serviceWorker' in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();
@@ -597,6 +681,12 @@
       const u = new URL(a.href, location.href);
       if (u.origin === location.origin && /(?:\.html|\/)$/i.test(u.pathname)) { u.searchParams.set(native() ? 'source' : 'app', native() ? 'pwa' : '1'); a.href = u.href; }
     }, true);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && active) softLiveSync(false);
+    });
+    window.addEventListener('pageshow', () => {
+      if (active) softLiveSync(false);
+    });
     loadCatalog();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();

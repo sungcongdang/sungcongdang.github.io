@@ -19,7 +19,7 @@
   <script>
     // Bootstrap SW force-updater: wakes up even stale pre-update Service Workers on installed iOS/Android/Desktop PWAs!
     (function () {
-      var APP_BUILD = '20261225c';
+      var APP_BUILD = 'v20261225d';
       try {
         var prev = localStorage.getItem('scd_app_build_ver');
         if ('serviceWorker' in navigator) {
@@ -48,7 +48,7 @@
       } catch (e) {}
     })();
   </script>
-  <script src="assets/pwa.js?v=v20261225c" defer></script>
+  <script src="assets/pwa.js?v=v20261225d" defer></script>
   <meta name="description" content="Thư viện đọc truyện đam mỹ Chủ Công – Thụ Sủng Công – Công Khống không quảng cáo của Công Khống Đảng – Sủng Công Đảng.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,8 +56,8 @@
   <link rel="stylesheet" href="assets/styles.css?v=6">
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=v20261225c">
-  <script src="assets/app-exclusive.js?v=v20261225c"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=v20261225d">
+  <script src="assets/app-exclusive.js?v=v20261225d"></script>
 </head>
 <body>
   <div class="wrap">
@@ -282,7 +282,7 @@
   </div>
 
   <script src="assets/views.js?v=5"></script>
-  <script src="data/catalog.js?v=v20261225c"></script>
+  <script src="data/catalog.js?v=v20261225d"></script>
   <script>
     (function () {
       const POPULAR_TAGS = [
@@ -708,10 +708,10 @@
           } else if (state.sort === 'az') {
             filtered.sort((a, b) => a.title.localeCompare(b.title, 'vi'));
           } else {
-            // Default: Truyện mới lên sóng đọc được ngay đứng đầu, ngay cạnh thẻ nhá hàng ngày mai, giữ đúng thứ tự mới nhất
+            // Default: Truyện mới lên sóng đọc được ngay đứng đầu, ngay cạnh thẻ nhá hàng sắp ra mắt, giữ đúng thứ tự mới nhất trong catalog
             filtered.sort((a, b) => {
-              const rankA = (a.hasLocal && !a.isUpcoming) ? 2 : (a.isUpcoming ? 2 : 0);
-              const rankB = (b.hasLocal && !b.isUpcoming) ? 2 : (b.isUpcoming ? 2 : 0);
+              const rankA = (a.hasLocal && !a.isUpcoming) ? 3 : (a.isUpcoming ? 2 : 0);
+              const rankB = (b.hasLocal && !b.isUpcoming) ? 3 : (b.isUpcoming ? 2 : 0);
               if (rankB !== rankA) return rankB - rankA;
               return 0;
             });
@@ -868,32 +868,91 @@
         }
       }
 
-      if (window.SCD_CATALOG) {
-        init(window.SCD_CATALOG);
-        // Silent background live-sync for installed PWA / mobile WebView so newly aired stories always appear immediately without reinstalling!
-        fetch('data/catalog.js?v=v202612251426' + Date.now(), { cache: 'no-store' })
+      let latestRawCatalog = window.SCD_CATALOG || null;
+      let syncInFlight = false;
+      let lastSyncAttemptMs = 0;
+
+      function catalogDigest(rawCat) {
+        if (!rawCat || !Array.isArray(rawCat.stories)) return '';
+        const vis = applyScheduleToCatalog(rawCat);
+        return [
+          rawCat.generatedAt || '',
+          rawCat.totalStories || 0,
+          rawCat.totalChapters || 0,
+          vis.readableStories || 0,
+          vis.totalStories || 0,
+          (vis.stories || []).slice(0, 6).map(s => s.slug + ':' + (s.isUpcoming ? '0' : '1') + ':' + (s.chapterCount || 0)).join('|')
+        ].join('::');
+      }
+
+      let lastRenderedDigest = '';
+
+      function applyFreshCatalog(fresh, forceRender) {
+        if (!fresh || !Array.isArray(fresh.stories)) return false;
+        latestRawCatalog = fresh;
+        window.SCD_CATALOG = fresh;
+        const nextDigest = catalogDigest(fresh);
+        if (forceRender || nextDigest !== lastRenderedDigest) {
+          lastRenderedDigest = nextDigest;
+          init(fresh);
+          window.dispatchEvent(new CustomEvent('scd-catalog-synced', { detail: currentCatalog || fresh }));
+          return true;
+        }
+        return false;
+      }
+
+      function syncLiveCatalog(forceNow) {
+        const now = Date.now();
+        // Also unlock any scheduled story whose airAt just passed (e.g. 17:00) even before network finishes
+        if (latestRawCatalog) {
+          applyFreshCatalog(latestRawCatalog, false);
+        }
+        if (syncInFlight) return Promise.resolve(false);
+        if (!forceNow && now - lastSyncAttemptMs < 8000) return Promise.resolve(false);
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(false);
+        syncInFlight = true;
+        lastSyncAttemptMs = now;
+        return fetch('data/catalog.json?_t=' + now, { cache: 'no-store' })
           .then(r => r.ok ? r.json() : null)
           .then(fresh => {
-            if (fresh && Array.isArray(fresh.stories) && (
-              fresh.generatedAt !== window.SCD_CATALOG.generatedAt ||
-              fresh.totalStories !== window.SCD_CATALOG.totalStories ||
-              fresh.totalChapters !== window.SCD_CATALOG.totalChapters
-            )) {
-              window.SCD_CATALOG = fresh;
-              init(fresh);
-              window.dispatchEvent(new CustomEvent('scd-catalog-synced', { detail: fresh }));
-            }
+            syncInFlight = false;
+            return applyFreshCatalog(fresh, false);
           })
-          .catch(() => {});
+          .catch(() => {
+            syncInFlight = false;
+            return false;
+          });
+      }
+
+      window.SCDLiveSync = () => syncLiveCatalog(true);
+
+      if (window.SCD_CATALOG) {
+        applyFreshCatalog(window.SCD_CATALOG, true);
+        // Silent background live-sync for installed PWA / mobile WebView so newly aired stories always appear immediately without reinstalling!
+        syncLiveCatalog(true);
       } else {
-        fetch('data/catalog.js?v=v202612251426' + Date.now(), { cache: 'no-store' })
+        fetch('data/catalog.json?_t=' + Date.now(), { cache: 'no-store' })
           .then(r => r.json())
-          .then(init)
+          .then(fresh => {
+            applyFreshCatalog(fresh, true);
+          })
           .catch(() => {
             document.getElementById('story-list').innerHTML =
               '<div class="empty-state">Chưa tìm thấy dữ liệu thư viện. Hãy nhấp đúp <strong>CAP_NHAT_WEB.bat</strong> để khởi tạo!</div>';
           });
       }
+
+      // Auto-sync whenever an already-installed iOS/Android/Desktop PWA resumes from background RAM (no reinstall or force-kill needed!)
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') syncLiveCatalog(false);
+      });
+      window.addEventListener('pageshow', () => syncLiveCatalog(false));
+      window.addEventListener('focus', () => syncLiveCatalog(false));
+      window.addEventListener('online', () => syncLiveCatalog(true));
+      // Periodic 60s check while App is open so scheduled airAt stories (e.g. 09:00 / 17:00) unlock live on screen!
+      setInterval(() => {
+        if (!document.hidden) syncLiveCatalog(false);
+      }, 60000);
     })();
   </script>
 </body>
