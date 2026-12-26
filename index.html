@@ -19,7 +19,7 @@
   <script>
     // Bootstrap SW force-updater: wakes up even stale pre-update Service Workers on installed iOS/Android/Desktop PWAs!
     (function () {
-      var APP_BUILD = 'v20261225f';
+      var APP_BUILD = 'v202612260955';
       try {
         var prev = localStorage.getItem('scd_app_build_ver');
         if ('serviceWorker' in navigator) {
@@ -48,7 +48,7 @@
       } catch (e) {}
     })();
   </script>
-  <script src="assets/pwa.js?v=v20261225f" defer></script>
+  <script src="assets/pwa.js?v=v202612260955" defer></script>
   <meta name="description" content="Thư viện đọc truyện đam mỹ Chủ Công – Thụ Sủng Công – Công Khống không quảng cáo của Công Khống Đảng – Sủng Công Đảng.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,8 +56,8 @@
   <link rel="stylesheet" href="assets/styles.css?v=6">
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=v20261225f">
-  <script src="assets/app-exclusive.js?v=v20261225f"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612260955">
+  <script src="assets/app-exclusive.js?v=v202612260955"></script>
 </head>
 <body>
   <div class="wrap">
@@ -282,7 +282,7 @@
   </div>
 
   <script src="assets/views.js?v=5"></script>
-  <script src="data/catalog.js?v=v20261225f"></script>
+  <script src="data/catalog.js?v=v202612260955"></script>
   <script>
     (function () {
       const POPULAR_TAGS = [
@@ -912,7 +912,7 @@
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(false);
         syncInFlight = true;
         lastSyncAttemptMs = now;
-        return fetch('data/catalog.js?v=v202612251632on?_t=' + now, { cache: 'no-store' })
+        return fetch('data/catalog.js?v=v202612260955' + now, { cache: 'no-store' })
           .then(r => r.ok ? r.json() : null)
           .then(fresh => {
             syncInFlight = false;
@@ -931,7 +931,7 @@
         // Silent background live-sync for installed PWA / mobile WebView so newly aired stories always appear immediately without reinstalling!
         syncLiveCatalog(true);
       } else {
-        fetch('data/catalog.js?v=v202612251632on?_t=' + Date.now(), { cache: 'no-store' })
+        fetch('data/catalog.js?v=v202612260955' + Date.now(), { cache: 'no-store' })
           .then(r => r.json())
           .then(fresh => {
             applyFreshCatalog(fresh, true);
