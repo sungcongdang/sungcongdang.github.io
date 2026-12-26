@@ -1,4 +1,4 @@
-﻿param(
+param(
     [Parameter(Mandatory=$true)][string]$Slug,
     [Parameter(Mandatory=$true)][string]$Title,
     [Parameter(Mandatory=$true)][string]$Author,
@@ -229,7 +229,7 @@ foreach ($hf in @("index.html", "read.html", "quiz-gu-truyen.html")) {
         $ht = [regex]::Replace($ht, "var APP_BUILD = '[^']+';", "var APP_BUILD = '$verStamp';")
         $ht = [regex]::Replace($ht, '\.js\?v=v?202\d[0-9a-zA-Z]+', ".js?v=$verStamp")
         $ht = [regex]::Replace($ht, '\.css\?v=v?202\d[0-9a-zA-Z]+', ".css?v=$verStamp")
-        $ht = [regex]::Replace($ht, '\.json\?v=v?202\d[0-9a-zA-Z]+', ".json?v=$verStamp")
+        $ht = [regex]::Replace($ht, '(?<!catalog)\.json\?v=v?202\d[0-9a-zA-Z]+', ".json?v=$verStamp")
         [System.IO.File]::WriteAllText($hp, $ht, $utf8NoBom)
     }
 }
