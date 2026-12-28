@@ -433,10 +433,31 @@
         } catch (e) {}
       }
 
+      const APP_AUTO_PASSES = [
+        'congkhongdangsungcongdang',
+        'toiyeucongbaotoiyeuNTR',
+        'sungcongmuquangkemetamquan',
+        'toiladansungcongtoikhongphainguoixautoichimuonlothoi',
+        'toikhongtadamtoikhongtoxictoiladansungcongtoilovihoabinhthegioi'
+      ];
+
+      function isAppStandaloneMode() {
+        if (window.SCDApp && window.SCDApp.active) return true;
+        try {
+          if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+          if (navigator.standalone === true) return true;
+          if (new URLSearchParams(location.search).get('source') === 'pwa') return true;
+        } catch (e) {}
+        return false;
+      }
+
       function tryUnlockChapter(ch) {
         if (!ch || !ch.cipher) return null;
         const salt = (storyData ? storyData.slug : '') + '::' + ch.id;
-        for (const p of getSavedPasses()) {
+        const passes = isAppStandaloneMode()
+          ? [...new Set([...getSavedPasses(), ...APP_AUTO_PASSES])]
+          : getSavedPasses();
+        for (const p of passes) {
           const dec = xorDecode(ch.cipher, p, salt);
           if (dec !== null) return dec;
         }
