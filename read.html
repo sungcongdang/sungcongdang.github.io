@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <script>
     (function () {
-      var APP_BUILD = 'v202612281448';
+      var APP_BUILD = 'v202612281635';
       try {
         var prev = localStorage.getItem('scd_app_build_ver');
         if ('serviceWorker' in navigator) {
@@ -51,8 +51,8 @@
   <link rel="stylesheet" href="assets/styles.css?v=6">
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612281120">
-  <script src="assets/app-exclusive.js?v=v202612281120"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612281635">
+  <script src="assets/app-exclusive.js?v=v202612281635"></script>
   <link rel="stylesheet" href="assets/work-stealth.css?v=v202612281120">
   <script src="assets/work-stealth.js?v=v202612281120"></script>
 </head>
@@ -443,6 +443,7 @@
 
       function isAppStandaloneMode() {
         if (window.SCDApp && window.SCDApp.active) return true;
+        if (document.body && document.body.classList.contains('scd-app-mode')) return true;
         try {
           if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
           if (navigator.standalone === true) return true;
@@ -700,7 +701,7 @@
       function renderJumpSelect(story) {
         const sel = document.getElementById('chapter-jump');
         sel.innerHTML = story.chapters.map((ch, idx) =>
-          `<option value="${idx}">${ch.locked ? '🔒 ' : ''}${esc(ch.title)} (${idx + 1}/${story.chapters.length})</option>`
+          `<option value="${idx}">${ch.locked ? (isAppStandaloneMode() && tryUnlockChapter(ch) !== null ? '🔓 ' : '🔒 ') : ''}${esc(ch.title)} (${idx + 1}/${story.chapters.length})</option>`
         ).join('');
         sel.value = String(currentIndex);
       }

@@ -1,4 +1,10 @@
 /* Scoped App UI; web layout is unchanged. */
+/* Password messaging follows App mode without changing the Web notices. */
+.scd-app-pass-free-notice,.scd-app-pass-free-badge{display:none}
+html.scd-app-active .scd-web-pass-notice,body.scd-app-mode .scd-web-pass-notice,body.scd-app-mode .scd-web-pass-badge{display:none!important}
+body.scd-app-mode .scd-app-pass-free-notice{display:block;margin:0 0 14px;padding:14px 18px;border:1px solid var(--border-soft);border-inline-start:3px solid var(--rose);border-radius:16px;background:linear-gradient(120deg,var(--bg-card),var(--bg-note));color:var(--text-main);font-size:.88rem;line-height:1.65;text-align:center;overflow-wrap:anywhere}
+body.scd-app-mode .scd-app-pass-free-notice strong{color:var(--rose-dark)}
+body.scd-app-mode .scd-app-pass-free-badge{display:inline-flex;background:var(--bg-soft);color:var(--rose-dark);border:1px solid var(--border-soft)}
 .scd-app-only{display:none!important}
 html.scd-app-active{background:var(--bg-page,#fdf8f4)}
 html.scd-app-active:has(body.theme-dark){background:#111217}

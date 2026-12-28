@@ -19,7 +19,7 @@
   <script>
     // Bootstrap SW force-updater: wakes up even stale pre-update Service Workers on installed iOS/Android/Desktop PWAs!
     (function () {
-      var APP_BUILD = 'v202612281448';
+      var APP_BUILD = 'v202612281635';
       try {
         var prev = localStorage.getItem('scd_app_build_ver');
         if ('serviceWorker' in navigator) {
@@ -56,8 +56,8 @@
   <link rel="stylesheet" href="assets/styles.css?v=6">
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612281120">
-  <script src="assets/app-exclusive.js?v=v202612281120"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612281635">
+  <script src="assets/app-exclusive.js?v=v202612281635"></script>
 </head>
 <body>
   <div class="wrap">
@@ -93,9 +93,13 @@
 
     <div class="divider-double"></div>
 
-    <!-- NP-21+ Password Hint Notice -->
-    <div style="margin:0 0 14px;padding:11px 16px;border-radius:14px;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.22);font-size:0.88rem;line-height:1.55;color:var(--text-muted);text-align:center;">
+    <!-- NP-21+ Password Hint Notice (Web only) -->
+    <div class="scd-web-pass-notice" style="margin:0 0 14px;padding:11px 16px;border-radius:14px;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.22);font-size:0.88rem;line-height:1.55;color:var(--text-muted);text-align:center;">
       🔑 <strong>Gợi ý Pass [NP-21+]:</strong> Với Pass của các bộ có gắn warn [NP-21+] pass sẽ là: tôi không ta dăm tôi không toxic tôi là dân sủng công tôi lọ vì hòa bình thế giới (viết liền, không dấu). Pass chính thức có hiệu lực ngày 08/12/2027.
+    </div>
+
+    <div class="scd-app-pass-free-notice">
+      <span aria-hidden="true">🔓</span> <strong>Đặc quyền App Sủng Công:</strong> Đã gỡ toàn bộ Pass trên App Sủng Công — bạn có thể đọc thẳng 100% các chương (bao gồm cả chương 18+ và [NP-21+]) mà không cần nhập mật khẩu!
     </div>
 
     <!-- What's New / Changelog 07/12 (Toggled from nav pill) -->
@@ -764,7 +768,7 @@
 
             const lenBadge = `<span class="badge badge-len">${esc(LEN_LABELS[s.length] || '')}</span>`;
             const lockBadge = s.lockedCount > 0
-              ? `<span class="badge badge-wp">🔒 Có pass (${s.lockedCount} ch.)</span>`
+              ? `<span class="badge badge-wp scd-web-pass-badge">🔒 Có pass (${s.lockedCount} ch.)</span><span class="badge scd-app-pass-free-badge">🔓 Đã gỡ pass trên App</span>`
               : '';
             const cachedStoryViews = window.SCDViews ? SCDViews.getCachedStory(s.slug) : null;
             const viewsBadge = `<span class="badge badge-views" data-story-views="${esc(s.slug)}" title="Tổng lượt xem các chương">👁️ ${cachedStoryViews !== null ? SCDViews.format(cachedStoryViews) : '...'} lượt xem</span>`;
