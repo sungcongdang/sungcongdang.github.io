@@ -3,7 +3,7 @@
    - Offline App Shell + Offline Story Reader + Auto-Update Catalog
    ========================================================================= */
 
-const CACHE_VERSION = 'scd-pwa-tet2027-v202612300835';
+const CACHE_VERSION = 'scd-pwa-tet2027-v202612301910';
 const SW_VERSION = CACHE_VERSION;
 const SHELL_CACHE = `${SW_VERSION}-shell`;
 const STORY_CACHE = 'scd-stories-offline-v202612291640';
@@ -111,7 +111,9 @@ self.addEventListener('activate', (event) => {
           './data/stories/sau-khi-phao-hoi-doan-tinh-tuyet-duc-bon-ho-hoi-han-khong-kip.js',
           './data/stories/sau-khi-phao-hoi-doan-tinh-tuyet-duc-bon-ho-hoi-han-khong-kip.json',
           './data/stories/ban-ve-to-chat-nghe-nghiep-cua-mot-ke-lam-nen.js',
-          './data/stories/ban-ve-to-chat-nghe-nghiep-cua-mot-ke-lam-nen.json'
+          './data/stories/ban-ve-to-chat-nghe-nghiep-cua-mot-ke-lam-nen.json',
+          './data/stories/am-sac-truy-lac.js',
+          './data/stories/am-sac-truy-lac.json'
         ];
         await Promise.allSettled(futureCleanup.map(rel => storyCache.delete(stripQuery(new URL(rel, self.location.origin)))));
         // Always evict/refresh anh-trang-huong-ve-toi & bo-toi-cuop-nguoi-dan-ong-cua-toi in STORY_CACHE so no device keeps the broken SCD_STORIES prefix!
