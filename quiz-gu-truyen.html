@@ -13,11 +13,11 @@
   <link rel="icon" href="assets/icons/favicon-64.png" type="image/png">
   <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
-  <script src="assets/pwa.js?v=v202612310930" defer></script>
+  <script src="assets/pwa.js?v=v202612311005" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=6">
+  <link rel="stylesheet" href="assets/styles.css?v=v202612311005">
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
   <style>
@@ -91,12 +91,20 @@
     .rec-syn {
       font-size: 0.86rem;
       color: #6b5360;
-      line-height: 1.5;
-      margin-bottom: 8px;
+      line-height: 1.54;
+      margin-bottom: 6px;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .rec-syn.is-clamped {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
     }
   </style>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612310930">
-  <script src="assets/app-exclusive.js?v=v202612310930"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612311005">
+  <script src="assets/app-exclusive.js?v=v202612311005"></script>
 </head>
 <body>
   <div class="wrap">
@@ -116,7 +124,7 @@
     <section class="quiz-card" id="quiz-box"></section>
   </div>
 
-  <script src="data/catalog.js?v=v202612310930"></script>
+  <script src="data/catalog.js?v=v202612311005"></script>
   <script>
     (function () {
       const Q1 = {
@@ -260,13 +268,17 @@
             const href = s.hasLocal ? `read.html#${encodeURIComponent(s.slug)}/1` : s.wpUrl;
             const target = s.hasLocal ? '' : ' target="_blank" rel="noopener"';
             const btnLabel = s.hasLocal ? '📖 Đọc ngay tại web →' : '📚 Đọc tại WordPress ↗';
+            const synTxt = String(s.synopsis || '').trim();
+            const clamp = synTxt.length > 180 || (synTxt.match(/\n/g) || []).length >= 2;
+            const escHtml = str => String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             return `
               <div class="rec-card">
-                ${s.cover ? `<img src="${s.cover}" alt="${s.title}">` : ''}
-                <div>
-                  <div class="rec-title">${s.title}</div>
-                  <div style="font-size:0.8rem;color:#9b5b76;margin-bottom:5px;">Tác giả: ${s.author} · ${(s.tags || []).slice(0, 4).map(t => '#' + t).join(' ')}</div>
-                  <div class="rec-syn">${s.synopsis}</div>
+                ${s.cover ? `<img src="${escHtml(s.cover)}" alt="${escHtml(s.title)}">` : ''}
+                <div style="min-width:0;flex:1;">
+                  <div class="rec-title">${escHtml(s.title)}</div>
+                  <div style="font-size:0.8rem;color:#9b5b76;margin-bottom:5px;">Tác giả: ${escHtml(s.author)} · ${(s.tags || []).slice(0, 4).map(t => '#' + escHtml(t)).join(' ')}</div>
+                  <div class="rec-syn ${clamp ? 'is-clamped' : ''}">${escHtml(synTxt)}</div>
+                  ${clamp ? '<div style="margin-bottom:8px;"><button type="button" class="btn-toggle-text" data-quiz-expand>▾ Xem thêm văn án</button></div>' : ''}
                   <a class="btn-read" href="${href}"${target} style="padding:7px 14px;font-size:0.85rem;">${btnLabel}</a>
                 </div>
               </div>
@@ -276,6 +288,15 @@
             <button type="button" class="btn-wp-secondary" id="btn-retry-quiz">🔄 Làm lại bài test</button>
           </div>
         `;
+        box.querySelectorAll('[data-quiz-expand]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const synEl = btn.parentElement.previousElementSibling;
+            if (!synEl) return;
+            const expanded = !synEl.classList.contains('is-clamped');
+            synEl.classList.toggle('is-clamped', expanded);
+            btn.textContent = !expanded ? '▴ Thu gọn văn án' : '▾ Xem thêm văn án';
+          });
+        });
         document.getElementById('btn-retry-quiz').addEventListener('click', () => {
           idx = 0;
           mode = 'all';

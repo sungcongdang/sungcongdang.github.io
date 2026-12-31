@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <script>
     (function () {
-      var APP_BUILD = 'v202612310930';
+      var APP_BUILD = 'v202612311005';
       try {
         var prev = localStorage.getItem('scd_app_build_ver');
         if ('serviceWorker' in navigator) {
@@ -44,17 +44,17 @@
       } catch (e) {}
     })();
   </script>
-  <script src="assets/pwa.js?v=v202612310930" defer></script>
+  <script src="assets/pwa.js?v=v202612311005" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Comfortaa:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=6">
+  <link rel="stylesheet" href="assets/styles.css?v=v202612311005">
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612310930">
-  <script src="assets/app-exclusive.js?v=v202612310930"></script>
-  <link rel="stylesheet" href="assets/work-stealth.css?v=v202612310930">
-  <script src="assets/work-stealth.js?v=v202612310930"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612311005">
+  <script src="assets/app-exclusive.js?v=v202612311005"></script>
+  <link rel="stylesheet" href="assets/work-stealth.css?v=v202612311005">
+  <script src="assets/work-stealth.js?v=v202612311005"></script>
 </head>
 <body class="theme-cream">
   <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
@@ -72,11 +72,14 @@
     </header>
 
     <main class="reader-shell" id="reader-shell">
+      <!-- Compact Toggle Bar for Story Info -->
+      <div class="story-info-bar" id="story-info-bar" style="display:none;" role="button" tabindex="0" aria-expanded="true"></div>
+
       <!-- Story Header -->
       <section class="story-header-grid" id="story-header"></section>
 
-      <!-- Reader Settings Toolbar -->
-      <section class="reader-toolbar" aria-label="Cài đặt đọc truyện">
+      <!-- Reader Settings Toolbar (Collapsed by default when reading later chapters; toggled via Aa or pill) -->
+      <section class="reader-toolbar is-collapsed" id="reader-toolbar" aria-label="Cài đặt đọc truyện">
         <div class="tool-group">
           <span>Cỡ chữ:</span>
           <button type="button" class="size-btn" data-size-delta="-1" title="Giảm cỡ chữ">A-</button>
@@ -131,7 +134,10 @@
       <section class="toc-panel" id="toc-section">
         <div class="toc-header">
           <h3 class="toc-title" id="toc-heading">📑 Mục lục chia chương</h3>
-          <input type="text" class="toc-search" id="toc-search" placeholder="Tìm nhanh số / tên chương..." autocomplete="off">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <input type="text" class="toc-search" id="toc-search" placeholder="Tìm nhanh số / tên chương..." autocomplete="off">
+            <button type="button" class="toc-toggle-btn" id="btn-toggle-toc" aria-expanded="true">▴ Thu gọn</button>
+          </div>
         </div>
         <div class="toc-groups" id="toc-groups"></div>
         <div class="toc-grid" id="toc-grid"></div>
@@ -150,6 +156,10 @@
         <header class="chapter-head">
           <h2 id="chapter-title">Đang tải chương...</h2>
           <div class="chapter-meta" id="chapter-meta"></div>
+          <div style="margin-top:8px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;" id="chapter-quick-tools">
+            <button type="button" class="toc-toggle-btn" id="btn-tts-quick" title="Nghe giọng đọc chương này">🔊 Nghe đọc</button>
+            <button type="button" class="toc-toggle-btn" id="btn-toolbar-toggle" title="Mở thanh chỉnh chữ & nền">⚙️ Tùy chỉnh đọc</button>
+          </div>
         </header>
         <div class="chapter-content" id="chapter-content"></div>
         <div class="chapter-end-mark" id="chapter-end-mark">✦ Hết chương ✦</div>
@@ -236,7 +246,7 @@
 
   <script src="assets/views.js?v=5"></script>
   <script type="module" src="assets/comments.js?v=6"></script>
-  <script type="module" src="assets/coins.js?v=v202612310930"></script>
+  <script type="module" src="assets/coins.js?v=v202612311005"></script>
   <script>
     (function () {
       const PREF_KEY = 'scd_reader_prefs';
@@ -493,7 +503,7 @@
             return;
           }
           const s = document.createElement('script');
-          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=v202612310930`;
+          s.src = `data/stories/${encodeURIComponent(slug)}.js?v=v202612311005`;
           s.onload = () => {
             if (window.SCD_STORIES && window.SCD_STORIES[slug] && Array.isArray(window.SCD_STORIES[slug].chapters)) {
               resolve(window.SCD_STORIES[slug]);
@@ -513,12 +523,58 @@
         });
       }
 
+      function cleanWarningText(raw) {
+        return String(raw || '').trim().replace(/^(?:⚠️\s*)?Gỡ mìn của nhà CKĐ\s*[–\-—]\s*SCĐ\s*:\s*/i, '').trim();
+      }
+
+      function setStoryInfoCollapsed(collapsed) {
+        const header = document.getElementById('story-header');
+        const bar = document.getElementById('story-info-bar');
+        if (!header || !bar) return;
+        header.classList.toggle('is-collapsed', collapsed);
+        bar.setAttribute('aria-expanded', String(!collapsed));
+        const btn = bar.querySelector('[data-info-toggle-label]');
+        if (btn) btn.textContent = collapsed ? '▾ Xem văn án & thông tin' : '▴ Thu gọn thông tin';
+      }
+
+      function setTocCollapsed(collapsed) {
+        const sec = document.getElementById('toc-section');
+        const btn = document.getElementById('btn-toggle-toc');
+        if (!sec || !btn) return;
+        sec.classList.toggle('is-collapsed', collapsed);
+        btn.setAttribute('aria-expanded', String(!collapsed));
+        btn.textContent = collapsed ? '▾ Mở mục lục' : '▴ Thu gọn';
+      }
+
       function renderStoryHeader(story) {
         const header = document.getElementById('story-header');
+        const infoBar = document.getElementById('story-info-bar');
         const coverVer = encodeURIComponent(story.updatedAt || '20261226b');
         const coverHtml = story.cover
           ? `<img src="${esc(story.cover)}?v=${coverVer}" alt="${esc(story.title)}">`
           : `<div class="cover-placeholder"><div class="ph-brand">Sủng Công Đảng</div><div class="ph-title">${esc(story.title)}</div></div>`;
+
+        if (infoBar) {
+          infoBar.style.display = 'flex';
+          infoBar.innerHTML = `
+            <div class="story-info-bar-left">
+              ${story.cover ? `<img src="${esc(story.cover)}?v=${coverVer}" alt="">` : '<span>📖</span>'}
+              <div style="min-width:0;">
+                <div class="story-info-bar-title">${esc(story.title)}</div>
+                <div class="story-info-bar-sub">${esc(story.author)} · ${story.chapters.length} chương</div>
+              </div>
+            </div>
+            <span class="toc-toggle-btn" data-info-toggle-label>▴ Thu gọn thông tin</span>
+          `;
+          if (!infoBar.dataset.bound) {
+            infoBar.dataset.bound = '1';
+            const toggleFn = () => setStoryInfoCollapsed(!header.classList.contains('is-collapsed'));
+            infoBar.addEventListener('click', toggleFn);
+            infoBar.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggleFn(); }
+            });
+          }
+        }
 
         const statusBadge = story.status === 'hoan-thanh'
           ? '<span class="badge badge-done">✅ Hoàn thành</span>'
@@ -530,11 +586,20 @@
         const tagsHtml = (story.tags || []).map(t =>
           `<a class="mini-tag" href="index.html#tag=${encodeURIComponent(t)}">#${esc(t)}</a>`
         ).join('');
-        const warnHtml = story.warning
-          ? `<div class="story-warning" style="margin-top:8px;">⚠️ <strong>Gỡ mìn của nhà CKĐ – SCĐ:</strong> ${esc(story.warning)}</div>`
+
+        const synText = String(story.synopsis || '').trim();
+        const synClamp = synText.length > 200 || (synText.match(/\n/g) || []).length >= 2;
+        const synHtml = synText
+          ? `<div class="story-note-wrap"><div class="story-note ${synClamp ? 'is-clamped' : ''}">${esc(synText)}</div>${synClamp ? '<button type="button" class="btn-toggle-text" data-reader-expand="syn" aria-expanded="false">▾ Xem thêm văn án</button>' : ''}</div>`
+          : '';
+
+        const cleanWarn = cleanWarningText(story.warning);
+        const warnClamp = cleanWarn.length > 160 || (cleanWarn.match(/\n/g) || []).length >= 2;
+        const warnHtml = cleanWarn
+          ? `<div class="story-warning-wrap" style="margin-top:4px;"><div class="story-warning ${warnClamp ? 'is-clamped' : ''}">⚠️ <strong>Gỡ mìn của nhà CKĐ – SCĐ:</strong> ${esc(cleanWarn)}</div>${warnClamp ? '<button type="button" class="btn-toggle-text warn-toggle" data-reader-expand="warn" aria-expanded="false">▾ Xem đầy đủ gỡ mìn</button>' : ''}</div>`
           : '';
         const schedHtml = story._nextAirPart
-          ? `<div class="story-warning" style="margin-top:8px;background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.28);color:#065f46;">⏰ <strong>Lịch phát sóng (09:00 sáng mỗi ngày 1 vị diện):</strong> Đã mở ${story.chapters.length} / ${story._totalAllChapters || story.chapters.length} chương · Phần tiếp theo: <strong>${esc(story._nextAirPart.label)}</strong> (${new Date(story._nextAirPart.airAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })})</div>`
+          ? `<div class="story-warning" style="margin-top:6px;background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.28);color:#065f46;">⏰ <strong>Lịch phát sóng (09:00 sáng mỗi ngày 1 vị diện):</strong> Đã mở ${story.chapters.length} / ${story._totalAllChapters || story.chapters.length} chương · Phần tiếp theo: <strong>${esc(story._nextAirPart.label)}</strong> (${new Date(story._nextAirPart.airAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })})</div>`
           : '';
 
         const hist = loadHistoryFor(story.slug);
@@ -549,7 +614,7 @@
             <h1 class="reader-h1">${esc(story.title)}</h1>
             <div class="story-author">Tác giả: ${esc(story.author)} · Edit: Công Khống Đảng – Sủng Công Đảng</div>
             <div class="story-tags">${tagsHtml}</div>
-            <div class="story-note">${esc(story.synopsis)}</div>
+            ${synHtml}
             ${warnHtml}
             ${schedHtml}
             <div class="story-actions" style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -560,6 +625,20 @@
             </div>
           </div>
         `;
+
+        header.querySelectorAll('[data-reader-expand]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const kind = btn.dataset.readerExpand;
+            const box = btn.previousElementSibling;
+            if (!box) return;
+            const expanded = !box.classList.contains('is-clamped');
+            box.classList.toggle('is-clamped', expanded);
+            btn.setAttribute('aria-expanded', String(!expanded));
+            btn.textContent = kind === 'warn'
+              ? (!expanded ? '▴ Thu gọn gỡ mìn' : '▾ Xem đầy đủ gỡ mìn')
+              : (!expanded ? '▴ Thu gọn văn án' : '▾ Xem thêm văn án');
+          });
+        });
 
         const btnOff = document.getElementById('btn-reader-offline');
         if (btnOff && window.SCDPwa) {
@@ -959,8 +1038,24 @@
       });
 
       document.getElementById('fab-top').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-      document.getElementById('btn-jump-toc').addEventListener('click', () => document.getElementById('toc-section').scrollIntoView({ behavior: 'smooth' }));
-      document.getElementById('btn-up-toc').addEventListener('click', () => document.getElementById('toc-section').scrollIntoView({ behavior: 'smooth' }));
+      document.getElementById('btn-toggle-toc').addEventListener('click', () => {
+        const sec = document.getElementById('toc-section');
+        setTocCollapsed(!sec.classList.contains('is-collapsed'));
+      });
+      document.getElementById('btn-toolbar-toggle').addEventListener('click', () => {
+        const tb = document.getElementById('reader-toolbar');
+        const willCollapse = !tb.classList.contains('is-collapsed');
+        tb.classList.toggle('is-collapsed', willCollapse);
+        if (!willCollapse) tb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      document.getElementById('btn-jump-toc').addEventListener('click', () => {
+        setTocCollapsed(false);
+        document.getElementById('toc-section').scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('btn-up-toc').addEventListener('click', () => {
+        setTocCollapsed(false);
+        document.getElementById('toc-section').scrollIntoView({ behavior: 'smooth' });
+      });
 
       // Chapter nav controls
       ['btn-prev-top', 'btn-prev-bot'].forEach(id => {
@@ -979,11 +1074,13 @@
       // Browser TTS (Nghe đọc chương này — 0đ)
       (function initTts() {
         const btn = document.getElementById('btn-tts-toggle');
+        const quickBtn = document.getElementById('btn-tts-quick');
         const rateSel = document.getElementById('tts-rate');
         if (!btn) return;
         if (!('speechSynthesis' in window)) {
           const grp = document.getElementById('tts-group');
           if (grp) grp.style.display = 'none';
+          if (quickBtn) quickBtn.style.display = 'none';
           return;
         }
         let speaking = false;
@@ -991,8 +1088,9 @@
           window.speechSynthesis.cancel();
           speaking = false;
           btn.textContent = '🔊 Nghe đọc';
+          if (quickBtn) quickBtn.textContent = '🔊 Nghe đọc';
         }
-        btn.addEventListener('click', () => {
+        function toggleSpeak() {
           if (speaking) { stopSpeak(); return; }
           const contentEl = document.getElementById('chapter-content');
           const titleEl = document.getElementById('chapter-title');
@@ -1009,8 +1107,11 @@
           utter.onerror = () => stopSpeak();
           speaking = true;
           btn.textContent = '⏹ Dừng đọc';
+          if (quickBtn) quickBtn.textContent = '⏹ Dừng đọc';
           window.speechSynthesis.speak(utter);
-        });
+        }
+        btn.addEventListener('click', toggleSpeak);
+        if (quickBtn) quickBtn.addEventListener('click', toggleSpeak);
         window.addEventListener('hashchange', stopSpeak);
         window.addEventListener('beforeunload', stopSpeak);
       })();
@@ -1101,7 +1202,7 @@
                     <h2 style="margin-bottom:8px;">${esc(story.title)}</h2>
                     <div style="font-weight:700;color:#7e2342;margin-bottom:12px;">Tác giả: ${esc(story.author || '')}</div>
                     <p style="font-size:1.02rem;line-height:1.68;">Bộ truyện hiện <strong>đang trong quá trình biên tập</strong> và sẽ <strong>chính thức lên sóng vào lúc ${esc(airStr)}</strong>${hasMultiParts ? ' (theo lộ trình phát sóng định kỳ)' : ' (trọn bộ ' + allChaps.length + ' chương)'}.</p>
-                    ${story.synopsis ? `<div style="margin:14px auto 0;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.85);border:1px solid #f0d0de;text-align:left;font-size:0.93rem;line-height:1.65;color:var(--text-main);"><strong>Giới thiệu:</strong> ${esc(story.synopsis)}</div>` : ''}
+                    ${story.synopsis ? `<div style="margin:14px auto 0;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.85);border:1px solid #f0d0de;text-align:left;font-size:0.93rem;line-height:1.65;color:var(--text-main);white-space:pre-line;"><strong>Giới thiệu:</strong>\n${esc(story.synopsis)}</div>` : ''}
                     <p style="font-size:0.88rem;color:var(--text-muted);margin-top:14px;">Hẹn gặp bạn đúng <strong>${esc(airStr)}</strong> tại Thư viện Công Khống Đảng – Sủng Công Đảng nhé!</p>
                     <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;">
                       <a class="btn-read" href="index.html">← Về Thư viện đọc truyện</a>
@@ -1132,6 +1233,12 @@
             renderStoryHeader(story);
             renderTocGroups(story);
             renderJumpSelect(story);
+            if (currentIndex > 0) {
+              setStoryInfoCollapsed(true);
+              setTocCollapsed(true);
+            } else if (window.innerWidth <= 640 && story.chapters.length > 8) {
+              setTocCollapsed(true);
+            }
             openChapter(currentIndex, false);
             const savedY = loadScrollPos(story.slug, currentIndex + 1);
             if (savedY > 150 && !(window.SCDApp?.active && prefs.appReadingMode === 'pages')) {

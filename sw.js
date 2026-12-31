@@ -3,10 +3,10 @@
    - Offline App Shell + Offline Story Reader + Auto-Update Catalog
    ========================================================================= */
 
-const CACHE_VERSION = 'scd-pwa-tet2027-v202612310930';
+const CACHE_VERSION = 'scd-pwa-tet2027-v202612311005';
 const SW_VERSION = CACHE_VERSION;
 const SHELL_CACHE = `${SW_VERSION}-shell`;
-const STORY_CACHE = 'scd-stories-offline-v202612310930';
+const STORY_CACHE = 'scd-stories-offline-v1';
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 
 const APP_SHELL_FILES = [
@@ -75,16 +75,34 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.map((key) => {
-          if (key !== SHELL_CACHE && key !== STORY_CACHE && key !== RUNTIME_CACHE) {
-            return caches.delete(key);
+    (async () => {
+      // Preserve offline stories downloaded under temporary timestamped story cache names before cleaning old caches
+      try {
+        const allKeys = await caches.keys();
+        const legacyStoryCaches = allKeys.filter((k) => k.startsWith('scd-stories-offline-') && k !== STORY_CACHE);
+        if (legacyStoryCaches.length) {
+          const targetStoryCache = await caches.open(STORY_CACHE);
+          for (const oldName of legacyStoryCaches) {
+            const oldCache = await caches.open(oldName);
+            const reqs = await oldCache.keys();
+            for (const req of reqs) {
+              if (!(await targetStoryCache.match(req))) {
+                const res = await oldCache.match(req);
+                if (res) await targetStoryCache.put(req, res);
+              }
+            }
           }
-          return Promise.resolve();
-        })
-      )
-    ).then(async () => {
+        }
+        await Promise.all(
+          allKeys.map((key) => {
+            if (key !== SHELL_CACHE && key !== STORY_CACHE && key !== RUNTIME_CACHE) {
+              return caches.delete(key);
+            }
+            return Promise.resolve();
+          })
+        );
+      } catch (_) {}
+
       // Refresh ONLY aired / already-cached story bundles in STORY_CACHE (never pre-cache future un-aired stories into Tủ truyện!)
       try {
         const storyCache = await caches.open(STORY_CACHE);
@@ -136,7 +154,7 @@ self.addEventListener('activate', (event) => {
         }));
       } catch (_) {}
       return self.clients.claim();
-    })
+    })()
   );
 });
 

@@ -19,7 +19,7 @@
   <script>
     // Bootstrap SW force-updater: wakes up even stale pre-update Service Workers on installed iOS/Android/Desktop PWAs!
     (function () {
-      var APP_BUILD = 'v202612310930';
+      var APP_BUILD = 'v202612311005';
       try {
         var prev = localStorage.getItem('scd_app_build_ver');
         if ('serviceWorker' in navigator) {
@@ -48,16 +48,16 @@
       } catch (e) {}
     })();
   </script>
-  <script src="assets/pwa.js?v=v202612310930" defer></script>
+  <script src="assets/pwa.js?v=v202612311005" defer></script>
   <meta name="description" content="Thư viện đọc truyện đam mỹ Chủ Công – Thụ Sủng Công – Công Khống không quảng cáo của Công Khống Đảng – Sủng Công Đảng.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=6">
+  <link rel="stylesheet" href="assets/styles.css?v=v202612311005">
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612310930">
-  <script src="assets/app-exclusive.js?v=v202612310930"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612311005">
+  <script src="assets/app-exclusive.js?v=v202612311005"></script>
 </head>
 <body>
   <div class="wrap">
@@ -267,7 +267,13 @@
 
     <div class="results-bar">
       <span id="results-count">Đang tải thư viện...</span>
-      <span id="active-filter-hint"></span>
+      <div class="results-bar-tools">
+        <span id="active-filter-hint"></span>
+        <div class="view-mode-switch" role="group" aria-label="Chế độ hiển thị danh sách">
+          <button type="button" class="view-mode-btn active" data-view-mode="card" title="Xem thẻ có văn án">☰ Thẻ</button>
+          <button type="button" class="view-mode-btn" data-view-mode="grid" title="Xem lưới gọn 2 cột">⊞ Lưới gọn</button>
+        </div>
+      </div>
     </div>
 
     <!-- Newly Completed Spotlight -->
@@ -286,7 +292,7 @@
   </div>
 
   <script src="assets/views.js?v=5"></script>
-  <script src="data/catalog.js?v=v202612310930"></script>
+  <script src="data/catalog.js?v=v202612311005"></script>
   <script>
     (function () {
       const POPULAR_TAGS = [
@@ -306,8 +312,24 @@
         status: 'all',
         length: 'all',
         tag: '',
-        sort: 'default'
+        sort: 'default',
+        viewMode: (function () { try { return localStorage.getItem('scd_list_view_mode') || 'card'; } catch (e) { return 'card'; } })(),
+        tagsExpanded: false
       };
+
+      function cleanWarningText(raw) {
+        return String(raw || '').trim().replace(/^(?:⚠️\s*)?Gỡ mìn của nhà CKĐ\s*[–\-—]\s*SCĐ\s*:\s*/i, '').trim();
+      }
+
+      function needsSynopsisClamp(txt) {
+        const s = String(txt || '').trim();
+        return s.length > 185 || (s.match(/\n/g) || []).length >= 2;
+      }
+
+      function needsWarningClamp(txt) {
+        const s = String(txt || '').trim();
+        return s.length > 150 || (s.match(/\n/g) || []).length >= 2;
+      }
 
       function stripVN(str) {
         return (str || '')
@@ -563,6 +585,17 @@
             renderContinueReading(currentStories);
             renderList(currentStories);
           });
+
+          document.querySelectorAll('[data-view-mode]').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.viewMode === state.viewMode);
+            btn.addEventListener('click', () => {
+              state.viewMode = btn.dataset.viewMode;
+              try { localStorage.setItem('scd_list_view_mode', state.viewMode); } catch (e) {}
+              document.querySelectorAll('[data-view-mode]').forEach(b => b.classList.toggle('active', b === btn));
+              const listEl = document.getElementById('story-list');
+              if (listEl) listEl.classList.toggle('grid-compact', state.viewMode === 'grid');
+            });
+          });
         }
 
         function renderNewlyCompleted(stories) {
@@ -603,6 +636,7 @@
 
         function renderTagChips() {
           const row = document.getElementById('tag-row');
+          row.classList.toggle('tags-expanded', Boolean(state.tagsExpanded));
           row.innerHTML = '<span class="subfilter-label">Lọc gu:</span>';
           POPULAR_TAGS.forEach(tag => {
             const btn = document.createElement('button');
@@ -616,6 +650,16 @@
             });
             row.appendChild(btn);
           });
+          const toggleTagsBtn = document.createElement('button');
+          toggleTagsBtn.type = 'button';
+          toggleTagsBtn.className = 'tag-chip';
+          toggleTagsBtn.style.borderStyle = 'dashed';
+          toggleTagsBtn.textContent = state.tagsExpanded ? '▴ Thu gọn tag' : '▾ Hiện đủ tag';
+          toggleTagsBtn.addEventListener('click', () => {
+            state.tagsExpanded = !state.tagsExpanded;
+            renderTagChips();
+          });
+          row.appendChild(toggleTagsBtn);
           if (state.tag || state.query || state.status !== 'all' || state.length !== 'all') {
             const reset = document.createElement('button');
             reset.type = 'button';
@@ -727,6 +771,7 @@
             state.tag ? `Đang lọc gu: #${state.tag}` : '';
 
           const container = document.getElementById('story-list');
+          container.classList.toggle('grid-compact', state.viewMode === 'grid');
           if (filtered.length === 0) {
             container.innerHTML = `
               <div class="empty-state">
@@ -777,8 +822,16 @@
               `<button type="button" class="mini-tag" data-click-tag="${esc(t)}">#${esc(t)}</button>`
             ).join('');
 
-            const warnHtml = s.warning
-              ? `<div class="story-warning">⚠️ <strong>Gỡ mìn của nhà CKĐ – SCĐ:</strong> ${esc(s.warning)}</div>`
+            const synText = String(s.synopsis || '').trim();
+            const synClamp = needsSynopsisClamp(synText);
+            const synHtml = synText
+              ? `<div class="story-note-wrap"><div class="story-note ${synClamp ? 'is-clamped' : ''}">${esc(synText)}</div>${synClamp ? '<button type="button" class="btn-toggle-text" data-toggle-expand="syn" aria-expanded="false">▾ Xem thêm văn án</button>' : ''}</div>`
+              : '';
+
+            const cleanWarn = cleanWarningText(s.warning);
+            const warnClamp = needsWarningClamp(cleanWarn);
+            const warnHtml = cleanWarn
+              ? `<div class="story-warning-wrap"><div class="story-warning ${warnClamp ? 'is-clamped' : ''}">⚠️ <strong>Gỡ mìn của nhà CKĐ – SCĐ:</strong> ${esc(cleanWarn)}</div>${warnClamp ? '<button type="button" class="btn-toggle-text warn-toggle" data-toggle-expand="warn" aria-expanded="false">▾ Xem đầy đủ gỡ mìn</button>' : ''}</div>`
               : '';
             const nextAirHtml = s.isUpcoming
               ? `<div class="story-warning" style="background:rgba(245,158,11,0.10);border-color:rgba(245,158,11,0.38);color:#92400e;">✍️ <strong>ĐANG TRONG QUÁ TRÌNH BIÊN TẬP:</strong> Truyện sẽ <strong>chính thức lên sóng vào lúc ${esc(s.upcomingStr)}</strong> (trọn bộ ${s.chapterCount} chương). Bạn có thể bấm <strong>Lưu tủ</strong> trước để đón đọc ngay khi lên sóng nhé!</div>`
@@ -805,13 +858,17 @@
 
             return `
               <article class="story-card">
-                <a class="cover-link" href="${readHref}"${readTarget}${extAttr}>${coverInner}</a>
+                <div class="story-card-top">
+                  <a class="cover-link" href="${readHref}"${readTarget}${extAttr}>${coverInner}</a>
+                  <div class="story-head-info">
+                    <div class="badge-row">${sourceBadge}${viewsBadge}${statusBadge}${origBadge}${lenBadge}${lockBadge}</div>
+                    <h3 class="story-title"><a href="${readHref}"${readTarget}${extAttr}>${esc(s.title)}</a></h3>
+                    <div class="story-author">Tác giả: ${esc(s.author)}</div>
+                  </div>
+                </div>
                 <div class="story-body">
-                  <div class="badge-row">${sourceBadge}${viewsBadge}${statusBadge}${origBadge}${lenBadge}${lockBadge}</div>
-                  <h3 class="story-title"><a href="${readHref}"${readTarget}${extAttr}>${esc(s.title)}</a></h3>
-                  <div class="story-author">Tác giả: ${esc(s.author)}</div>
                   <div class="story-tags">${tagsHtml}</div>
-                  <div class="story-note">${esc(s.synopsis)}</div>
+                  ${synHtml}
                   ${warnHtml}
                   ${nextAirHtml}
                   <div class="story-actions">
@@ -824,6 +881,20 @@
               </article>
             `;
           }).join('');
+
+          container.querySelectorAll('[data-toggle-expand]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const kind = btn.dataset.toggleExpand;
+              const box = btn.previousElementSibling;
+              if (!box) return;
+              const expanded = !box.classList.contains('is-clamped');
+              box.classList.toggle('is-clamped', expanded);
+              btn.setAttribute('aria-expanded', String(!expanded));
+              btn.textContent = kind === 'warn'
+                ? (!expanded ? '▴ Thu gọn gỡ mìn' : '▾ Xem đầy đủ gỡ mìn')
+                : (!expanded ? '▴ Thu gọn văn án' : '▾ Xem thêm văn án');
+            });
+          });
 
           container.querySelectorAll('[data-ext-slug]').forEach(link => {
             link.addEventListener('click', () => {
