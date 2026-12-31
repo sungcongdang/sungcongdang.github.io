@@ -682,11 +682,9 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       bindNavInstallButtons();
-      mountInstallBannerIfNeeded();
     });
   } else {
     bindNavInstallButtons();
-    mountInstallBannerIfNeeded();
   }
 
   // Public API for index.html and read.html
