@@ -3,10 +3,10 @@
    - Offline App Shell + Offline Story Reader + Auto-Update Catalog
    ========================================================================= */
 
-const CACHE_VERSION = 'scd-pwa-tet2027-v202612301910';
+const CACHE_VERSION = 'scd-pwa-tet2027-v202612310845';
 const SW_VERSION = CACHE_VERSION;
 const SHELL_CACHE = `${SW_VERSION}-shell`;
-const STORY_CACHE = 'scd-stories-offline-v202612291640';
+const STORY_CACHE = 'scd-stories-offline-v202612310845';
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 
 const APP_SHELL_FILES = [
