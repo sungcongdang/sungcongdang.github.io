@@ -19,7 +19,7 @@
   <script>
     // Bootstrap SW force-updater: wakes up even stale pre-update Service Workers on installed iOS/Android/Desktop PWAs!
     (function () {
-      var APP_BUILD = 'v202612311005';
+      var APP_BUILD = 'v202612311020';
       try {
         var prev = localStorage.getItem('scd_app_build_ver');
         if ('serviceWorker' in navigator) {
@@ -48,16 +48,16 @@
       } catch (e) {}
     })();
   </script>
-  <script src="assets/pwa.js?v=v202612311005" defer></script>
+  <script src="assets/pwa.js?v=v202612311020" defer></script>
   <meta name="description" content="Thư viện đọc truyện đam mỹ Chủ Công – Thụ Sủng Công – Công Khống không quảng cáo của Công Khống Đảng – Sủng Công Đảng.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=v202612311005">
+  <link rel="stylesheet" href="assets/styles.css?v=v202612311020">
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612311005">
-  <script src="assets/app-exclusive.js?v=v202612311005"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612311020">
+  <script src="assets/app-exclusive.js?v=v202612311020"></script>
 </head>
 <body>
   <div class="wrap">
@@ -292,7 +292,7 @@
   </div>
 
   <script src="assets/views.js?v=5"></script>
-  <script src="data/catalog.js?v=v202612311005"></script>
+  <script src="data/catalog.js?v=v202612311020"></script>
   <script>
     (function () {
       const POPULAR_TAGS = [
@@ -321,14 +321,33 @@
         return String(raw || '').trim().replace(/^(?:⚠️\s*)?Gỡ mìn của nhà CKĐ\s*[–\-—]\s*SCĐ\s*:\s*/i, '').trim();
       }
 
-      function needsSynopsisClamp(txt) {
-        const s = String(txt || '').trim();
-        return s.length > 185 || (s.match(/\n/g) || []).length >= 2;
+      function makeSmartExcerpt(text, maxChars, maxLines) {
+        const full = String(text || '').trim();
+        if (!full) return { clamped: false, short: '' };
+        const lines = full.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let candidate = lines.slice(0, maxLines).join('\n');
+        let clamped = lines.length > maxLines;
+        if (candidate.length > maxChars) {
+          clamped = true;
+          let cut = candidate.slice(0, maxChars);
+          const lastSpace = cut.lastIndexOf(' ');
+          if (lastSpace > maxChars * 0.65) cut = cut.slice(0, lastSpace);
+          candidate = cut.replace(/[,.;:!?…\s]+$/, '');
+        } else if (clamped) {
+          candidate = candidate.replace(/[,.;:!?…\s]+$/, '');
+        }
+        if (!clamped) return { clamped: false, short: full };
+        return { clamped: true, short: candidate };
       }
 
-      function needsWarningClamp(txt) {
-        const s = String(txt || '').trim();
-        return s.length > 150 || (s.match(/\n/g) || []).length >= 2;
+      function renderExpandableBox(cls, prefixHtml, rawText, maxChars, maxLines) {
+        const full = String(rawText || '').trim();
+        if (!full) return '';
+        const ex = makeSmartExcerpt(full, maxChars, maxLines);
+        if (!ex.clamped) {
+          return `<div class="${cls}">${prefixHtml}${esc(full)}</div>`;
+        }
+        return `<div class="${cls}" data-inline-expand>${prefixHtml}<span class="expand-preview">${esc(ex.short)}… <button type="button" class="inline-more-btn" data-expand-act="open">Xem thêm</button></span><span class="expand-body" hidden>${esc(full)} <button type="button" class="inline-more-btn" data-expand-act="close">Thu gọn</button></span></div>`;
       }
 
       function stripVN(str) {
@@ -823,16 +842,10 @@
             ).join('');
 
             const synText = String(s.synopsis || '').trim();
-            const synClamp = needsSynopsisClamp(synText);
-            const synHtml = synText
-              ? `<div class="story-note-wrap"><div class="story-note ${synClamp ? 'is-clamped' : ''}">${esc(synText)}</div>${synClamp ? '<button type="button" class="btn-toggle-text" data-toggle-expand="syn" aria-expanded="false">▾ Xem thêm văn án</button>' : ''}</div>`
-              : '';
+            const synHtml = renderExpandableBox('story-note', '', synText, 175, 3);
 
             const cleanWarn = cleanWarningText(s.warning);
-            const warnClamp = needsWarningClamp(cleanWarn);
-            const warnHtml = cleanWarn
-              ? `<div class="story-warning-wrap"><div class="story-warning ${warnClamp ? 'is-clamped' : ''}">⚠️ <strong>Gỡ mìn của nhà CKĐ – SCĐ:</strong> ${esc(cleanWarn)}</div>${warnClamp ? '<button type="button" class="btn-toggle-text warn-toggle" data-toggle-expand="warn" aria-expanded="false">▾ Xem đầy đủ gỡ mìn</button>' : ''}</div>`
-              : '';
+            const warnHtml = renderExpandableBox('story-warning', '⚠️ <strong>Gỡ mìn của nhà CKĐ – SCĐ:</strong> ', cleanWarn, 125, 2);
             const nextAirHtml = s.isUpcoming
               ? `<div class="story-warning" style="background:rgba(245,158,11,0.10);border-color:rgba(245,158,11,0.38);color:#92400e;">✍️ <strong>ĐANG TRONG QUÁ TRÌNH BIÊN TẬP:</strong> Truyện sẽ <strong>chính thức lên sóng vào lúc ${esc(s.upcomingStr)}</strong> (trọn bộ ${s.chapterCount} chương). Bạn có thể bấm <strong>Lưu tủ</strong> trước để đón đọc ngay khi lên sóng nhé!</div>`
               : (s.nextAirPart
@@ -882,17 +895,15 @@
             `;
           }).join('');
 
-          container.querySelectorAll('[data-toggle-expand]').forEach(btn => {
+          container.querySelectorAll('[data-expand-act]').forEach(btn => {
             btn.addEventListener('click', () => {
-              const kind = btn.dataset.toggleExpand;
-              const box = btn.previousElementSibling;
-              if (!box) return;
-              const expanded = !box.classList.contains('is-clamped');
-              box.classList.toggle('is-clamped', expanded);
-              btn.setAttribute('aria-expanded', String(!expanded));
-              btn.textContent = kind === 'warn'
-                ? (!expanded ? '▴ Thu gọn gỡ mìn' : '▾ Xem đầy đủ gỡ mìn')
-                : (!expanded ? '▴ Thu gọn văn án' : '▾ Xem thêm văn án');
+              const host = btn.closest('[data-inline-expand]');
+              if (!host) return;
+              const open = btn.dataset.expandAct === 'open';
+              const prev = host.querySelector('.expand-preview');
+              const body = host.querySelector('.expand-body');
+              if (prev) prev.hidden = open;
+              if (body) body.hidden = !open;
             });
           });
 

@@ -705,13 +705,6 @@ button, input, select, textarea {
   color: var(--rose);
 }
 
-.story-note-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-}
-
 .story-note {
   width: 100%;
   background: var(--bg-note);
@@ -720,59 +713,9 @@ button, input, select, textarea {
   padding: 9px 12px;
   font-size: 0.87rem;
   color: var(--text-main);
-  line-height: 1.58;
+  line-height: 1.6;
   white-space: pre-line;
   word-break: break-word;
-}
-
-.story-note.is-clamped {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  position: relative;
-}
-
-.btn-toggle-text {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 11px;
-  border-radius: var(--radius-pill);
-  border: 1px dashed var(--rose-border);
-  background: var(--rose-bg);
-  color: var(--rose-dark);
-  font-size: 0.76rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
-}
-
-.btn-toggle-text:hover {
-  background: var(--rose);
-  border-color: var(--rose);
-  border-style: solid;
-  color: #ffffff;
-}
-
-.btn-toggle-text.warn-toggle {
-  border-color: var(--amber-border);
-  background: var(--amber-bg);
-  color: var(--amber-text);
-}
-
-.btn-toggle-text.warn-toggle:hover {
-  background: var(--amber-text);
-  border-color: var(--amber-text);
-  border-style: solid;
-  color: #ffffff;
-}
-
-.story-warning-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
 }
 
 .story-warning {
@@ -783,17 +726,41 @@ button, input, select, textarea {
   background: var(--amber-bg);
   border: 1px solid var(--amber-border);
   border-radius: 10px;
-  padding: 6px 10px;
-  line-height: 1.5;
+  padding: 7px 11px;
+  line-height: 1.54;
   white-space: pre-line;
   word-break: break-word;
 }
 
-.story-warning.is-clamped {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+.inline-more-btn {
+  display: inline;
+  background: none;
+  border: none;
+  padding: 0 2px;
+  margin-left: 3px;
+  font-family: inherit;
+  font-size: 0.84em;
+  font-weight: 800;
+  color: var(--rose);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.inline-more-btn:hover {
+  color: var(--rose-dark);
+  text-decoration-style: solid;
+}
+
+.story-warning .inline-more-btn {
+  color: var(--rose);
+}
+
+.expand-body[hidden],
+.expand-preview[hidden] {
+  display: none !important;
 }
 
 /* Compact 2-column grid view option on Explore/Library */
@@ -875,13 +842,12 @@ button, input, select, textarea {
   overflow: hidden;
 }
 
-.story-list.grid-compact .story-note.is-clamped {
-  -webkit-line-clamp: 2;
+.story-list.grid-compact .story-note {
   font-size: 0.81rem;
   padding: 7px 10px;
 }
 
-.story-list.grid-compact .story-warning-wrap {
+.story-list.grid-compact .story-warning {
   display: none;
 }
 
@@ -2465,7 +2431,7 @@ body.hide-inline-cmt .para-cmt-btn {
     aspect-ratio: 1 / 1;
   }
   .story-list.grid-compact .story-tags,
-  .story-list.grid-compact .story-note-wrap {
+  .story-list.grid-compact .story-note {
     display: none;
   }
   .story-list.grid-compact .btn-read {
@@ -2482,8 +2448,8 @@ body.hide-inline-cmt .para-cmt-btn {
     text-align: left;
   }
   .reader-cover { margin: 0; width: 96px; height: 96px; border-radius: 14px; }
-  .story-header-grid .story-note-wrap,
-  .story-header-grid .story-warning-wrap,
+  .story-header-grid .story-note,
+  .story-header-grid .story-warning,
   .story-header-grid .story-actions {
     grid-column: 1 / -1;
   }
