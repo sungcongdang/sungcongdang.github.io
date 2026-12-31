@@ -161,9 +161,9 @@ button, input, select, textarea {
 .hero-card {
   position: relative;
   max-width: 690px;
-  margin: 0 auto 20px;
-  padding: 28px 24px 24px;
-  border-radius: 28px;
+  margin: 0 auto 16px;
+  padding: 22px 20px 18px;
+  border-radius: 26px;
   border: 2px solid var(--rose-border);
   background-color: #fffdf9;
   background-image:
@@ -233,24 +233,25 @@ button, input, select, textarea {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin: 0 auto 22px;
-  max-width: 680px;
+  gap: 8px;
+  margin: 0 auto 16px;
+  max-width: 660px;
 }
 
 .pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 17px;
-  border-radius: 20px;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 18px;
   background: var(--bg-card);
   border: 1.5px solid var(--rose-border);
   outline: 2px dotted var(--rose-border);
   outline-offset: -5px;
-  box-shadow: 3px 3px 0 var(--rose-shadow);
+  box-shadow: 2.5px 2.5px 0 var(--rose-shadow);
   font-family: var(--font-display);
-  font-size: 0.84rem;
+  font-size: 0.81rem;
   font-weight: 700;
   color: var(--rose);
   cursor: pointer;
@@ -2336,8 +2337,21 @@ body.hide-inline-cmt .para-cmt-btn {
 @media (max-width: 640px) {
   .wrap { padding: 14px 11px 54px; }
   .wrap-reader { padding: 10px 10px 76px; }
-  .hero-card { padding: 18px 14px 16px; }
-  .hero-badge { font-size: 0.78rem; padding: 5px 12px; }
+  .hero-card { padding: 15px 14px 14px; margin-bottom: 12px; }
+  .hero-badge { font-size: 0.76rem; padding: 4px 12px; margin-bottom: 8px; }
+  .hero-sub { font-size: 0.88rem; margin-bottom: 10px; }
+  .action-pills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+  .pill-btn {
+    padding: 7px 10px;
+    font-size: 0.77rem;
+    white-space: nowrap;
+  }
+  .divider-double { margin: 12px 0 14px; }
   .search-row { flex-direction: column; }
   .sort-select { width: 100%; }
   .topbar-back { padding: 5px 10px; font-size: 0.78rem; }

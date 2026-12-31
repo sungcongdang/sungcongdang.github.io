@@ -640,12 +640,6 @@
   }
   function init() {
     if (!active) {
-      // A single unobtrusive entry point is the only change in normal browser mode.
-      const pills = $('.action-pills');
-      if (isHome && pills) {
-        const btn = node('button', 'pill-btn'); btn.type = 'button'; btn.textContent = 'Trải nghiệm giao diện App';
-        btn.onclick = () => { save('scd_app_preview', true, true); const url = new URL(location.href); url.searchParams.set('app', '1'); location.assign(url); }; pills.append(btn);
-      }
       media.addEventListener?.('change', e => { if (e.matches) location.reload(); });
       return;
     }

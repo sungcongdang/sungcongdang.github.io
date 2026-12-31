@@ -19,7 +19,7 @@
   <script>
     // Bootstrap SW force-updater: wakes up even stale pre-update Service Workers on installed iOS/Android/Desktop PWAs!
     (function () {
-      var APP_BUILD = 'v202612311020';
+      var APP_BUILD = 'v202612311035';
       try {
         var prev = localStorage.getItem('scd_app_build_ver');
         if ('serviceWorker' in navigator) {
@@ -48,16 +48,16 @@
       } catch (e) {}
     })();
   </script>
-  <script src="assets/pwa.js?v=v202612311020" defer></script>
-  <meta name="description" content="Thư viện đọc truyện đam mỹ Chủ Công – Thụ Sủng Công – Công Khống không quảng cáo của Công Khống Đảng – Sủng Công Đảng.">
+  <script src="assets/pwa.js?v=v202612311035" defer></script>
+  <meta name="description" content="Thư viện đọc truyện đam mỹ Chủ Công – Thụ Sủng Công – Công Khống của Công Khống Đảng – Sủng Công Đảng.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Comfortaa:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=v202612311020">
+  <link rel="stylesheet" href="assets/styles.css?v=v202612311035">
   <link rel="stylesheet" href="assets/tet2027.css?v=1">
   <script src="assets/tet2027.js?v=1" defer></script>
-  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612311020">
-  <script src="assets/app-exclusive.js?v=v202612311020"></script>
+  <link rel="stylesheet" href="assets/app-exclusive.css?v=v202612311035">
+  <script src="assets/app-exclusive.js?v=v202612311035"></script>
 </head>
 <body>
   <div class="wrap">
@@ -66,14 +66,10 @@
       <div class="hero-badge">✦ Công Khống Đảng ♥ Sủng Công Đảng ✦</div>
       <h1 class="hero-title">Thư Viện Đọc Truyện</h1>
       <p class="hero-sub">
-        Kho truyện đam mỹ <strong>Chủ Công · Thụ Sủng Công · Công Khống</strong> của <strong>Công Khống Đảng – Sủng Công Đảng</strong> — đọc mượt chia chương, có Dark Mode, đổi font và <strong>không quảng cáo</strong>.
+        Kho truyện đam mỹ <strong>Chủ Công · Thụ Sủng Công · Công Khống</strong> của <strong>Công Khống Đảng – Sủng Công Đảng</strong>.
       </p>
       <div class="hero-stats" id="hero-stats">
-        <span class="stat-chip">📚 <strong id="stat-total">27</strong> bộ truyện</span>
-        <span class="stat-chip">⚡ <strong id="stat-local">6</strong> bộ đọc ngay</span>
-        <span class="stat-chip">📖 <strong id="stat-chapters">222</strong> chương sẵn sàng</span>
         <span class="stat-chip" id="stat-views-chip" style="cursor:pointer;" title="Bấm để làm mới số lượt xem trực tiếp">👁️ <strong id="stat-views">...</strong> lượt xem</span>
-        <span class="stat-chip">✨ <strong>0</strong> quảng cáo</span>
       </div>
     </header>
 
@@ -82,13 +78,11 @@
       <button type="button" class="pill-btn pwa-install-pill" data-pwa-install style="cursor:pointer;">📲 Cài đặt App</button>
       <a class="pill-btn" href="https://rockefeller1310.wordpress.com/" target="_blank" rel="noopener">🏠 WordPress Chính</a>
       <a class="pill-btn lav" href="https://www.youtube.com/@SungCongAudio" target="_blank" rel="noopener">🎧 Sủng Công Audio</a>
-      <a class="pill-btn" href="https://www.facebook.com/C%C3%B4ng-Kh%E1%BB%91ng-%C4%90%E1%BA%A3ng-S%E1%BB%A7ng-C%C3%B4ng-%C4%90%E1%BA%A3ng-411596689207359/" target="_blank" rel="noopener">💙 Fanpage Facebook</a>
+      <a class="pill-btn" href="https://www.facebook.com/C%C3%B4ng-Kh%E1%BB%91ng-%C4%90%E1%BA%A3ng-S%E1%BB%A7ng-C%C3%B4ng-%C4%90%E1%BA%A3ng-411596689207359/" target="_blank" rel="noopener">💙 Fanpage</a>
       <a class="pill-btn lav" href="https://rockefeller1310.wordpress.com/password/" target="_blank" rel="noopener">🔑 Gợi ý Pass</a>
       <a class="pill-btn" href="game-sung-cong.html">🎮 Game Sủng Công</a>
-      <a class="pill-btn lav" href="quiz-gu-truyen.html">🎯 Test Gu Truyện</a>
-      <a class="pill-btn" href="cua-hang-sung-cong.html">🎁 Nuôi Công Tích Xu</a>
-      <a class="pill-btn" href="tao-truyen.html">✨ Tạo / Thêm truyện</a>
-      <button type="button" class="pill-btn" id="btn-toggle-whats-new" aria-expanded="false" style="cursor:pointer;">🆕 Mới 07/12</button>
+      <a class="pill-btn lav" href="quiz-gu-truyen.html">🎯 Test Gu</a>
+      <a class="pill-btn" href="cua-hang-sung-cong.html">🎁 Nuôi Công</a>
     </nav>
 
     <div class="divider-double"></div>
@@ -101,115 +95,6 @@
     <div class="scd-app-pass-free-notice">
       <span aria-hidden="true">🔓</span> <strong>Đặc quyền App Sủng Công:</strong> Đã gỡ toàn bộ Pass trên App Sủng Công — bạn có thể đọc thẳng 100% các chương (bao gồm cả chương 18+ và [NP-21+]) mà không cần nhập mật khẩu!
     </div>
-
-    <!-- What's New / Changelog 07/12 (Toggled from nav pill) -->
-    <section class="whats-new-box collapsed" id="whats-new-box" aria-label="Cập nhật tính năng mới 07/12">
-      <div class="whats-new-grid" id="whats-new-grid">
-        <a class="whats-new-item" href="cua-hang-sung-cong.html">
-          <span class="wn-icon">🎁</span>
-          <div class="wn-info">
-            <strong>Cửa hàng Sủng Công</strong>
-            <span>Tặng quà Công bảo (mốc 5000), mở thoại riêng từng món &amp; xem hướng dẫn tích Xu.</span>
-          </div>
-          <span class="wn-arrow">→</span>
-        </a>
-        <a class="whats-new-item" href="game-sung-cong.html">
-          <span class="wn-icon">🎮</span>
-          <div class="wn-info">
-            <strong>Mini-game Sủng Công</strong>
-            <span>Chơi game giải trí, tương tác cùng Công bảo và cày Xu mỗi ngày.</span>
-          </div>
-          <span class="wn-arrow">→</span>
-        </a>
-        <a class="whats-new-item" href="quiz-gu-truyen.html">
-          <span class="wn-icon">🎯</span>
-          <div class="wn-info">
-            <strong>Quiz Test Gu Truyện</strong>
-            <span>Làm trắc nghiệm nhanh để tìm đúng bộ truyện hợp gu Sủng Công nhất.</span>
-          </div>
-          <span class="wn-arrow">→</span>
-        </a>
-      </div>
-    </section>
-    <style>
-      .whats-new-box {
-        margin: 0 0 18px;
-        padding: 14px 16px;
-        border-radius: 18px;
-        background: linear-gradient(135deg, #fff5fa 0%, #f5f3ff 100%);
-        border: 1.5px solid #f3d1e6;
-        box-shadow: 0 6px 18px rgba(219, 39, 119, 0.07);
-      }
-      .whats-new-box.collapsed {
-        display: none;
-      }
-      .whats-new-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
-      }
-      .whats-new-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 12px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.88);
-        border: 1px solid #f3e8ff;
-        text-decoration: none;
-        color: inherit;
-        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-      }
-      .whats-new-item:hover {
-        transform: translateY(-2px);
-        border-color: #d8b4fe;
-        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.1);
-      }
-      .wn-icon {
-        font-size: 1.35rem;
-        line-height: 1;
-        flex-shrink: 0;
-      }
-      .wn-info {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-        flex: 1;
-      }
-      .wn-info strong {
-        font-size: 0.9rem;
-        color: #3b0764;
-      }
-      .wn-info span {
-        font-size: 0.78rem;
-        color: #6b7280;
-        line-height: 1.35;
-      }
-      .wn-arrow {
-        color: #a855f7;
-        font-weight: 700;
-        font-size: 0.95rem;
-        flex-shrink: 0;
-      }
-      @media (max-width: 640px) {
-        .whats-new-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-    </style>
-    <script>
-      (function () {
-        var btn = document.getElementById('btn-toggle-whats-new');
-        var box = document.getElementById('whats-new-box');
-        if (!btn || !box) return;
-        btn.addEventListener('click', function () {
-          var collapsed = !box.classList.contains('collapsed');
-          box.classList.toggle('collapsed', collapsed);
-          btn.setAttribute('aria-expanded', String(!collapsed));
-        });
-      })();
-    </script>
 
     <!-- Continue Reading (Auto-populated from localStorage) -->
     <section class="continue-box" id="continue-section" style="display:none;">
@@ -292,7 +177,7 @@
   </div>
 
   <script src="assets/views.js?v=5"></script>
-  <script src="data/catalog.js?v=v202612311020"></script>
+  <script src="data/catalog.js?v=v202612311035"></script>
   <script>
     (function () {
       const POPULAR_TAGS = [
@@ -473,9 +358,12 @@
         currentStories = currentCatalog.stories || [];
         const catalog = currentCatalog;
         const stories = currentStories;
-        document.getElementById('stat-total').textContent = catalog.totalStories || stories.length;
-        document.getElementById('stat-local').textContent = catalog.readableStories || stories.filter(s => s.hasLocal).length;
-        document.getElementById('stat-chapters').textContent = catalog.totalChapters || 0;
+        const elTotal = document.getElementById('stat-total');
+        const elLocal = document.getElementById('stat-local');
+        const elChapters = document.getElementById('stat-chapters');
+        if (elTotal) elTotal.textContent = catalog.totalStories || stories.length;
+        if (elLocal) elLocal.textContent = catalog.readableStories || stories.filter(s => s.hasLocal).length;
+        if (elChapters) elChapters.textContent = catalog.totalChapters || 0;
 
         if (!boundOnce && window.SCDViews) {
           const cachedSite = SCDViews.getCachedSite();
