@@ -222,13 +222,18 @@ def cmd_pull(ws_root: Path, web_repo: Path, include_inbox: bool = False) -> int:
 
     total_dl = 0
 
-    # 1. File cấu hình gốc
-    for fname in ("AGENTS.md", "GEMINI.md", ".gitignore"):
+    # 1. File cấu hình gốc (bao gồm .env riêng tư chỉ chủ sở hữu Drive có quyền đọc, tuyệt đối không đẩy lên Git)
+    for fname in ("AGENTS.md", "GEMINI.md", ".gitignore", ".env"):
         if fname in by_name:
             it = by_name[fname]
             fid = item_id(it)
             target = ws_root / fname
             download_file(fid, target, it)
+            if fname == ".env":
+                os.chmod(target, 0o600)
+                home_env = Path("/home/antigravity/.env")
+                shutil.copy2(target, home_env)
+                os.chmod(home_env, 0o600)
             st = target.stat()
             manifest["files"][fname] = {
                 "id": fid,
