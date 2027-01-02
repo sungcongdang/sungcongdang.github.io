@@ -377,11 +377,12 @@ def main() -> int:
     p_b5.add_argument("--era", default="auto", choices=["auto", "ancient", "modern"])
     p_b5.add_argument("--glossary", default="")
 
-    p_run = sub.add_parser("run", help="Thực thi gói jobs_<slug>.json (tự động dùng OpenRouter hoặc xuất gói Subagent Read-Only)")
+    p_run = sub.add_parser("run", help="Thực thi gói jobs_<slug>.json (ưu tiên Codex CLI thật -> OpenRouter -> Subagent Read-Only)")
     p_run.add_argument("--jobs", required=True, help="Đường dẫn tới jobs_<slug>.json")
     p_run.add_argument("--max-parallel", type=int, default=4)
     p_run.add_argument("--model", default="", help="Ghi đè model OpenRouter (mặc định deepseek/deepseek-chat-v3-0324)")
-    p_run.add_argument("--engine", default="auto", choices=["auto", "openrouter", "subagent"])
+    p_run.add_argument("--engine", default="auto", choices=["auto", "codex", "openrouter", "subagent"])
+    p_run.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh"])
 
     args = ap.parse_args()
     ws_root = resolve_anti03_root()
@@ -404,6 +405,30 @@ def main() -> int:
         if not jobs_p.exists():
             print(f"[ERR] Không tìm thấy {jobs_p}", file=sys.stderr)
             return 1
+
+        # 1. Ưu tiên số 1: Chạy bằng Codex CLI thật (@openai/codex) nếu đã đăng nhập
+        if args.engine in ("auto", "codex"):
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            try:
+                import run_codex_parallel as rcp  # type: ignore
+
+                codex_ok, _ = rcp.check_codex_ready()
+                if codex_ok:
+                    return rcp.run_codex_jobs(
+                        jobs_p,
+                        max_parallel=args.max_parallel,
+                        workspace=ws_root,
+                        sandbox="read-only",
+                        reasoning_effort=args.effort,
+                    )
+                elif args.engine == "codex":
+                    return rcp.run_codex_jobs(jobs_p, max_parallel=args.max_parallel, workspace=ws_root)
+            except Exception as e:
+                if args.engine == "codex":
+                    print(f"[ERR] Lỗi khởi chạy Codex CLI: {e}", file=sys.stderr)
+                    return 1
+
+        # 2. Dự phòng số 2: Chạy qua OpenRouter API
         api_key, default_model = load_api_key(ws_root)
         chosen_model = args.model.strip() or default_model
         if args.engine == "subagent" or (args.engine == "auto" and not api_key):

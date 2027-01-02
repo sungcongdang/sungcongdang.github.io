@@ -244,8 +244,8 @@ def cmd_pull(ws_root: Path, web_repo: Path, include_inbox: bool = False) -> int:
             }
             total_dl += 1
 
-    # 2. Các thư mục cốt lõi phục vụ Quy trình 7 Bước
-    core_folders = ["tools", "glossary", ".agents", "4_Skills", ".clinerules"]
+    # 2. Các thư mục cốt lõi phục vụ Quy trình 7 Bước (+ .codex lưu phiên đăng nhập Codex CLI riêng tư)
+    core_folders = ["tools", "glossary", ".agents", "4_Skills", ".clinerules", ".codex"]
     if include_inbox:
         core_folders.append("0_Inbox")
 
@@ -255,6 +255,17 @@ def cmd_pull(ws_root: Path, web_repo: Path, include_inbox: bool = False) -> int:
             print(f"  • Đồng bộ thư mục `{dname}/`...")
             cnt = sync_folder_down(fid, ws_root / dname, manifest, dname, max_depth=3)
             total_dl += cnt
+
+    # Khôi phục phiên đăng nhập Codex CLI (~/.codex) nếu có trong ANTI 0.3/.codex
+    ws_codex = ws_root / ".codex"
+    home_codex = Path("/home/antigravity/.codex")
+    if ws_codex.exists():
+        home_codex.mkdir(parents=True, exist_ok=True)
+        for item in ws_codex.iterdir():
+            if item.is_file():
+                dst_c = home_codex / item.name
+                shutil.copy2(item, dst_c)
+                os.chmod(dst_c, 0o600)
 
     # 3. File 03_APPROVED_METADATA.json trong Audit_Tag_VanAn
     if "Audit_Tag_VanAn" in by_name and is_folder(by_name["Audit_Tag_VanAn"]):
