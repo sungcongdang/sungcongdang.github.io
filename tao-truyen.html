@@ -64,6 +64,10 @@
           <label for="f-synopsis">Văn án ngắn</label>
           <textarea id="f-synopsis" style="min-height:90px;" placeholder="Dán tóm tắt văn án truyện..."></textarea>
         </div>
+        <div class="field full">
+          <label for="f-warning">Gỡ mìn của nhà CKĐ – SCĐ (tách riêng khỏi Văn án &amp; Tag)</label>
+          <textarea id="f-warning" style="min-height:64px;" placeholder="VD: Thụ khiết, sủng công, tuyệt đối không phản công, không hỗ công."></textarea>
+        </div>
         <div class="field">
           <label for="f-pass">Mật khẩu khóa chương (tùy chọn)</label>
           <input id="f-pass" type="text" placeholder="Để trống nếu không khóa pass">
@@ -86,7 +90,8 @@
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
         <button type="button" class="btn-read" id="btn-split">✂️ Tách chương &amp; Xem trước</button>
         <button type="button" class="btn-wp-secondary" id="btn-download-txt">💾 Tải file .txt (thả vào nguon_truyen/)</button>
-        <button type="button" class="btn-wp-secondary" id="btn-download-js" disabled>📦 Tải file truyện .js (cho GitHub)</button>
+        <button type="button" class="btn-wp-secondary" id="btn-download-js" disabled>📦 Tải file truyện .js (chuẩn mã hóa v2)</button>
+        <button type="button" class="btn-wp-secondary" id="btn-download-json" disabled>📄 Tải file truyện .json (cho GitHub)</button>
       </div>
     </section>
 
@@ -114,14 +119,27 @@
           .replace(/^-+|-+$/g, '');
       }
 
-      function xorEncode(plainText, key) {
+      function encryptV2(plainText, key, salt) {
         const data = new TextEncoder().encode('SCD_OK::' + plainText);
-        const keyBytes = new TextEncoder().encode(key);
+        const seedBytes = new TextEncoder().encode(key + '::' + (salt || ''));
+        let h1 = 0x811c9dc5;
+        let h2 = 0x9e3779b9;
+        for (let i = 0; i < seedBytes.length; i++) {
+          h1 ^= seedBytes[i];
+          h1 = Math.imul(h1, 0x01000193) >>> 0;
+          h2 ^= seedBytes[i];
+          h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+        }
+        let x = (h1 ^ (h2 >>> 1)) >>> 0;
+        if (x === 0) x = 0x6d2b79f5;
         let bin = '';
         for (let i = 0; i < data.length; i++) {
-          bin += String.fromCharCode(data[i] ^ keyBytes[i % keyBytes.length]);
+          x ^= (x << 13) >>> 0;
+          x ^= (x >>> 17) >>> 0;
+          x ^= (x << 5) >>> 0;
+          bin += String.fromCharCode(data[i] ^ (x & 0xff));
         }
-        return btoa(bin);
+        return 'v2:' + btoa(bin);
       }
 
       function parseLockSet(str) {
@@ -173,30 +191,34 @@
 
         const pass = document.getElementById('f-pass').value.trim();
         const lockSet = parseLockSet(document.getElementById('f-lock-range').value);
+        const wpLink = document.getElementById('f-wp').value.trim() || 'https://rockefeller1310.wordpress.com/';
+        let lockedCount = 0;
 
         const formattedChapters = chapters.map((ch, i) => {
           const num = i + 1;
           const isLocked = Boolean(pass && lockSet.has(num));
           if (isLocked) {
+            lockedCount++;
             return {
               id: num,
               title: ch.title,
               paragraphs: [],
-              wpUrl: '',
-              locked: true,
-              cipher: xorEncode(ch.paragraphs.join('\n'), pass)
+              cipher: encryptV2(ch.paragraphs.join('\n'), pass, `${slug}::${num}`),
+              wpUrl: wpLink,
+              locked: true
             };
           }
           return {
             id: num,
             title: ch.title,
             paragraphs: ch.paragraphs,
-            wpUrl: '',
+            wpUrl: wpLink,
             locked: false
           };
         });
 
         const tags = document.getElementById('f-tags').value.split(',').map(s => s.trim()).filter(Boolean);
+        const warning = document.getElementById('f-warning').value.trim();
         builtStory = {
           slug,
           title,
@@ -205,18 +227,19 @@
           length: document.getElementById('f-length').value,
           isOriginal: false,
           tags,
-          warning: '',
+          warning,
           cover: `assets/covers/${slug}.jpg`,
           synopsis: document.getElementById('f-synopsis').value.trim() || 'Truyện thuộc Thư viện Công Khống Đảng – Sủng Công Đảng.',
-          wpUrl: document.getElementById('f-wp').value.trim() || 'https://rockefeller1310.wordpress.com/',
+          wpUrl: wpLink,
+          lockedCount,
           updatedAt: new Date().toISOString().slice(0, 10),
           chapters: formattedChapters
         };
 
         document.getElementById('preview-box').style.display = 'block';
-        document.getElementById('preview-heading').textContent = `✅ Đã tách thành công ${formattedChapters.length} chương`;
+        document.getElementById('preview-heading').textContent = `✅ Đã tách thành công ${formattedChapters.length} chương (${lockedCount} chương mã hóa v2)`;
         document.getElementById('preview-grid').innerHTML = formattedChapters.map(c =>
-          `<div class="ch-pill">${c.locked ? '🔒 ' : ''}${c.title} (${c.locked ? 'Đã mã hóa' : c.paragraphs.length + ' đoạn'})</div>`
+          `<div class="ch-pill">${c.locked ? '🔒 ' : ''}${c.title} (${c.locked ? 'Mã hóa v2' : c.paragraphs.length + ' đoạn'})</div>`
         ).join('');
 
         const metaObj = {
@@ -225,14 +248,17 @@
           length: builtStory.length,
           isOriginal: false,
           tags,
+          warning,
           cover: builtStory.cover,
           synopsis: builtStory.synopsis,
           wpUrl: builtStory.wpUrl,
           sourceType: 'txt',
-          sourcePath: `nguon_truyen\\${slug}.txt`
+          sourcePath: `nguon_truyen\\${slug}.txt`,
+          completedAt: builtStory.updatedAt
         };
         document.getElementById('f-meta-out').value = JSON.stringify(metaObj, null, 2);
         document.getElementById('btn-download-js').disabled = false;
+        document.getElementById('btn-download-json').disabled = false;
       });
 
       function triggerDownload(filename, content) {
@@ -256,6 +282,11 @@
         const safeJson = JSON.stringify(builtStory).replace(/<\/script/gi, '<\\/script');
         const js = `window.SCD_STORIES=window.SCD_STORIES||{};window.SCD_STORIES[${JSON.stringify(builtStory.slug)}]=${safeJson};\n`;
         triggerDownload(`${builtStory.slug}.js`, js);
+      });
+
+      document.getElementById('btn-download-json').addEventListener('click', () => {
+        if (!builtStory) return;
+        triggerDownload(`${builtStory.slug}.json`, JSON.stringify(builtStory));
       });
     })();
   </script>
